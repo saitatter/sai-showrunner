@@ -1,8 +1,8 @@
+import 'package:showrunner_flutter/domain/chat/chat_action.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:showrunner_flutter/features/chat/chat_message.dart';
+import 'package:showrunner_flutter/domain/chat/chat_message.dart';
 import 'package:showrunner_flutter/features/chat/chat_moderation_dialog.dart';
-import 'package:showrunner_flutter/features/chat/unified_chat_runtime.dart';
 
 void main() {
   testWidgets(

@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'chat_emote.dart';
+import 'package:showrunner_flutter/runtime/chat/chat_emote.dart';
 
 class ChatMessageBody extends StatelessWidget {
   const ChatMessageBody({

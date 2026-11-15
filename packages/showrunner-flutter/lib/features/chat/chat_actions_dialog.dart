@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
-import 'chat_message.dart';
-import 'configured_chat_action.dart';
-import 'unified_chat_runtime.dart';
+import 'package:showrunner_flutter/domain/chat/chat_message.dart';
+import 'package:showrunner_flutter/domain/chat/configured_chat_action.dart';
+import 'package:showrunner_flutter/runtime/chat/unified_chat_runtime.dart';
 
 IconData chatActionIcon(String icon) => switch (icon) {
   'star' => Icons.star_outline,

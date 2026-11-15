@@ -1,5 +1,5 @@
 import 'dart:async';
-import '../../features/chat/command_manager.dart';
+import 'package:showrunner_flutter/runtime/chat/command_manager.dart';
 import '../../graph/runtime/graph_execution_engine.dart';
 import '../../persistence/viewer_data_repository.dart';
 import '../../persistence/sqlite_viewer_data_repository.dart';

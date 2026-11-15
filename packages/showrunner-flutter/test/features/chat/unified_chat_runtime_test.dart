@@ -1,13 +1,16 @@
+import 'package:showrunner_flutter/plugins/youtube/chat_message.dart';
+import 'package:showrunner_flutter/plugins/twitch/chat_message.dart';
+import 'package:showrunner_flutter/domain/chat/chat_action.dart';
 import 'dart:async';
 import 'dart:io';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:showrunner_flutter/features/chat/chat_command.dart';
-import 'package:showrunner_flutter/features/chat/chat_preferences.dart';
-import 'package:showrunner_flutter/features/chat/configured_chat_action.dart';
-import 'package:showrunner_flutter/features/chat/chat_message.dart';
-import 'package:showrunner_flutter/features/chat/chat_delivery.dart';
-import 'package:showrunner_flutter/features/chat/command_manager.dart';
-import 'package:showrunner_flutter/features/chat/unified_chat_runtime.dart';
+import 'package:showrunner_flutter/domain/chat/chat_command.dart';
+import 'package:showrunner_flutter/domain/chat/chat_preferences.dart';
+import 'package:showrunner_flutter/domain/chat/configured_chat_action.dart';
+import 'package:showrunner_flutter/domain/chat/chat_message.dart';
+import 'package:showrunner_flutter/domain/chat/chat_delivery.dart';
+import 'package:showrunner_flutter/runtime/chat/command_manager.dart';
+import 'package:showrunner_flutter/runtime/chat/unified_chat_runtime.dart';
 import 'package:showrunner_flutter/persistence/secret_settings_store.dart';
 import 'package:showrunner_flutter/plugins/registry/plugin_registry.dart';
 import 'package:showrunner_flutter/plugins/twitch/actions.dart';
@@ -772,20 +775,20 @@ void main() {
   test(
     'overlay history excludes deleted, whisper and internal messages',
     () async {
-      final public = ChatMessage.fromTwitch(twitch('public'))!;
+      final public = parseTwitchChatMessage(twitch('public'))!;
       runtime.ingest(public);
       await runtime.filtersSettled;
       expect(runtime.overlayChatHistory().single.id, public.identity);
       runtime.markDeleted(ChatPlatform.twitch, 'public', channelId: 'channel');
       expect(runtime.overlayChatHistory(), isEmpty);
-      final private = ChatMessage.fromTwitch(
+      final private = parseTwitchChatMessage(
         twitch('private'),
         origin: ChatOrigin.whisper,
       )!;
       runtime.ingest(private);
       await runtime.filtersSettled;
       expect(runtime.overlayChatHistory(), isEmpty);
-      final internal = ChatMessage.fromTwitch(
+      final internal = parseTwitchChatMessage(
         twitch('internal'),
         origin: ChatOrigin.internal,
       )!;
@@ -802,7 +805,7 @@ void main() {
       raw['badgeVersions'] = [
         {'set_id': 'subscriber', 'id': '12'},
       ];
-      final message = ChatMessage.fromTwitch(raw)!;
+      final message = parseTwitchChatMessage(raw)!;
       runtime.ingest(message);
       await runtime.loadUserProfiles([message]);
       final profile = runtime.userProfile(message);
@@ -898,7 +901,7 @@ void main() {
   test(
     'Twitch native shortcuts use message/user IDs and explicit warning reasons',
     () async {
-      final message = ChatMessage.fromTwitch(twitch('moderation-target'))!;
+      final message = parseTwitchChatMessage(twitch('moderation-target'))!;
       for (final item in [
         (ChatQuickAction.pinMessage, '/helix/chat/pins', 'PUT'),
         (ChatQuickAction.unpinMessage, '/helix/chat/pins', 'DELETE'),
@@ -925,7 +928,7 @@ void main() {
         'data': {'user_id': message.userId, 'reason': 'Respect the rules'},
       });
       expect(calls.where((c) => c['path'] == '/helix/chat/messages'), isEmpty);
-      final youtubeMessage = ChatMessage.fromYouTube(youtube('yt'))!;
+      final youtubeMessage = parseYouTubeChatMessage(youtube('yt'))!;
       expect(
         runtime.quickActionsFor(youtubeMessage),
         isNot(contains(ChatQuickAction.pinMessage)),
@@ -963,7 +966,7 @@ void main() {
   test(
     'uses provider message/user IDs for moderation and only marks a successful delete',
     () async {
-      final message = ChatMessage.fromTwitch(twitch('message-123'))!;
+      final message = parseTwitchChatMessage(twitch('message-123'))!;
       runtime.ingest(message);
       await runtime.quickAction(message, ChatQuickAction.deleteMessage);
       expect(calls.single['path'], '/helix/moderation/chat');
@@ -973,7 +976,7 @@ void main() {
         'message_id': 'message-123',
       });
       expect(runtime.messages.single.deleted, isTrue);
-      final yt = ChatMessage.fromYouTube(youtube('yt-message'))!;
+      final yt = parseYouTubeChatMessage(youtube('yt-message'))!;
       await runtime.quickAction(yt, ChatQuickAction.timeout);
       final snippet = (calls.last['body'] as Map)['snippet'] as Map;
       expect(snippet['type'], 'temporary');
@@ -1081,10 +1084,10 @@ void main() {
       ),
     );
     await manager.handle(
-      ChatMessage.fromTwitch(twitch('one', text: '!hello'))!,
+      parseTwitchChatMessage(twitch('one', text: '!hello'))!,
     );
     await manager.handle(
-      ChatMessage.fromYouTube({
+      parseYouTubeChatMessage({
         ...youtube('two'),
         'snippet': {'displayMessage': '!hello'},
       })!,

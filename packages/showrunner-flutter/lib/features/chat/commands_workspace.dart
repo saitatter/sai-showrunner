@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
 import '../../services/showrunner_data_service.dart';
-import 'chat_command.dart';
+import 'package:showrunner_flutter/domain/chat/chat_command.dart';
 import 'command_editor_dialog.dart';
 import '../../design_system/workspace_notice.dart';
-import 'command_manager.dart';
+import 'package:showrunner_flutter/runtime/chat/command_manager.dart';
 
 class CommandsWorkspace extends StatefulWidget {
   const CommandsWorkspace({

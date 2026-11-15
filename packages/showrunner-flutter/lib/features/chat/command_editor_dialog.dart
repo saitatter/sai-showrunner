@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
-import 'chat_command.dart';
-import 'chat_message.dart';
+import 'package:showrunner_flutter/domain/chat/chat_command.dart';
+import 'package:showrunner_flutter/domain/chat/chat_message.dart';
 
 class CommandEditorDialog extends StatefulWidget {
   const CommandEditorDialog({super.key, this.command, required this.files});

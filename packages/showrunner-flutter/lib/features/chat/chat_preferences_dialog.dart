@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
-import 'chat_message.dart';
-import 'chat_preferences.dart';
-import 'unified_chat_runtime.dart';
+import 'package:showrunner_flutter/domain/chat/chat_message.dart';
+import 'package:showrunner_flutter/domain/chat/chat_preferences.dart';
+import 'package:showrunner_flutter/runtime/chat/unified_chat_runtime.dart';
 
 class ChatPreferencesDialog extends StatefulWidget {
   const ChatPreferencesDialog({super.key, required this.runtime});

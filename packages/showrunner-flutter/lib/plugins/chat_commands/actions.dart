@@ -1,8 +1,8 @@
-import '../../runtime/expression.dart';
-import '../../schema/data_input.dart';
-import '../../services/plugin_event_hub.dart';
-import '../../plugins/registry/plugin_registry.dart';
-import 'command_manager.dart';
+import 'package:showrunner_flutter/runtime/expression.dart';
+import 'package:showrunner_flutter/schema/data_input.dart';
+import 'package:showrunner_flutter/services/plugin_event_hub.dart';
+import 'package:showrunner_flutter/plugins/registry/plugin_registry.dart';
+import 'package:showrunner_flutter/runtime/chat/command_manager.dart';
 
 DartPluginManifest createChatCommandsPlugin({
   required Future<ChatCommandManager> Function() manager,

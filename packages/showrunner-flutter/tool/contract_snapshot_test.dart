@@ -1,3 +1,4 @@
+import 'package:showrunner_flutter/plugins/registry/plugin_ui_registry.dart';
 import 'dart:convert';
 import 'dart:io';
 

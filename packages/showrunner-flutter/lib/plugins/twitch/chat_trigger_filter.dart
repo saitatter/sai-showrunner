@@ -1,4 +1,4 @@
-import 'chat_command.dart';
+import 'package:showrunner_flutter/domain/chat/chat_command.dart';
 
 /// Stateless filtering for raw chat triggers. Managed cooldowns/counters belong
 /// to ChatCommandManager, rather than a graph definition or a trigger callback.

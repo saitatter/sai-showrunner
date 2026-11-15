@@ -1,6 +1,6 @@
 import 'dart:async';
-import '../../features/chat/command_manager.dart';
-import '../../features/chat/command_plugin.dart';
+import 'package:showrunner_flutter/runtime/chat/command_manager.dart';
+import 'package:showrunner_flutter/plugins/chat_commands/actions.dart';
 import '../../services/plugin_event_hub.dart';
 import '../registry/plugin_registry.dart';
 

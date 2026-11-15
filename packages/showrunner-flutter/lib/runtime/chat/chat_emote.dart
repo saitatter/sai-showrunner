@@ -1,4 +1,4 @@
-import 'chat_message.dart';
+import 'package:showrunner_flutter/domain/chat/chat_message.dart';
 
 String? chatImageUrl(Object? value) {
   if (value is! String) return null;

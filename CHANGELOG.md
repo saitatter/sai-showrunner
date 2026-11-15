@@ -59,6 +59,7 @@
 - Fail visibly when encrypted credentials are unavailable, reject declared secret writes without encrypted storage, and preserve unsupported or mismatched resource documents instead of overwriting them.
 
 ### Refactors
+- Separate chat domain models, command runtime, delivery and profile services from Flutter views; keep inbound message parsing and event subscriptions with each provider.
 - Keep Flutter UI contributions in a separate owned registry so plugin runtime contracts no longer import widget contracts or form a UI/runtime dependency cycle.
 - Separate Remote/Satellite control-session ownership from signaling and WebRTC adapters; start bounded RPC deadlines before native sends, close stale channels and settle timers/writes on teardown without late state updates; serialize signaling startup/stop and release sockets/native peers that arrive after shutdown, bound host sessions/ICE queues and cancel owned file-watch timers, closing native peers before waiting for blocked offer creation.
 - Generate shared render budgets for Dart/TypeScript and separate typed shader frame inputs from WebGL calls; preserve semantic-only GLSL invalidation and reject oversized authoring graphs without changing saved documents.

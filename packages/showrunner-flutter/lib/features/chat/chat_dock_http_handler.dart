@@ -2,7 +2,7 @@ import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 import '../../persistence/filesystem/safe_path.dart';
-import 'unified_chat_runtime.dart';
+import 'package:showrunner_flutter/runtime/chat/unified_chat_runtime.dart';
 import 'chat_dock_protocol.dart';
 
 /// Owns routing for one immutable loopback dock listener, never app settings.

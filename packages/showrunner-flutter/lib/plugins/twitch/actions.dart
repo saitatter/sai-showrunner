@@ -8,7 +8,7 @@ import '../registry/plugin_contract.dart';
 import 'channel_points.dart';
 import 'contracts.dart';
 import 'operation_contracts.dart';
-import '../../features/chat/chat_trigger_filter.dart';
+import 'package:showrunner_flutter/plugins/twitch/chat_trigger_filter.dart';
 
 part 'actions/chat.dart';
 part 'actions/moderation.dart';

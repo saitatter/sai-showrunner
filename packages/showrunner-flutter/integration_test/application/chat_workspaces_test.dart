@@ -5,7 +5,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:integration_test/integration_test.dart';
-import 'package:showrunner_flutter/features/chat/chat_message.dart';
+import 'package:showrunner_flutter/domain/chat/chat_message.dart';
 import 'package:showrunner_flutter/features/chat/chat_workspace.dart';
 import 'package:showrunner_flutter/features/chat/commands_workspace.dart';
 import 'package:showrunner_flutter/graph/domain/automation_factories.dart';
