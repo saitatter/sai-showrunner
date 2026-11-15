@@ -4,6 +4,7 @@ import { mkdirSync, readFileSync, writeFileSync } from "node:fs"
 import { dirname, extname, posix, resolve, relative, isAbsolute } from "node:path"
 import { arch, platform, release, version } from "node:os"
 import { fileURLToPath } from "node:url"
+import { dartImportUris, resolveLocalImport } from "./audit-imports.mjs"
 
 // Source inventory, not a parser or a runtime leak detector. Keep raw evidence
 // outside maintained documentation; use the same command after structural work.
@@ -45,19 +46,14 @@ for (const [file, source] of sources) {
   }
 }
 function target(file, uri) {
-  let candidate
-  if (uri.startsWith("package:showrunner_flutter/")) candidate = `packages/showrunner-flutter/lib/${uri.slice(27)}`
-  else if (uri.startsWith(".")) candidate = posix.normalize(posix.join(posix.dirname(file), uri))
-  else return null
-  const variants = [candidate, candidate.replace(/\.js$/, ".ts"), ...[".ts", ".tsx", ".mjs", ".dart", "/index.ts"].map(s => candidate + s)]
-  return variants.find(p => sources.has(p)) ?? null
+  return resolveLocalImport(file, uri, sources)
 }
 const graph = new Map()
 for (const [file, source] of sources) {
   const owner = partOwners.get(file) ?? file
   if (!graph.has(owner)) graph.set(owner, new Set())
   const imports = file.endsWith(".dart")
-    ? [...source.matchAll(/^\s*(?:import|export)\s+['"]([^'"]+)['"]/gm)].map(m => m[1])
+    ? dartImportUris(source)
     : [...source.matchAll(/(?:\bfrom\s*|\bimport\s*)['"]([^'"]+)['"]/g)].map(m => m[1])
   for (const uri of imports) {
     const found = target(file, uri)
@@ -100,7 +96,7 @@ const report = {
   staticSites: sites,
   partLibraries: new Set(sites.parts.map(site => site.file)).size,
   importGraph: { libraries: graph.size, edges: [...graph.values()].reduce((sum, edges) => sum + edges.size, 0), cycles: cycles.sort((a, b) => a[0].localeCompare(b[0])) },
-  limitations: "Lexical inventory includes tests and generated sources; static sites are candidates, not live resource counts. Import graph resolves relative and showrunner_flutter Dart imports only, collapses parts, and omits aliases, native includes and conditional imports.",
+  limitations: "Lexical inventory includes tests and generated sources; static sites are candidates, not live resource counts. Import graph resolves relative and showrunner_flutter Dart imports, includes conditional alternatives and collapses parts. It omits other package aliases/native includes and does not distinguish erased type imports from runtime cycles.",
 }
 mkdirSync(dirname(destination), { recursive: true })
 writeFileSync(destination, JSON.stringify(report, null, 2) + "\n")
