@@ -17,6 +17,7 @@
 - Add semantic overlay edit history with keyboard undo/redo/save, stable layer selection and one undo step per canvas gesture.
 
 ### Fixes
+- Keep Twitch/YouTube requests on current authenticated sessions after sign-in or account replacement, share refreshed credentials with event workers and reject stale refresh writes.
 - Bound OAuth token requests, cancel their owned HTTP clients and close clients on failed connections without exposing response bodies.
 - Reject invalid YouTube ban durations before sending moderation requests, so malformed timeouts cannot become permanent bans.
 - Observe OAuth callback cancellation while the browser is opening and release the loopback listener when authorization request construction fails.

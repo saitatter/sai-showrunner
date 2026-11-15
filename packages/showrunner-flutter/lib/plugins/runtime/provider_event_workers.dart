@@ -6,6 +6,7 @@ import '../../schema/json.dart';
 import '../../services/plugin_event_hub.dart';
 import '../twitch/connection_factory.dart';
 import '../youtube/connection_factory.dart';
+import '../youtube/bootstrap.dart' show createAuthenticatedYouTubeRequest;
 import '../kick/api_client.dart';
 import '../kick/contracts.dart';
 import '../kick/event_worker.dart';
@@ -26,13 +27,13 @@ final class ProviderEventRuntime extends ChangeNotifier {
   ProviderEventRuntime({
     required this.dataService,
     required this.eventHub,
-    this.twitchRequestFactory = createTwitchRuntimeRequest,
-    this.youtubeRequestFactory = createYouTubeRuntimeRequest,
+    this.twitchRequestFactory,
+    this.youtubeRequestFactory,
     this.twitchSocketFactory = connectEventSubSocket,
   });
 
-  final TwitchRuntimeRequestFactory twitchRequestFactory;
-  final YouTubeRuntimeRequestFactory youtubeRequestFactory;
+  final TwitchRuntimeRequestFactory? twitchRequestFactory;
+  final YouTubeRuntimeRequestFactory? youtubeRequestFactory;
   final EventSubSocketFactory twitchSocketFactory;
   ProviderOperationScope? _twitchScope;
   ProviderOperationScope? _botScope;
@@ -255,10 +256,9 @@ final class ProviderEventRuntime extends ChangeNotifier {
     if (accessToken?.isNotEmpty != true) return null;
     final scope = ProviderOperationScope();
     _youtubeScope = scope;
-    _youtubeRequest = youtubeRequestFactory(
-      accessToken: accessToken!,
-      scope: scope,
-    );
+    _youtubeRequest =
+        youtubeRequestFactory?.call(accessToken: accessToken!, scope: scope) ??
+        createAuthenticatedYouTubeRequest(dataService, scope);
     return _youtubeRequest;
   }
 
@@ -341,11 +341,13 @@ final class ProviderEventRuntime extends ChangeNotifier {
       accessToken: token!,
       clientId: clientId!,
       broadcasterId: broadcasterId!,
-      request: twitchRequestFactory(
-        accessToken: token,
-        clientId: clientId,
-        scope: scope,
-      ),
+      request:
+          twitchRequestFactory?.call(
+            accessToken: token,
+            clientId: clientId,
+            scope: scope,
+          ) ??
+          createAuthenticatedTwitchRequest(dataService, scope),
       socketFactory: twitchSocketFactory,
       eventHub: eventHub,
       onStatusChanged: _notify,
@@ -367,7 +369,7 @@ final class ProviderEventRuntime extends ChangeNotifier {
           accessToken: botToken,
           clientId: clientId,
           broadcasterId: botId,
-          request: twitchRequestFactory(
+          request: (twitchRequestFactory ?? createTwitchRuntimeRequest)(
             accessToken: botToken,
             clientId: clientId,
             scope: botScope,

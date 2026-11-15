@@ -15,26 +15,13 @@ Future<void> registerConfiguredYouTube(
 }) async {
   final scope = ProviderOperationScope();
   final youtube = await dataService.loadPluginSettings('youtube');
-  final youtubeManager = createPluginTokenManager(
-    pluginId: 'youtube',
-    settings: youtube,
-    dataService: dataService,
-    endpoint: 'https://oauth2.googleapis.com/token',
-  );
-  final youtubeTransport = youtubeManager != null
-      ? JsonHttpTransport(
-          operationScope: scope,
-          baseUrl: 'https://www.googleapis.com',
-          accessTokenProvider: youtubeManager.accessToken,
-        )
-      : null;
+  final request = createAuthenticatedYouTubeRequest(dataService, scope);
   registry.register(
-    createYouTubePlugin(
-      YouTubeTransport(youtubeTransport?.request ?? _unconfiguredYouTube),
-      eventHub: eventHub,
-    ),
+    createYouTubePlugin(YouTubeTransport(request), eventHub: eventHub),
 
-    initialHealth: (youtubeTransport != null)
+    initialHealth:
+        (youtube['accessToken'] is String &&
+            (youtube['accessToken'] as String).isNotEmpty)
         ? const DartPluginHealth.connectionUnchecked()
         : const DartPluginHealth.notConfigured(),
     onStop: scope.close,
@@ -63,3 +50,33 @@ Future<RuntimeMap> _unconfiguredYouTube(
 ) => Future<RuntimeMap>.error(
   StateError('YouTube transport is not configured.'),
 );
+
+YouTubeRequest createAuthenticatedYouTubeRequest(
+  ShowRunnerDataService data,
+  ProviderOperationScope scope,
+) {
+  final session = PluginOAuthSession(
+    pluginId: 'youtube',
+    dataService: data,
+    endpoint: 'https://oauth2.googleapis.com/token',
+    scope: scope,
+    allowRefreshWithoutSecret: true,
+    actorFields: const ['channelId'],
+  );
+  return (method, path, query, body) async {
+    final settings = await session.settings();
+    final resolved = body is Map ? <String, dynamic>{...body} : body;
+    if (resolved is Map && resolved['snippet'] is Map) {
+      final snippet = Map<String, dynamic>.from(resolved['snippet'] as Map);
+      if (snippet.containsKey('liveChatId') && snippet['liveChatId'] == null) {
+        snippet['liveChatId'] = settings['liveChatId'];
+      }
+      resolved['snippet'] = snippet;
+    }
+    return JsonHttpTransport(
+      baseUrl: 'https://www.googleapis.com',
+      operationScope: scope,
+      accessTokenProvider: () => session.accessToken(expectedActor: settings),
+    ).request(method, path, query, resolved);
+  };
+}
