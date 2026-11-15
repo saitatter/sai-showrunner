@@ -23,7 +23,7 @@ void main() {
       {
         'channelId': 'fixture-user',
         'liveChatId': 'fixture-chat',
-        if (duration != null) 'banDurationSeconds': duration,
+        'banDurationSeconds': ?duration,
       },
     );
     for (final invalid in ['60', true, -1, 0.5, double.nan, double.infinity]) {

@@ -4,7 +4,7 @@ import '../../runtime/expression.dart';
 import '../../services/http_provider_transports.dart';
 import '../../services/plugin_event_hub.dart';
 import '../../services/showrunner_data_service.dart';
-import '../registry/plugin_oauth.dart';
+import 'oauth_session.dart';
 import '../registry/plugin_registry.dart';
 import '../stream_plans/manifest.dart';
 import 'account_runtime.dart';
@@ -19,54 +19,44 @@ Future<void> registerConfiguredTwitch(
 }) async {
   final scope = ProviderOperationScope();
   final twitch = await loadTwitchChannelSettings(dataService);
-  final twitchClientId = twitch['clientId'] as String?;
-  final twitchManager = createPluginTokenManager(
-    pluginId: 'twitch',
-    settings: twitch,
-    dataService: dataService,
-    endpoint: 'https://id.twitch.tv/oauth2/token',
-  );
-  final twitchTransport = twitchManager != null
-      ? JsonHttpTransport(
-          operationScope: scope,
-          baseUrl: 'https://api.twitch.tv',
-          accessTokenProvider: twitchManager.accessToken,
-          headers: {
-            if (twitchClientId != null && twitchClientId.isNotEmpty)
-              'Client-Id': twitchClientId,
-          },
-        )
-      : null;
+  final session = createTwitchOAuthSession(dataService, scope);
   Future<RuntimeMap> channelRequest(
     String method,
     String path,
     RuntimeMap query,
     RuntimeMap body,
   ) async {
-    if (twitchTransport == null) {
-      return _unconfiguredTwitch(method, path, query, body);
-    }
-    return twitchTransport.request(method, path, query, body);
+    final current = await session.settings();
+    return TwitchTransport.withDefaults(
+      (method, path, query, body) => JsonHttpTransport(
+        operationScope: scope,
+        baseUrl: 'https://api.twitch.tv',
+        accessTokenProvider: () => session.accessToken(expectedActor: current),
+        headers: {'Client-Id': current['clientId'] as String? ?? ''},
+      ).request(method, path, query, body),
+      broadcasterId: current['broadcasterId'] as String?,
+      moderatorId: current['broadcasterId'] as String?,
+    ).request(method, path, query, body);
   }
 
-  final chatRouter = TwitchChatAccountRouter(
-    broadcasterId: twitch['broadcasterId']?.toString() ?? '',
-    channelRequest: channelRequest,
-    loadBot: () =>
-        TwitchAccountAuthService(dataService: dataService).loadAccount('bot'),
-    botRequest: (token) => JsonHttpTransport(
-      operationScope: scope,
-      baseUrl: 'https://api.twitch.tv',
-      accessToken: token,
-      headers: {'Client-Id': ?twitchClientId},
-    ).request,
-  );
-  final configuredTwitchTransport = TwitchTransport.withDefaults(
+  final configuredTwitchTransport = TwitchTransport(
     channelRequest,
-    chatSender: chatRouter.send,
-    broadcasterId: twitch['broadcasterId']?.toString(),
-    // The transport uses the channel token; moderator IDs must match its actor.
-    moderatorId: twitch['broadcasterId']?.toString(),
+    chatSender: (account, body) async {
+      final current = await session.settings();
+      return TwitchChatAccountRouter(
+        broadcasterId: current['broadcasterId'] as String? ?? '',
+        channelRequest: channelRequest,
+        loadBot: () => TwitchAccountAuthService(
+          dataService: dataService,
+        ).loadAccount('bot'),
+        botRequest: (token) => JsonHttpTransport(
+          operationScope: scope,
+          baseUrl: 'https://api.twitch.tv',
+          accessToken: token,
+          headers: {'Client-Id': current['clientId'] as String? ?? ''},
+        ).request,
+      ).send(account, body);
+    },
   );
   registry.register(
     createTwitchPlugin(
@@ -77,7 +67,9 @@ Future<void> registerConfiguredTwitch(
       ),
     ),
 
-    initialHealth: (twitchTransport != null)
+    initialHealth:
+        (twitch['accessToken'] is String &&
+            (twitch['accessToken'] as String).isNotEmpty)
         ? const DartPluginHealth.connectionUnchecked()
         : const DartPluginHealth.notConfigured(),
     onStop: scope.close,

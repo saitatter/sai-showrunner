@@ -219,6 +219,7 @@ Future<JsonMap> loadTwitchChannelSettings(
   if (channel != null) {
     _copyIfPresent(resolved, 'accessToken', channel.config['accessToken']);
     _copyIfPresent(resolved, 'refreshToken', channel.config['refreshToken']);
+    _copyIfPresent(resolved, 'expiresAt', channel.config['expiresAt']);
     _copyIfPresent(resolved, 'broadcasterId', channel.config['twitchId']);
   }
   if (bot != null) {
