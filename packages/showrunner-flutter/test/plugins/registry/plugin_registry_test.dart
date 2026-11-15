@@ -61,7 +61,7 @@ void main() {
       expect(events, ['enabled:start', 'enabled:stop']);
     },
   );
-  test('keeps Flutter UI contributions outside the plugin manifest', () {
+  test('keeps Flutter UI contributions outside the plugin manifest', () async {
     final registry = DartPluginRegistry()
       ..register(
         const DartPluginManifest(id: PluginId('sample'), name: 'Sample'),
@@ -81,6 +81,9 @@ void main() {
       () => registry.registerUi('sample', contribution),
       throwsArgumentError,
     );
+    await registry.close();
+    expect(registry.uiFor('sample'), isNull);
+    expect(() => registry.registerUi('sample', contribution), throwsStateError);
   });
 
   test('keeps plugin contract keys typed and collision-safe', () async {

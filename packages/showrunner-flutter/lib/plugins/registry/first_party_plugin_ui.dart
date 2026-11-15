@@ -1,3 +1,4 @@
+import 'package:showrunner_flutter/plugins/registry/plugin_ui_registry.dart';
 import '../bluesky/ui/plugin_ui.dart';
 import '../dashboards/ui/plugin_ui.dart';
 import '../discord/ui/plugin_ui.dart';

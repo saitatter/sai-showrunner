@@ -1,3 +1,4 @@
+import 'package:showrunner_flutter/plugins/registry/plugin_ui_registry.dart';
 import 'plugin_setting_value.dart';
 import 'plugin_setting_text_field.dart';
 import 'plugin_details_view.dart';

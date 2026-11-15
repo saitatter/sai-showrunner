@@ -9,7 +9,6 @@ import 'plugin_lifecycle.dart';
 import 'plugin_health.dart';
 import '../runtime/provider_operation_policy.dart';
 import 'plugin_registration.dart';
-import 'flutter_plugin_ui_contract.dart';
 
 export 'plugin_contract.dart';
 export 'plugin_health.dart';
@@ -26,7 +25,6 @@ final class DartPluginRegistry extends ChangeNotifier {
   final Map<ActionKey, DartActionContract> _actions = {};
   final Map<TriggerKey, DartTriggerContract> _triggers = {};
   final Map<ResourceTypeId, DartResourceContract> _resources = {};
-  final Map<PluginId, DartPluginUiContribution> _uiContributions = {};
   final Set<PluginId> _disabledPluginIds = {};
   final Set<PluginId> _skippedStartModuleIds = {};
   final Set<PluginId> _initializedOrStarted = {};
@@ -41,6 +39,7 @@ final class DartPluginRegistry extends ChangeNotifier {
   Future<void>? _initializeFuture;
   Future<void>? _startFuture;
   Future<void>? _closeFuture;
+  bool get isClosed => _closeFuture != null;
   final List<Future<void> Function()> _closeCallbacks = [];
 
   /// Host-owned resources are drained after all provider modules have stopped.
@@ -189,32 +188,6 @@ final class DartPluginRegistry extends ChangeNotifier {
     }
     notifyListeners();
   }
-
-  /// Registers Flutter UI separately from the declarative plugin contract.
-  ///
-  /// Keeping this map outside [DartPluginManifest] lets schema/runtime code
-  /// describe a plugin without importing or carrying a UI contribution.
-  void registerUi(String pluginId, DartPluginUiContribution contribution) {
-    final key = PluginId(pluginId);
-    if (!_modules.containsKey(key)) {
-      throw ArgumentError('Cannot register UI for unknown plugin: $pluginId');
-    }
-    if (_uiContributions.containsKey(key)) {
-      throw ArgumentError('Plugin UI is registered more than once: $pluginId');
-    }
-    _uiContributions[key] = contribution;
-  }
-
-  DartPluginUiContribution? uiFor(String pluginId) =>
-      uiForId(PluginId(pluginId));
-
-  /// Returns the UI contribution for an already decoded plugin identifier.
-  ///
-  /// Persisted workspace data should use [uiFor] at its string boundary. App
-  /// and plugin code should use this typed form once the identifier has been
-  /// decoded.
-  DartPluginUiContribution? uiForId(PluginId pluginId) =>
-      _uiContributions[pluginId];
 
   Iterable<DartPluginManifest> get plugins =>
       _modules.values.map((module) => module.manifest);

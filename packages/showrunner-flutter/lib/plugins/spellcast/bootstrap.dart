@@ -1,3 +1,4 @@
+import 'package:showrunner_flutter/plugins/registry/plugin_ui_registry.dart';
 import '../../services/plugin_event_hub.dart';
 import '../registry/plugin_registry.dart';
 import 'manifest.dart';
