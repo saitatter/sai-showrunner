@@ -100,6 +100,7 @@
 - Document typed storage ownership, journal recovery and stale-write policy, provider editor/codec boundaries, secret handling and measured Phase 04 validation limits.
 
 ### CI & Build
+- Run the required CI and desktop-package checks for pull requests targeting feature branches as well as main, while retaining main-only push checks and manual release publication.
 - Await restored overlay editors in native persistence checks so asynchronous startup does not race saved-state assertions.
 - Run Flutter analysis/unit tests in parallel with native Windows builds and integration checks, preserve all required gates and upload machine-readable Flutter test results.
 - Format release descriptions with a versioned editorial summary, complete commit credits and immutable streaming-studio banners with the official application logo, locally bundled licensed emoji highlights and human-only contributor statistics; maintain historical summaries for every published version and preview or regenerate descriptions through a separate manual workflow.
