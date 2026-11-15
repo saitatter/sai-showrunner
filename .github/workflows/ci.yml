@@ -5,9 +5,7 @@ on:
       ref:
         required: false
         type: string
-  pull_request:
-    branches:
-      - main
+  pull_request: {}
   push:
     branches:
       - main
