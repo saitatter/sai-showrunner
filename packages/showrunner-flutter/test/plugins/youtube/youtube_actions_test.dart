@@ -6,6 +6,38 @@ import 'package:showrunner_flutter/runtime/expression.dart';
 import 'package:showrunner_flutter/services/plugin_event_hub.dart';
 
 void main() {
+  test('invalid timeout inputs cannot dispatch permanent bans', () async {
+    final calls = <Map>[];
+    final registry = DartPluginRegistry()
+      ..register(
+        createYouTubePlugin(
+          YouTubeTransport((method, path, query, body) async {
+            calls.add(body as Map);
+            return {};
+          }),
+        ),
+      );
+    addTearDown(registry.close);
+    Future<Object?> ban(Object? duration) => registry.invokeActionKey(
+      ActionKey(plugin: PluginId('youtube'), action: ActionId('banUser')),
+      {
+        'channelId': 'fixture-user',
+        'liveChatId': 'fixture-chat',
+        if (duration != null) 'banDurationSeconds': duration,
+      },
+    );
+    for (final invalid in ['60', true, -1, 0.5, double.nan, double.infinity]) {
+      await expectLater(ban(invalid), throwsArgumentError);
+    }
+    expect(calls, isEmpty);
+    await ban(60.0);
+    expect((calls.last['snippet'] as Map)['type'], 'temporary');
+    expect((calls.last['snippet'] as Map)['banDurationSeconds'], 60);
+    await ban(0);
+    expect((calls.last['snippet'] as Map)['type'], 'permanent');
+    await ban(null);
+    expect((calls.last['snippet'] as Map)['type'], 'permanent');
+  });
   test('decodes action and event payloads into typed contracts', () async {
     final eventHub = DartPluginEventHub();
     final plugin = createYouTubePlugin(

@@ -45,7 +45,7 @@ final class YouTubeBanUserConfig {
       YouTubeBanUserConfig(
         liveChatId: _asString(value['liveChatId']),
         channelId: _asString(value['channelId']),
-        durationSeconds: _asInt(value['banDurationSeconds']) ?? 0,
+        durationSeconds: _banDuration(value['banDurationSeconds']),
       );
 
   final String? liveChatId;
@@ -268,4 +268,14 @@ const youtubeRemoveBanConfigCodec = YouTubeRemoveBanConfigCodec();
 
 String? _asString(Object? value) => value?.toString();
 
-int? _asInt(Object? value) => value is num ? value.toInt() : null;
+int _banDuration(Object? value) {
+  if (value == null) return 0;
+  if (value is! num ||
+      !value.isFinite ||
+      value < 0 ||
+      value > 9223372036854775807 ||
+      value != value.roundToDouble()) {
+    throw ArgumentError('banDurationSeconds must be a non-negative integer.');
+  }
+  return value.toInt();
+}
