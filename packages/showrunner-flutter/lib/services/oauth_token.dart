@@ -4,6 +4,8 @@ import 'dart:io';
 import 'dart:math';
 
 import 'package:crypto/crypto.dart';
+import '../plugins/runtime/provider_operation_policy.dart';
+import 'http_policy.dart';
 
 final class OAuthTokenSet {
   const OAuthTokenSet({
@@ -323,9 +325,17 @@ if (fragment) {
 ''';
 
 final class OAuthTokenClient {
-  const OAuthTokenClient({this.httpClientFactory = _defaultHttpClient});
+  const OAuthTokenClient({
+    this.httpClientFactory = _defaultHttpClient,
+    this.operationScope,
+    this.timeout = const Duration(seconds: 20),
+    this.maxResponseBytes = 65536,
+  });
 
   final HttpClient Function() httpClientFactory;
+  final ProviderOperationScope? operationScope;
+  final Duration timeout;
+  final int maxResponseBytes;
   static const maxAttempts = 3;
 
   Future<OAuthTokenSet> refresh({
@@ -334,41 +344,13 @@ final class OAuthTokenClient {
     String? clientSecret,
     required String refreshToken,
   }) async {
-    late String body;
-    late int statusCode;
-    for (var attempt = 1; attempt <= maxAttempts; attempt++) {
-      final client = httpClientFactory();
-      final request = await client.postUrl(Uri.parse(tokenEndpoint));
-      request.headers.contentType = ContentType(
-        'application',
-        'x-www-form-urlencoded',
-        charset: 'utf-8',
-      );
-      request.write(
-        Uri(
-          queryParameters: {
-            'client_id': clientId,
-            'refresh_token': refreshToken,
-            'grant_type': 'refresh_token',
-            if (clientSecret != null && clientSecret.isNotEmpty)
-              'client_secret': clientSecret,
-          },
-        ).query,
-      );
-      final response = await request.close();
-      body = await utf8.decoder.bind(response).join();
-      statusCode = response.statusCode;
-      client.close(force: true);
-      if (statusCode >= 200 && statusCode < 300) break;
-      if (attempt < maxAttempts && statusCode >= 500) {
-        await Future<void>.delayed(
-          Duration(milliseconds: 100 * (1 << (attempt - 1))),
-        );
-        continue;
-      }
-      throw HttpException('OAuth refresh failed ($statusCode): $body');
-    }
-    final token = _decodeTokenSet(body);
+    final token = await _request(tokenEndpoint, {
+      'client_id': clientId,
+      'refresh_token': refreshToken,
+      'grant_type': 'refresh_token',
+      if (clientSecret != null && clientSecret.isNotEmpty)
+        'client_secret': clientSecret,
+    });
     return OAuthTokenSet(
       accessToken: token.accessToken,
       refreshToken: token.refreshToken ?? refreshToken,
@@ -383,48 +365,83 @@ final class OAuthTokenClient {
     required String code,
     required String redirectUri,
     String? codeVerifier,
-  }) async {
-    late String body;
-    late int statusCode;
+  }) => _request(tokenEndpoint, {
+    'client_id': clientId,
+    'code': code,
+    'redirect_uri': redirectUri,
+    'grant_type': 'authorization_code',
+    if (clientSecret != null && clientSecret.isNotEmpty)
+      'client_secret': clientSecret,
+    if (codeVerifier != null && codeVerifier.isNotEmpty)
+      'code_verifier': codeVerifier,
+  });
+
+  Future<OAuthTokenSet> _request(
+    String endpoint,
+    Map<String, String> fields,
+  ) async {
+    if (timeout <= Duration.zero || maxResponseBytes < 1) {
+      throw ArgumentError('Invalid OAuth request budget.');
+    }
+    operationScope?.requireOpen();
+    final owned = ProviderOperationScope();
+    final release = operationScope?.track(() => unawaited(owned.close()));
+    try {
+      return await _attempts(endpoint, fields, owned).timeout(
+        timeout,
+        onTimeout: () {
+          unawaited(owned.close());
+          throw TimeoutException('OAuth request timed out.', timeout);
+        },
+      );
+    } finally {
+      release?.call();
+      await owned.close();
+    }
+  }
+
+  Future<OAuthTokenSet> _attempts(
+    String endpoint,
+    Map<String, String> fields,
+    ProviderOperationScope scope,
+  ) async {
     for (var attempt = 1; attempt <= maxAttempts; attempt++) {
+      scope.requireOpen();
       final client = httpClientFactory();
+      final release = scope.track(() => client.close(force: true));
+      late int status;
+      late String body;
       try {
-        final request = await client.postUrl(Uri.parse(tokenEndpoint));
+        final request = await client.postUrl(Uri.parse(endpoint));
+        scope.requireOpen();
         request.headers.contentType = ContentType(
           'application',
           'x-www-form-urlencoded',
           charset: 'utf-8',
         );
-        request.write(
-          Uri(
-            queryParameters: {
-              'client_id': clientId,
-              'code': code,
-              'redirect_uri': redirectUri,
-              'grant_type': 'authorization_code',
-              if (clientSecret != null && clientSecret.isNotEmpty)
-                'client_secret': clientSecret,
-              if (codeVerifier != null && codeVerifier.isNotEmpty)
-                'code_verifier': codeVerifier,
-            },
-          ).query,
-        );
+        request.write(Uri(queryParameters: fields).query);
         final response = await request.close();
-        body = await utf8.decoder.bind(response).join();
-        statusCode = response.statusCode;
+        status = response.statusCode;
+        body = await readHttpText(response, maxBytes: maxResponseBytes);
+        scope.requireOpen();
       } finally {
+        release();
         client.close(force: true);
       }
-      if (statusCode >= 200 && statusCode < 300) break;
-      if (attempt < maxAttempts && statusCode >= 500) {
-        await Future<void>.delayed(
-          Duration(milliseconds: 100 * (1 << (attempt - 1))),
-        );
+      if (status >= 200 && status < 300) {
+        try {
+          return _decodeTokenSet(body);
+        } on FormatException {
+          throw const FormatException('Invalid OAuth token response.');
+        }
+      }
+      if (attempt < maxAttempts && status >= 500) {
+        await scope.delay(Duration(milliseconds: 100 * (1 << (attempt - 1))));
         continue;
       }
-      throw HttpException('OAuth code exchange failed ($statusCode): $body');
+      throw HttpException('OAuth token request failed ($status).');
     }
-    return _decodeTokenSet(body);
+    throw StateError('OAuth token request failed.');
   }
 }
 
@@ -499,17 +516,30 @@ Future<HttpServer> _bindTwitchLoopback() => HttpServer.bind(
 
 OAuthTokenSet _decodeTokenSet(String body) {
   final decoded = jsonDecode(body);
-  if (decoded is! Map || decoded['access_token'] is! String) {
+  if (decoded is! Map ||
+      decoded['access_token'] is! String ||
+      (decoded['access_token'] as String).trim().isEmpty ||
+      (decoded['access_token'] as String).length > 16384) {
     throw const FormatException(
       'OAuth response did not contain an access token.',
     );
   }
-  final expiresIn = (decoded['expires_in'] as num?)?.toInt();
+  final refresh = decoded['refresh_token'];
+  final expires = decoded['expires_in'];
+  if ((refresh != null && (refresh is! String || refresh.length > 16384)) ||
+      (expires != null &&
+          (expires is! num ||
+              !expires.isFinite ||
+              expires < 0 ||
+              expires > 2147483647 ||
+              expires != expires.roundToDouble()))) {
+    throw const FormatException('Invalid OAuth token fields.');
+  }
   return OAuthTokenSet(
     accessToken: decoded['access_token'] as String,
-    refreshToken: decoded['refresh_token'] as String?,
-    expiresAt: expiresIn == null
+    refreshToken: refresh as String?,
+    expiresAt: expires == null
         ? null
-        : DateTime.now().add(Duration(seconds: expiresIn)),
+        : DateTime.now().add(Duration(seconds: (expires as num).toInt())),
   );
 }
