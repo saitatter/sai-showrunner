@@ -1,9 +1,9 @@
 import 'dart:async';
 import 'dart:io';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:showrunner_flutter/features/chat/chat_command.dart';
-import 'package:showrunner_flutter/features/chat/chat_message.dart';
-import 'package:showrunner_flutter/features/chat/command_manager.dart';
+import 'package:showrunner_flutter/domain/chat/chat_command.dart';
+import 'package:showrunner_flutter/domain/chat/chat_message.dart';
+import 'package:showrunner_flutter/runtime/chat/command_manager.dart';
 
 void main() {
   late Directory root;

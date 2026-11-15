@@ -1,7 +1,7 @@
 import '../persistence/viewer_data_repository.dart';
 import '../graph/domain/automation_document.dart';
 import 'dart:async';
-import '../features/chat/unified_chat_runtime.dart';
+import 'package:showrunner_flutter/runtime/chat/unified_chat_runtime.dart';
 import '../features/chat/chat_dock_service.dart';
 
 import 'package:flutter/material.dart';

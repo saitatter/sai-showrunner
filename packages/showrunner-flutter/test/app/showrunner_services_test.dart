@@ -1,4 +1,4 @@
-import 'package:showrunner_flutter/features/chat/configured_chat_action.dart';
+import 'package:showrunner_flutter/domain/chat/configured_chat_action.dart';
 import 'dart:io';
 import 'dart:async';
 import 'dart:convert';
@@ -9,8 +9,8 @@ import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:showrunner_flutter/app/bootstrap/showrunner_services.dart';
 import 'package:showrunner_flutter/services/showrunner_data_service.dart';
-import 'package:showrunner_flutter/features/chat/chat_command.dart';
-import 'package:showrunner_flutter/features/chat/chat_message.dart';
+import 'package:showrunner_flutter/domain/chat/chat_command.dart';
+import 'package:showrunner_flutter/domain/chat/chat_message.dart';
 import 'package:showrunner_flutter/persistence/automation_repository.dart';
 import 'package:showrunner_flutter/plugins/registry/plugin_registry.dart';
 import '../support/graph_fixtures.dart';

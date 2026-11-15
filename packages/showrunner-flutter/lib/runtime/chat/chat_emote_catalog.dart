@@ -1,6 +1,6 @@
-import '../../services/http_provider_transports.dart';
-import 'chat_emote.dart';
-import 'chat_message.dart';
+import 'package:showrunner_flutter/services/http_provider_transports.dart';
+import 'package:showrunner_flutter/runtime/chat/chat_emote.dart';
+import 'package:showrunner_flutter/domain/chat/chat_message.dart';
 
 typedef ChatCatalogGet = Future<Object?> Function(Uri uri);
 typedef TwitchCatalogGet =

@@ -1,5 +1,5 @@
-import 'chat_command.dart';
-import 'chat_message.dart';
+import 'package:showrunner_flutter/domain/chat/chat_command.dart';
+import 'package:showrunner_flutter/domain/chat/chat_message.dart';
 
 final class ChatCompletion {
   const ChatCompletion(this.text, this.label, this.kind);

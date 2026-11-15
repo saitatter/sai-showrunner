@@ -27,8 +27,8 @@ import '../../runtime/profile_runtime.dart';
 import '../../services/plugin_event_hub.dart';
 import '../../services/showrunner_data_service.dart';
 import '../../plugins/variables/runtime.dart';
-import '../../features/chat/unified_chat_runtime.dart';
-import '../../features/chat/command_manager.dart';
+import 'package:showrunner_flutter/runtime/chat/unified_chat_runtime.dart';
+import 'package:showrunner_flutter/runtime/chat/command_manager.dart';
 import '../../features/chat/chat_dock_service.dart';
 
 /// The application-owned runtime composition.

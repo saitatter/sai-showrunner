@@ -4,10 +4,10 @@ import 'dart:io';
 
 import 'package:flutter/foundation.dart';
 
-import '../../persistence/filesystem/atomic_file.dart';
-import '../../persistence/filesystem/safe_path.dart';
-import 'chat_command.dart';
-import 'chat_message.dart';
+import 'package:showrunner_flutter/persistence/filesystem/atomic_file.dart';
+import 'package:showrunner_flutter/persistence/filesystem/safe_path.dart';
+import 'package:showrunner_flutter/domain/chat/chat_command.dart';
+import 'package:showrunner_flutter/domain/chat/chat_message.dart';
 
 typedef CommandExecutor =
     Future<void> Function(ChatCommand command, Map<String, dynamic> context);

@@ -1,5 +1,5 @@
-import 'chat_message.dart';
-import 'safe_regex.dart';
+import 'package:showrunner_flutter/domain/chat/chat_message.dart';
+import 'package:showrunner_flutter/domain/chat/safe_regex.dart';
 
 enum ChatRuleMode { prefix, contains, regex }
 

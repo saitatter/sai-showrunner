@@ -1,6 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:showrunner_flutter/features/chat/chat_message.dart';
-import 'package:showrunner_flutter/features/chat/configured_chat_action.dart';
+import 'package:showrunner_flutter/domain/chat/chat_message.dart';
+import 'package:showrunner_flutter/domain/chat/configured_chat_action.dart';
 
 void main() {
   test(

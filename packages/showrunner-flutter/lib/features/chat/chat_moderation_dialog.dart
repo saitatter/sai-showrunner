@@ -1,6 +1,6 @@
+import 'package:showrunner_flutter/domain/chat/chat_action.dart';
 import 'package:flutter/material.dart';
-import 'chat_message.dart';
-import 'unified_chat_runtime.dart';
+import 'package:showrunner_flutter/domain/chat/chat_message.dart';
 
 class ChatModerationDialog extends StatefulWidget {
   const ChatModerationDialog({

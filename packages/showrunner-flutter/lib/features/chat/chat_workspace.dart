@@ -1,15 +1,16 @@
+import 'package:showrunner_flutter/domain/chat/chat_action.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import '../../plugins/runtime/provider_event_workers.dart';
-import 'chat_message.dart';
-import 'chat_delivery.dart';
+import 'package:showrunner_flutter/domain/chat/chat_message.dart';
+import 'package:showrunner_flutter/domain/chat/chat_delivery.dart';
 import 'chat_moderation_dialog.dart';
-import 'chat_completion.dart';
+import 'package:showrunner_flutter/domain/chat/chat_completion.dart';
 import 'chat_preferences_dialog.dart';
 import 'chat_actions_dialog.dart';
-import 'configured_chat_action.dart';
+import 'package:showrunner_flutter/domain/chat/configured_chat_action.dart';
 import 'chat_timeline.dart';
-import 'unified_chat_runtime.dart';
+import 'package:showrunner_flutter/runtime/chat/unified_chat_runtime.dart';
 import 'chat_dock_service.dart';
 
 class ChatWorkspace extends StatefulWidget {

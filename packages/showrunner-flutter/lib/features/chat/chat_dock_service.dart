@@ -3,7 +3,7 @@ import 'dart:io';
 import 'dart:math';
 
 import 'chat_dock_http_handler.dart';
-import 'unified_chat_runtime.dart';
+import 'package:showrunner_flutter/runtime/chat/unified_chat_runtime.dart';
 
 /// A local, authenticated OBS dock. Browser rendering stays in the overlay
 /// package; this service exposes only chat capabilities, never OAuth secrets.

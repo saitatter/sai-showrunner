@@ -1,11 +1,12 @@
+import 'package:showrunner_flutter/domain/chat/chat_action.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import 'chat_message.dart';
+import 'package:showrunner_flutter/domain/chat/chat_message.dart';
 import 'chat_profile_widgets.dart';
 import 'chat_actions_dialog.dart';
 import 'chat_message_body.dart';
-import 'configured_chat_action.dart';
-import 'unified_chat_runtime.dart';
+import 'package:showrunner_flutter/domain/chat/configured_chat_action.dart';
+import 'package:showrunner_flutter/runtime/chat/unified_chat_runtime.dart';
 
 class ChatTimeline extends StatelessWidget {
   const ChatTimeline({

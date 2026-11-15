@@ -1,8 +1,9 @@
+import 'package:showrunner_flutter/plugins/twitch/chat_message.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:showrunner_flutter/features/chat/chat_emote.dart';
-import 'package:showrunner_flutter/features/chat/chat_emote_catalog.dart';
-import 'package:showrunner_flutter/features/chat/chat_message.dart';
+import 'package:showrunner_flutter/runtime/chat/chat_emote.dart';
+import 'package:showrunner_flutter/runtime/chat/chat_emote_catalog.dart';
+import 'package:showrunner_flutter/domain/chat/chat_message.dart';
 import 'package:showrunner_flutter/features/chat/chat_message_body.dart';
 
 void main() {
@@ -115,7 +116,7 @@ void main() {
   test(
     'message fragments preserve punctuation, text and channel/platform scopes',
     () {
-      final message = ChatMessage.fromTwitch({
+      final message = parseTwitchChatMessage({
         'message_id': 'm',
         'chatter_user_id': 'u',
         'broadcaster_user_id': 'c',

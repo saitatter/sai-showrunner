@@ -1,7 +1,8 @@
-import 'chat_message.dart';
-import 'unified_chat_runtime.dart';
-import 'chat_preferences.dart';
-import 'chat_delivery.dart';
+import 'package:showrunner_flutter/domain/chat/chat_action.dart';
+import 'package:showrunner_flutter/domain/chat/chat_message.dart';
+import 'package:showrunner_flutter/runtime/chat/unified_chat_runtime.dart';
+import 'package:showrunner_flutter/domain/chat/chat_preferences.dart';
+import 'package:showrunner_flutter/domain/chat/chat_delivery.dart';
 
 final class ChatDockProtocolException implements Exception {
   const ChatDockProtocolException(this.code, [this.status = 400]);

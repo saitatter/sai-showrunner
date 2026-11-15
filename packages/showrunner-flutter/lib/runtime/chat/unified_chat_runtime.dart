@@ -1,56 +1,33 @@
+import 'chat_ingress.dart';
+import '../../plugins/twitch/chat_ingress.dart';
+import '../../plugins/youtube/chat_ingress.dart';
+import '../../plugins/kick/chat_ingress.dart';
+import 'chat_profile_service.dart';
+import 'chat_delivery_service.dart';
+import 'package:showrunner_flutter/domain/chat/chat_action.dart';
 import 'dart:async';
 
 import 'package:flutter/foundation.dart';
 
-import '../../plugins/registry/plugin_registry.dart';
-import '../../plugins/twitch/account_runtime.dart';
-import '../../plugins/twitch/chat_profiles.dart';
-import '../../plugins/overlays/chat_projection.dart';
-import '../../plugins/youtube/chat_profiles.dart';
-import '../../plugins/kick/chat_message.dart';
-import '../../plugins/kick/contracts.dart';
-import '../../services/plugin_event_hub.dart';
-import '../../services/showrunner_data_service.dart';
-import '../../services/http_provider_transports.dart';
-import 'chat_message.dart';
-import 'chat_delivery.dart';
-import 'chat_user_profile.dart';
-import 'chat_completion.dart';
-import 'chat_preferences.dart';
-import 'configured_chat_action.dart';
-import 'chat_emote.dart';
-import 'chat_emote_catalog.dart';
-import 'command_manager.dart';
+import 'package:showrunner_flutter/plugins/registry/plugin_registry.dart';
+import 'package:showrunner_flutter/plugins/twitch/account_runtime.dart';
+import 'package:showrunner_flutter/plugins/twitch/chat_profiles.dart';
+import 'package:showrunner_flutter/plugins/overlays/chat_projection.dart';
+import 'package:showrunner_flutter/services/plugin_event_hub.dart';
+import 'package:showrunner_flutter/services/showrunner_data_service.dart';
+import 'package:showrunner_flutter/services/http_provider_transports.dart';
+import 'package:showrunner_flutter/domain/chat/chat_message.dart';
+import 'package:showrunner_flutter/domain/chat/chat_delivery.dart';
+import 'package:showrunner_flutter/domain/chat/chat_user_profile.dart';
+import 'package:showrunner_flutter/domain/chat/chat_completion.dart';
+import 'package:showrunner_flutter/domain/chat/chat_preferences.dart';
+import 'package:showrunner_flutter/domain/chat/configured_chat_action.dart';
+import 'package:showrunner_flutter/runtime/chat/chat_emote.dart';
+import 'package:showrunner_flutter/runtime/chat/chat_emote_catalog.dart';
+import 'package:showrunner_flutter/runtime/chat/command_manager.dart';
 
-enum ChatQuickAction {
-  deleteMessage,
-  timeout,
-  ban,
-  unban,
-  pinMessage,
-  unpinMessage,
-  warnUser,
-  addVip,
-  removeVip,
-  addModerator,
-  removeModerator;
-
-  String get label => switch (this) {
-    deleteMessage => 'Delete message',
-    timeout => 'Timeout for 60 seconds',
-    ban => 'Ban user',
-    unban => 'Unban user',
-    pinMessage => 'Pin message',
-    unpinMessage => 'Unpin message',
-    warnUser => 'Warn user',
-    addVip => 'Add VIP',
-    removeVip => 'Remove VIP',
-    addModerator => 'Add moderator',
-    removeModerator => 'Remove moderator',
-  };
-}
-
-final class UnifiedChatRuntime extends ChangeNotifier {
+final class UnifiedChatRuntime extends ChangeNotifier
+    implements ChatIngressSink {
   UnifiedChatRuntime({
     required this.eventHub,
     required this.dataService,
@@ -63,103 +40,36 @@ final class UnifiedChatRuntime extends ChangeNotifier {
     this.historyLimit = 500,
   }) : emoteCatalog = emoteCatalog ?? ChatEmoteCatalog(),
        twitchProfiles =
-           twitchProfiles ?? TwitchChatMetadataSource(dataService: dataService);
-
-  final ChatEmoteCatalog emoteCatalog;
-  final TwitchChatMetadataSource twitchProfiles;
-  final _publicProfiles = <String, TwitchPublicProfile>{};
-  Map<String, TwitchPublicBadge> _publicBadges = {};
-  Future<void>? _loadingProfiles;
-  String profileStatus = 'notLoaded';
-
-  Future<void> loadUserProfiles(Iterable<ChatMessage> messages) {
-    if (_closed) return Future.error(StateError('Chat is closed.'));
-    return _loadingProfiles ??= _loadUserProfiles(
-      messages.toList(),
-    ).whenComplete(() => _loadingProfiles = null);
-  }
-
-  Future<void> _loadUserProfiles(List<ChatMessage> messages) async {
-    final users = messages
-        .where((m) => m.platform == ChatPlatform.twitch && m.userId.isNotEmpty)
-        .map((m) => m.userId)
-        .toSet()
-        .take(100)
-        .toSet();
-    if (users.isEmpty) return;
-    final channels = messages
-        .where((m) => m.platform == ChatPlatform.twitch)
-        .map((m) => twitchBadgeChannel(m.source, m.channelId))
-        .where((id) => id.isNotEmpty)
-        .toSet()
-        .take(10)
-        .toSet();
-    profileStatus = 'loading';
-    notifyListeners();
-    try {
-      final metadata = await twitchProfiles.load(users, channels);
-      if (_closed) return;
-      _publicProfiles.addAll(metadata.users);
-      while (_publicProfiles.length > 500) {
-        _publicProfiles.remove(_publicProfiles.keys.first);
-      }
-      _publicBadges = metadata.badges;
-      profileStatus = 'loaded';
-    } catch (_) {
-      if (_closed) return;
-      profileStatus = 'unavailable';
-    }
-    if (!_closed) notifyListeners();
-  }
-
-  ChatUserProfile userProfile(ChatMessage message) {
-    final cached = message.platform == ChatPlatform.twitch
-        ? _publicProfiles[message.userId]
-        : null;
-    final badges = <ChatUserBadge>[];
-    if (message.platform == ChatPlatform.twitch) {
-      final channel = twitchBadgeChannel(message.source, message.channelId);
-      for (final ref in twitchBadgeReferences(message.source)) {
-        final badge =
-            _publicBadges['$channel/${ref.set}/${ref.version}'] ??
-            _publicBadges['/${ref.set}/${ref.version}'];
-        if (badge != null) {
-          badges.add(
-            ChatUserBadge(
-              title: badge.title,
-              role: ref.set,
-              imageUrl: badge.imageUrl,
-            ),
-          );
-        }
-      }
-    }
-    for (final role in [
-      if (message.isBroadcaster) 'broadcaster',
-      if (message.isModerator) 'moderator',
-      if (message.isVip) 'vip',
-      if (message.isSubscriber) 'subscriber',
-      if (message.isBot) 'bot',
-    ]) {
-      if (!badges.any((b) => b.role == role)) {
-        badges.add(ChatUserBadge(title: role, role: role));
-      }
-    }
-    return ChatUserProfile(
-      id: message.userId,
-      name: cached?.name.isNotEmpty == true ? cached!.name : message.userName,
-      login: cached?.login ?? '',
-      avatarUrl:
-          cached?.avatarUrl ??
-          (message.platform == ChatPlatform.youtube
-              ? youtubeChatAvatar(message.source)
-              : message.platform == ChatPlatform.kick
-              ? kickChatAvatar(message.source)
-              : null),
-      badges: List.unmodifiable(badges.take(8)),
+           twitchProfiles ??
+           TwitchChatMetadataSource(dataService: dataService) {
+    profiles = ChatProfileService(
+      twitchProfiles: this.twitchProfiles,
+      onChanged: () {
+        if (!_closed) notifyListeners();
+      },
+    );
+    delivery = ChatDeliveryService(
+      dataService: dataService,
+      registryFuture: registryFuture,
+      isClosed: () => _closed,
+      refreshIdentities: refreshIdentities,
+      liveChatId: () => _liveChatId,
+      runConfiguredAction: runConfiguredAction,
+      markDeleted: markDeleted,
     );
   }
 
+  final ChatEmoteCatalog emoteCatalog;
+  final TwitchChatMetadataSource twitchProfiles;
+  late final ChatProfileService profiles;
+  String get profileStatus => profiles.profileStatus;
+  Future<void> loadUserProfiles(Iterable<ChatMessage> messages) =>
+      profiles.loadUserProfiles(messages);
+  ChatUserProfile userProfile(ChatMessage message) =>
+      profiles.userProfile(message);
+  late final ChatDeliveryService delivery;
+
+  @override
   final DartPluginEventHub eventHub;
   final ShowRunnerDataService dataService;
   final Future<DartPluginRegistry> registryFuture;
@@ -253,7 +163,8 @@ final class UnifiedChatRuntime extends ChangeNotifier {
     });
   }
 
-  void _addFeedEvent(
+  @override
+  void addProviderFeedEvent(
     ChatPlatform platform,
     String type,
     Map<String, dynamic> values,
@@ -538,164 +449,17 @@ final class UnifiedChatRuntime extends ChangeNotifier {
       error = failure;
     }
     if (_closed) return;
-    for (final platform in ChatPlatform.values) {
-      final types = platform == ChatPlatform.twitch
-          ? [
-              'follow',
-              'subscription',
-              'giftedSub',
-              'redemption',
-              'bits',
-              'raid',
-              'ban',
-              'timeout',
-            ]
-          : platform == ChatPlatform.youtube
-          ? ['membership', 'superChat', 'superSticker']
-          : ['kickUserBanned', 'kickUserTimedOut'];
-      for (final type in types) {
-        _subscriptions.add(
-          eventHub
-              .stream(type)
-              .listen((values) => _addFeedEvent(platform, type, values)),
-        );
-      }
-    }
-    _subscriptions.add(
-      eventHub.stream('kickChatMessage').listen((event) {
-        final message = kickChatMessage(event);
-        if (message != null) ingest(message);
-      }),
-    );
-    for (final eventId in ['kickUserBanned', 'kickUserTimedOut']) {
-      _subscriptions.add(
-        eventHub.stream(eventId).listen((event) {
-          markUserDeleted(
-            ChatPlatform.kick,
-            userId: event['viewerId'] as String?,
-            channelId: event['broadcasterId'] as String?,
-            before: DateTime.tryParse(event['createdAt'] as String? ?? ''),
-          );
-        }),
-      );
-    }
-    _subscriptions.add(
-      eventHub.stream('chat').listen((event) {
-        final message = ChatMessage.fromTwitch(
-          event,
-          botIds: _botIds[ChatPlatform.twitch] ?? {},
-        );
-        if (message != null) ingest(message);
-      }),
-    );
-    _subscriptions.add(
-      eventHub.stream('twitchWhisper').listen((event) {
-        final whisper = event['whisper'];
-        final text = whisper is Map ? whisper['text'] : null;
-        if (text is! String || text.isEmpty) return;
-        final message = ChatMessage.fromTwitch(
-          {
-            ...event,
-            'message': text,
-            'message_id': event['whisper_id'],
-            'chatter_user_id': event['from_user_id'],
-            'chatter_user_name': event['from_user_name'],
-            'broadcaster_user_id': _twitchChannelId.isEmpty
-                ? event['to_user_id']
-                : _twitchChannelId,
-          },
-          origin:
-              (_botIds[ChatPlatform.twitch]?.contains(event['to_user_id']) ??
-                  false)
-              ? ChatOrigin.botWhisper
-              : ChatOrigin.whisper,
-          botIds: _botIds[ChatPlatform.twitch] ?? {},
-        );
-        if (message != null) ingest(message);
-      }),
-    );
-    _subscriptions.add(
-      eventHub
-          .stream('twitchChatDeleted')
-          .listen(
-            (event) => markDeleted(
-              ChatPlatform.twitch,
-              '${event['message_id'] ?? ''}',
-              channelId: event['broadcaster_user_id']?.toString(),
-            ),
-          ),
-    );
-    _subscriptions.add(
-      eventHub
-          .stream('twitchChatCleared')
-          .listen(
-            (event) => markUserDeleted(
-              ChatPlatform.twitch,
-              channelId: event['broadcaster_user_id']?.toString(),
-              before: DateTime.tryParse('${event['providerTime'] ?? ''}'),
-            ),
-          ),
-    );
-    _subscriptions.add(
-      eventHub.stream('twitchUserChatCleared').listen((event) {
-        final id = event['target_user_id'];
-        if (id is String && id.isNotEmpty) {
-          markUserDeleted(
-            ChatPlatform.twitch,
-            channelId: event['broadcaster_user_id']?.toString(),
-            userId: id,
-            before: DateTime.tryParse('${event['providerTime'] ?? ''}'),
-          );
-        }
-      }),
-    );
-    for (final eventId in ['chatMessage', 'superChat', 'superSticker']) {
-      _subscriptions.add(
-        eventHub.stream(eventId).listen((event) {
-          final snippet = event['snippet'];
-          if (snippet is Map && snippet['type'] == 'tombstone') {
-            markDeleted(
-              ChatPlatform.youtube,
-              '${event['id'] ?? ''}',
-              channelId: snippet['liveChatId']?.toString() ?? _liveChatId,
-            );
-            return;
-          }
-          if (snippet is Map && snippet['type'] == 'userBannedEvent') {
-            final details = snippet['userBannedDetails'];
-            final banned = details is Map ? details['bannedUserDetails'] : null;
-            final id = banned is Map ? banned['channelId'] : null;
-            if (id is String && id.isNotEmpty) {
-              markUserDeleted(
-                ChatPlatform.youtube,
-                channelId: snippet['liveChatId']?.toString() ?? _liveChatId,
-                userId: id,
-                before: DateTime.tryParse('${snippet['publishedAt'] ?? ''}'),
-              );
-            }
-            return;
-          }
-          if (snippet is Map && snippet['type'] == 'messageDeletedEvent') {
-            final details = snippet['messageDeletedDetails'];
-            if (details is Map) {
-              markDeleted(
-                ChatPlatform.youtube,
-                details['deletedMessageId']?.toString() ?? '',
-                channelId: snippet['liveChatId']?.toString() ?? _liveChatId,
-              );
-            }
-            return;
-          }
-          final message = ChatMessage.fromYouTube(
-            event,
-            botIds: _botIds[ChatPlatform.youtube] ?? {},
-            liveChatId: _liveChatId,
-          );
-          if (message != null) ingest(message);
-        }),
-      );
-    }
+    _subscriptions.addAll(subscribeTwitchChat(this));
+    _subscriptions.addAll(subscribeYoutubeChat(this));
+    _subscriptions.addAll(subscribeKickChat(this));
   }
+
+  @override
+  Set<String> botIdentities(ChatPlatform platform) =>
+      _botIds[platform] ?? const {};
+  @override
+  String channelIdentity(ChatPlatform platform) =>
+      platform == ChatPlatform.twitch ? _twitchChannelId : _liveChatId;
 
   Future<void> refreshIdentities() async {
     final twitch = await loadTwitchChannelSettings(dataService);
@@ -717,6 +481,7 @@ final class UnifiedChatRuntime extends ChangeNotifier {
         youtubeLiveChatId?.call() ?? youtube['liveChatId']?.toString() ?? '';
   }
 
+  @override
   void ingest(ChatMessage message) {
     if (_closed) return;
     if (message.id.isNotEmpty && !_seen.add(message.identity)) return;
@@ -764,6 +529,7 @@ final class UnifiedChatRuntime extends ChangeNotifier {
     notifyListeners();
   }
 
+  @override
   void markUserDeleted(
     ChatPlatform platform, {
     String? channelId,
@@ -792,6 +558,7 @@ final class UnifiedChatRuntime extends ChangeNotifier {
     if (!_closed) notifyListeners();
   }
 
+  @override
   void markDeleted(ChatPlatform platform, String id, {String? channelId}) {
     if (id.isEmpty) return;
     _deletedIds.add('${platform.name}:${channelId ?? '*'}:$id');
@@ -824,7 +591,7 @@ final class UnifiedChatRuntime extends ChangeNotifier {
       );
     }
     for (final entry in selected.entries) {
-      _validateSend(entry.key, text.trim(), entry.value);
+      delivery.validateSend(entry.key, text.trim(), entry.value);
     }
     final results = await Future.wait(
       selected.entries.map((entry) async {
@@ -839,191 +606,22 @@ final class UnifiedChatRuntime extends ChangeNotifier {
     return ChatDeliveryResult(Map.fromEntries(results));
   }
 
-  void _validateSend(
-    ChatPlatform platform,
-    String message,
-    ChatSendAccount account,
-  ) {
-    if (account == ChatSendAccount.bot && platform == ChatPlatform.youtube) {
-      throw const FormatException(
-        'A separate bot account is available for Twitch only.',
-      );
-    }
-    if (message.isEmpty) throw const FormatException('Enter a chat message.');
-    if (platform == ChatPlatform.kick) {
-      validateKickMessage(message);
-      return;
-    }
-    if (message.length > (platform == ChatPlatform.twitch ? 500 : 200)) {
-      throw const FormatException('Message exceeds the platform limit.');
-    }
-  }
-
   Future<void> send(
     ChatPlatform platform,
     String text, {
     ChatSendAccount account = ChatSendAccount.broadcaster,
-  }) async {
-    if (_closed) throw StateError('Chat is closed.');
-    final message = text.trim();
-    if (message.startsWith('/action:')) {
-      final token = message.split(RegExp(r'\s')).first;
-      return runConfiguredAction(
-        token.substring('/action:'.length),
-        platform: platform,
-        input: message.substring(token.length).trimLeft(),
-      );
-    }
-    _validateSend(platform, message, account);
-    await refreshIdentities();
-    final registry = await registryFuture;
-    final twitch = platform == ChatPlatform.twitch
-        ? await loadTwitchChannelSettings(dataService)
-        : <String, dynamic>{};
-    final config = platform == ChatPlatform.twitch
-        ? {
-            'broadcasterId': twitch['broadcasterId'],
-            // The configured registry authenticates using the channel account.
-            'moderatorId': twitch['broadcasterId'],
-            'account': account.name,
-            'message': message,
-          }
-        : platform == ChatPlatform.kick
-        ? {
-            'account': account == ChatSendAccount.bot ? 'bot' : 'user',
-            'message': message,
-          }
-        : {'liveChatId': _liveChatId, 'message': message};
-    if (platform == ChatPlatform.youtube && _liveChatId.isEmpty) {
-      throw StateError('Connect a YouTube live chat first.');
-    }
-    if (_closed) throw StateError('Chat is closed.');
-    // Never echo locally: provider delivery owns history, avoiding duplicates and false success.
-    await registry.invokeActionKey(
-      ActionKey(
-        plugin: PluginId(platform.name),
-        action: ActionId(
-          platform == ChatPlatform.twitch ? 'chat' : 'sendChatMessage',
-        ),
-      ),
-      config,
-    );
-  }
-
-  List<ChatQuickAction> quickActionsFor(ChatMessage message) => [
-    if (!message.deleted && message.id.isNotEmpty) ...[
-      ChatQuickAction.deleteMessage,
-      if (message.platform == ChatPlatform.twitch) ...[
-        ChatQuickAction.pinMessage,
-        ChatQuickAction.unpinMessage,
-      ],
-    ],
-    if (!message.isBroadcaster && message.userId.isNotEmpty) ...[
-      ChatQuickAction.timeout,
-      ChatQuickAction.ban,
-      if (message.platform == ChatPlatform.twitch) ...[
-        ChatQuickAction.unban,
-        ChatQuickAction.warnUser,
-        message.isVip ? ChatQuickAction.removeVip : ChatQuickAction.addVip,
-        message.isModerator
-            ? ChatQuickAction.removeModerator
-            : ChatQuickAction.addModerator,
-      ],
-      if (message.platform == ChatPlatform.kick) ChatQuickAction.unban,
-    ],
-  ];
-
+  }) => delivery.send(platform, text, account: account);
+  List<ChatQuickAction> quickActionsFor(ChatMessage message) =>
+      delivery.quickActionsFor(message);
   Future<void> quickAction(
     ChatMessage message,
     ChatQuickAction action, {
     String reason = '',
-  }) async {
-    if (_closed) throw StateError('Chat is closed.');
-    final messageAction = {
-      ChatQuickAction.deleteMessage,
-      ChatQuickAction.pinMessage,
-      ChatQuickAction.unpinMessage,
-    }.contains(action);
-    if (!messageAction && message.userId.isEmpty) {
-      throw StateError('This message has no provider user ID.');
-    }
-    if (messageAction && message.id.isEmpty) {
-      throw StateError('This message has no provider message ID.');
-    }
-    if (message.isBroadcaster && !messageAction) {
-      throw StateError('The channel owner cannot be banned or timed out.');
-    }
-    final registry = await registryFuture;
-    final settings = message.platform == ChatPlatform.twitch
-        ? await loadTwitchChannelSettings(dataService)
-        : <String, dynamic>{};
-    final actionId = message.platform == ChatPlatform.twitch
-        ? switch (action) {
-            ChatQuickAction.deleteMessage => 'deleteMessage',
-            ChatQuickAction.timeout => 'timeout',
-            ChatQuickAction.ban => 'ban',
-            ChatQuickAction.unban => 'unban',
-            ChatQuickAction.pinMessage => 'pinMessage',
-            ChatQuickAction.unpinMessage => 'unpinMessage',
-            ChatQuickAction.warnUser => 'warnUser',
-            ChatQuickAction.addVip => 'addVip',
-            ChatQuickAction.removeVip => 'removeVip',
-            ChatQuickAction.addModerator => 'addModerator',
-            ChatQuickAction.removeModerator => 'removeModerator',
-          }
-        : message.platform == ChatPlatform.kick
-        ? switch (action) {
-            ChatQuickAction.deleteMessage => 'deleteMessage',
-            ChatQuickAction.timeout => 'timeoutUser',
-            ChatQuickAction.ban => 'banUser',
-            ChatQuickAction.unban => 'unbanUser',
-            _ => throw StateError('This action is unavailable for Kick.'),
-          }
-        : switch (action) {
-            ChatQuickAction.deleteMessage => 'deleteMessage',
-            ChatQuickAction.timeout || ChatQuickAction.ban => 'banUser',
-            ChatQuickAction.unban => throw StateError(
-              'YouTube unban requires the ban ID, available in the YouTube workspace.',
-            ),
-            _ => throw StateError(
-              'This quick action is available for Twitch only.',
-            ),
-          };
-    if (_closed) throw StateError('Chat is closed.');
-    await registry.invokeActionKey(
-      ActionKey(
-        plugin: PluginId(message.platform.name),
-        action: ActionId(actionId),
-      ),
-      {
-        'broadcasterId': message.channelId.isNotEmpty
-            ? message.channelId
-            : settings['broadcasterId'],
-        'moderatorId': settings['broadcasterId'],
-        'messageId': message.id,
-        'viewerId': message.userId,
-        if (message.platform == ChatPlatform.kick) 'userId': message.userId,
-        'channelId': message.userId,
-        'liveChatId': message.channelId.isNotEmpty
-            ? message.channelId
-            : _liveChatId,
-        if (action == ChatQuickAction.timeout) 'duration': 60,
-        if (message.platform == ChatPlatform.kick &&
-            action == ChatQuickAction.timeout)
-          'durationMinutes': 1,
-        'banDurationSeconds': action == ChatQuickAction.timeout ? 60 : 0,
-        'reason': reason,
-      },
-    );
-    if (action == ChatQuickAction.deleteMessage) {
-      markDeleted(message.platform, message.id, channelId: message.channelId);
-    }
-  }
+  }) => delivery.quickAction(message, action, reason: reason);
 
   Future<void> close() async {
     _closed = true;
-    await twitchProfiles.close();
-    await _loadingProfiles;
+    await profiles.close();
     try {
       await _starting;
     } catch (_) {
