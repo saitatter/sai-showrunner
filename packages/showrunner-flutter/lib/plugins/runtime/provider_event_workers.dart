@@ -49,8 +49,29 @@ final class ProviderEventRuntime extends ChangeNotifier {
     'connecting' => ProviderWorkerState.starting,
     'listening' => ProviderWorkerState.running,
     'error' => ProviderWorkerState.error,
-    _ => ProviderWorkerState.stopped,
+    _ =>
+      _connectionErrors.containsKey(ProviderPlatform.kick)
+          ? ProviderWorkerState.error
+          : ProviderWorkerState.stopped,
   };
+  final _connectionErrors = <ProviderPlatform, Object>{};
+  Map<ProviderPlatform, Object> get connectionErrors =>
+      Map.unmodifiable(_connectionErrors);
+
+  Future<void> _startConnection(
+    ProviderPlatform platform,
+    Future<void> Function() start,
+    bool Function() isCurrent,
+  ) async {
+    _connectionErrors.remove(platform);
+    try {
+      await start();
+    } catch (error) {
+      if (isCurrent()) _connectionErrors[platform] = error;
+    }
+    if (isCurrent()) _notify();
+  }
+
   bool _disposed = false;
 
   bool _currentTwitch(int generation) =>
@@ -97,9 +118,15 @@ final class ProviderEventRuntime extends ChangeNotifier {
 
   Object? get youtubeLastError => youtube?.lastError;
   ProviderWorkerState get twitchState =>
-      twitch?.state ?? ProviderWorkerState.stopped;
+      twitch?.state ??
+      (_connectionErrors.containsKey(ProviderPlatform.twitch)
+          ? ProviderWorkerState.error
+          : ProviderWorkerState.stopped);
   ProviderWorkerState get youtubeState =>
-      youtube?.state ?? ProviderWorkerState.stopped;
+      youtube?.state ??
+      (_connectionErrors.containsKey(ProviderPlatform.youtube)
+          ? ProviderWorkerState.error
+          : ProviderWorkerState.stopped);
   Object? get twitchLastError => twitch?.lastError;
   int get twitchReconnectAttempts => twitch?.reconnectAttempts ?? 0;
   List<String> get twitchSubscriptionErrors =>
@@ -264,6 +291,7 @@ final class ProviderEventRuntime extends ChangeNotifier {
 
   Future<void> startYouTubeChat({String? liveChatId}) async {
     _requireOpen();
+    _connectionErrors.remove(ProviderPlatform.youtube);
     final generation = ++_youtubeGeneration;
     await _stopYouTubeOwned();
     if (!_currentYouTube(generation)) return;
@@ -306,6 +334,7 @@ final class ProviderEventRuntime extends ChangeNotifier {
   }
 
   Future<void> stopYouTubeChat() async {
+    _connectionErrors.remove(ProviderPlatform.youtube);
     _youtubeGeneration++;
     await _stopYouTubeOwned();
     _notify();
@@ -313,6 +342,7 @@ final class ProviderEventRuntime extends ChangeNotifier {
 
   Future<void> startTwitch() async {
     _requireOpen();
+    _connectionErrors.remove(ProviderPlatform.twitch);
     final generation = ++_twitchGeneration;
     await _stopTwitchOwned();
     if (!_currentTwitch(generation)) return;
@@ -412,6 +442,7 @@ final class ProviderEventRuntime extends ChangeNotifier {
   }
 
   Future<void> stopTwitch() async {
+    _connectionErrors.remove(ProviderPlatform.twitch);
     _twitchGeneration++;
     await _stopTwitchOwned();
     _notify();
@@ -434,13 +465,21 @@ final class ProviderEventRuntime extends ChangeNotifier {
         (twitchSettings['accessToken'] as String?)?.isNotEmpty == true &&
         (twitchSettings['clientId'] as String?)?.isNotEmpty == true &&
         (twitchSettings['broadcasterId'] as String?)?.isNotEmpty == true) {
-      await _startTwitch(twitchSettings, twitchGeneration);
+      await _startConnection(
+        ProviderPlatform.twitch,
+        () => _startTwitch(twitchSettings, twitchGeneration),
+        () => _currentTwitch(twitchGeneration),
+      );
     }
     if (_currentYouTube(youtubeGeneration) &&
         (youtubeSettings['accessToken'] as String?)?.isNotEmpty == true &&
         (youtubeSettings['liveChatId'] as String?)?.isNotEmpty == true) {
-      await startYouTubeChat(
-        liveChatId: youtubeSettings['liveChatId'] as String,
+      await _startConnection(
+        ProviderPlatform.youtube,
+        () => startYouTubeChat(
+          liveChatId: youtubeSettings['liveChatId'] as String,
+        ),
+        () => _currentYouTube(youtubeGeneration + 1),
       );
     }
     if (!_disposed &&
@@ -449,12 +488,17 @@ final class ProviderEventRuntime extends ChangeNotifier {
         (kickSettings['accessToken'] as String).isNotEmpty &&
         kickSettings['publicWebhookUrl'] is String &&
         (kickSettings['publicWebhookUrl'] as String).isNotEmpty) {
-      await _startKick(kickSettings, kickGeneration);
+      await _startConnection(
+        ProviderPlatform.kick,
+        () => _startKick(kickSettings, kickGeneration),
+        () => !_disposed && kickGeneration == _kickGeneration,
+      );
     }
   }
 
   Future<void> startKickChat() async {
     _requireOpen();
+    _connectionErrors.remove(ProviderPlatform.kick);
     final generation = ++_kickGeneration;
     await _stopKickOwned();
     final settings = await dataService.loadPluginSettings('kick');
@@ -524,12 +568,14 @@ final class ProviderEventRuntime extends ChangeNotifier {
   }
 
   Future<void> stopKickChat() async {
+    _connectionErrors.remove(ProviderPlatform.kick);
     _kickGeneration++;
     await _stopKickOwned();
     _notify();
   }
 
   Future<void> stop() async {
+    _connectionErrors.clear();
     // Invalidate all generations before a platform can finish I/O.
     _twitchGeneration++;
     _youtubeGeneration++;
