@@ -17,6 +17,7 @@
 - Add semantic overlay edit history with keyboard undo/redo/save, stable layer selection and one undo step per canvas gesture.
 
 ### Fixes
+- Reject invalid YouTube ban durations before sending moderation requests, so malformed timeouts cannot become permanent bans.
 - Observe OAuth callback cancellation while the browser is opening and release the loopback listener when authorization request construction fails.
 - Extract Windows update archives directly with .NET `ZipFile.ExtractToDirectory` so updates do not fail when launched from environments with PowerShell 7 archive modules on `PSModulePath`.
 - Reject malformed Remote/Satellite identities, SDP and ICE before creating native peers or applying candidates; require typed share-list identities instead of coercing payload values into account IDs, project only rendered dashboard fields and bound/sanitize remote state subscriptions.
