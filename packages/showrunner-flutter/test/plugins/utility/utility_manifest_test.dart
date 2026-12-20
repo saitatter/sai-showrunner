@@ -71,7 +71,7 @@ void main() {
           .configSchema!
           .fields
           .map((field) => field.key),
-      ['viewer', 'variable', 'offset'],
+      ['provider', 'viewer', 'variable', 'offset'],
     );
   });
 

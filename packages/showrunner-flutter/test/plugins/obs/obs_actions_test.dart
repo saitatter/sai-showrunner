@@ -166,9 +166,13 @@ void main() {
     final expectedIds = [
       'scene',
       'prevScene',
+      'getCurrentScene',
+      'getSceneList',
+      'setPreviewScene',
       'hotkey',
       'streamStartStop',
       'recordingStartStop',
+      'pauseResumeRecord',
       'virtualCamStartStop',
       'replayBufferStartStop',
       'replaySave',
