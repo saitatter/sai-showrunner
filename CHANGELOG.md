@@ -3,7 +3,7 @@
 ## Unreleased
 
 ### Features
-- Expose OBS WebSocket v5 graph triggers (`sceneChanged`, `previewSceneChanged`, `streamStateChanged`, `recordStateChanged`, `replayBufferSaved`, `sourceVisibilityChanged`) and scene/recording actions (`getCurrentScene`, `getSceneList`, `setPreviewScene`, `pauseResumeRecord`), plus `getViewerVar` and `viewerDataChanged` in Variables.
+- Expose OBS WebSocket v5 graph triggers (`sceneChanged`, `previewSceneChanged`, `streamStateChanged`, `recordStateChanged`, `replayBufferSaved`, `sourceVisibilityChanged`) and scene/recording actions (`getCurrentScene`, `getSceneList`, `setPreviewScene`, `pauseResumeRecord`), `sound:stopAllSounds`, plus `getViewerVar`, `resetVariable` and `viewerDataChanged` in Variables.
 - Add a transactional SQLite `PluginDataStore` (`state/plugin-data.sqlite`) partitioned by plugin ID and namespace so plugins can persist their own structured runtime state and atomic counters through the host context.
 - Add Kick chat with broadcaster sign-in, signed webhook reception, unified history and commands, user/app-bot sending, moderation shortcuts and OBS dock/Chat Feed support.
 - Add a Unified Chat source for OBS Chat Feed widgets, with platform filters, message limits, expiry, deletion/clear synchronization and overlay-scoped access while retaining automation-driven feeds.

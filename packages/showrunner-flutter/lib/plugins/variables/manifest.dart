@@ -249,6 +249,26 @@ DartPluginManifest createVariablesPlugin({
         invoke: (config, context) =>
             _getVariable(config, context, variableRuntime),
       ),
+      ActionSpec<VariableNameConfig, RuntimeMap>(
+        pluginId: PluginId('variables'),
+        actionId: ActionId('resetVariable'),
+        displayName: 'Reset Variable',
+        configSchema: const DartDataInputSchema(
+          label: 'Variable',
+          kind: DartDataInputKind.object,
+          fields: [
+            DartDataInputSchema(
+              label: 'Variable',
+              key: 'variable',
+              kind: DartDataInputKind.text,
+              required: true,
+            ),
+          ],
+        ),
+        configCodec: variableNameConfigCodec,
+        invoke: (config, context) =>
+            _resetVariable(config, context, variableRuntime),
+      ),
       ActionSpec<ViewerVariableValueConfig, RuntimeMap>(
         pluginId: PluginId('variables'),
         actionId: ActionId('setViewerVar'),
@@ -302,6 +322,25 @@ DartPluginManifest createVariablesPlugin({
       ),
     ],
   );
+}
+
+Future<RuntimeMap> _resetVariable(
+  VariableNameConfig config,
+  EvaluationContext context,
+  DartVariableRuntime? variableRuntime,
+) async {
+  final variable = config.variable;
+  if (variableRuntime != null) {
+    await variableRuntime.reload();
+    final definition = variableRuntime.definitionOf(variable);
+    if (definition == null) {
+      return {'variable': variable, 'value': null, 'reset': false};
+    }
+    final reset = await variableRuntime.resetValue(variable);
+    _setContextVariable(context, definition.id, reset);
+    return {'variable': definition.id, 'value': reset, 'reset': true};
+  }
+  return {'variable': variable, 'value': null, 'reset': false};
 }
 
 Future<RuntimeMap> _setVariable(

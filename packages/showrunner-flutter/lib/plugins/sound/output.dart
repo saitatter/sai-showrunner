@@ -314,6 +314,16 @@ final class SoundOutputRegistry {
       await output.abortPlay(normalized);
     }
   }
+
+  Future<int> abortAll() async {
+    final active = _activePlaybacks.entries.toList(growable: false);
+    for (final entry in active) {
+      if (entry.value is AbortableSoundOutput) {
+        await (entry.value as AbortableSoundOutput).abortPlay(entry.key);
+      }
+    }
+    return active.length;
+  }
 }
 
 final class _PendingSoundOutput {

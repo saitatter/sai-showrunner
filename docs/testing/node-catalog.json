@@ -5138,6 +5138,17 @@
           },
           "result": null,
           "liveStatus": "pending"
+        },
+        {
+          "id": "stopAllSounds",
+          "name": "Stop All Sounds",
+          "config": {
+            "key": null,
+            "label": "Stop all sounds",
+            "type": "object"
+          },
+          "result": null,
+          "liveStatus": "pending"
         }
       ],
       "triggers": [],
@@ -5789,6 +5800,25 @@
         {
           "id": "getVariable",
           "name": "Get Variable",
+          "config": {
+            "key": null,
+            "label": "Variable",
+            "type": "object",
+            "fields": [
+              {
+                "key": "variable",
+                "label": "Variable",
+                "type": "text",
+                "required": true
+              }
+            ]
+          },
+          "result": null,
+          "liveStatus": "pending"
+        },
+        {
+          "id": "resetVariable",
+          "name": "Reset Variable",
           "config": {
             "key": null,
             "label": "Variable",
@@ -7748,10 +7778,10 @@
             "name": "QA resource",
             "activationAutomation": {
               "schemaVersion": 1,
-              "id": "a45395e15c2de0080c89ce248a324513",
+              "id": "df5a1d601fd73b7a18874648f47582df",
               "graph": {
                 "schemaVersion": 1,
-                "id": "a45395e15c2de0080c89ce248a324513",
+                "id": "df5a1d601fd73b7a18874648f47582df",
                 "spaces": {
                   "space:main": {
                     "id": "space:main",
@@ -7772,10 +7802,10 @@
             },
             "deactivationAutomation": {
               "schemaVersion": 1,
-              "id": "f5898184da9c08505aa2d523effc2cf5",
+              "id": "d12af6a15602f2a1c2bd0562c033d6be",
               "graph": {
                 "schemaVersion": 1,
-                "id": "f5898184da9c08505aa2d523effc2cf5",
+                "id": "d12af6a15602f2a1c2bd0562c033d6be",
                 "spaces": {
                   "space:main": {
                     "id": "space:main",
@@ -7802,7 +7832,7 @@
   ],
   "counts": {
     "plugins": 35,
-    "actions": 211,
+    "actions": 213,
     "triggers": 78
   },
   "note": "Insertion and serialization passed; live execution requires enabled scenarios and connections."

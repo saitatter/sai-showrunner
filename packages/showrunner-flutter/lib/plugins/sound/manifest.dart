@@ -193,6 +193,18 @@ DartPluginManifest createSoundPlugin({
           globalVolume: dependencies.globalVolume,
         ),
       ),
+      ActionSpec<RuntimeMap, RuntimeMap>(
+        pluginId: PluginId('sound'),
+        actionId: ActionId('stopAllSounds'),
+        displayName: 'Stop All Sounds',
+        configSchema: const DartDataInputSchema(
+          label: 'Stop all sounds',
+          kind: DartDataInputKind.object,
+        ),
+        invoke: (_, _) async => {
+          'stopped': await dependencies.outputs.abortAll(),
+        },
+      ),
     ],
   );
 }
