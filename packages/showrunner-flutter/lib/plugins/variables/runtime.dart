@@ -3,6 +3,7 @@ import 'dart:io';
 
 import 'package:flutter/foundation.dart';
 
+import '../../persistence/plugin_data_store.dart';
 import '../../persistence/resource_repository.dart';
 import '../../schema/resource.dart';
 
@@ -34,10 +35,12 @@ final class DartVariableRuntime extends ChangeNotifier {
   DartVariableRuntime({
     required this.directory,
     ResourceRepository? repository,
+    this.valueStore,
     this.onChanged,
   }) : _repository = repository ?? ResourceRepository(directory);
 
   final ResourceRepository _repository;
+  final ScopedPluginDataStore? valueStore;
 
   final Directory directory;
   final DartVariableChanged? onChanged;
@@ -180,12 +183,19 @@ final class DartVariableRuntime extends ChangeNotifier {
   }
 
   Future<void> _loadFromDisk() async {
+    final storedValues = valueStore == null
+        ? const <String, Object?>{}
+        : await valueStore!.getAll(namespace: 'values');
     final next = <String, DartVariableDefinition>{};
     for (final resource in await _repository.list()) {
       if (resource.id == 'variables' && resource.config['type'] == null) {
         continue;
       }
-      final definition = _fromResource(resource, _definitions[resource.id]);
+      final definition = _fromResource(
+        resource,
+        _definitions[resource.id],
+        storedValues,
+      );
       if (definition != null) next[definition.id] = definition;
     }
 
@@ -197,12 +207,15 @@ final class DartVariableRuntime extends ChangeNotifier {
   DartVariableDefinition? _fromResource(
     ResourceData resource,
     DartVariableDefinition? previous,
+    Map<String, Object?> storedValues,
   ) {
     final type = resource.config['type']?.toString().trim();
     if (type == null || type.isEmpty) return null;
     final defaultValue = _normalizeValue(type, resource.config['defaultValue']);
     final persistent = resource.config['persistent'] != false;
-    final rawCurrent = resource.state.containsKey('value')
+    final rawCurrent = storedValues.containsKey(resource.id)
+        ? storedValues[resource.id]
+        : resource.state.containsKey('value')
         ? resource.state['value']
         : defaultValue;
     final currentValue = persistent
@@ -232,6 +245,15 @@ final class DartVariableRuntime extends ChangeNotifier {
 
   Future<void> _persist(DartVariableDefinition definition) async {
     if (!definition.persistent) return;
+    final store = valueStore;
+    if (store != null) {
+      await store.set(
+        definition.id,
+        definition.currentValue,
+        namespace: 'values',
+      );
+      return;
+    }
     await _repository.updateRuntimeState(
       definition.id,
       {'value': definition.currentValue},

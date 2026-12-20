@@ -87,6 +87,7 @@ final class ShowRunnerServices {
       repository: dataService.storage.resource(
         const ResourceTypeId('Variable'),
       ),
+      valueStore: pluginDataStore.forPlugin(const PluginId('variables')),
       onChanged: onVariableChanged,
     );
     final providerEvents = ProviderEventRuntime(
