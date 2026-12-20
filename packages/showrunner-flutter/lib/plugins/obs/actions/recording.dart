@@ -17,6 +17,24 @@ List<DartActionContract> _obsRecordingActions(ObsTransport transport) => [
   ),
   ActionSpec<ObsToggleConfig, RuntimeMap>(
     pluginId: PluginId('obs'),
+    actionId: ActionId('pauseResumeRecord'),
+    displayName: 'Pause/Resume Recording',
+    configSchema: _toggleConfigSchema(
+      label: 'recording pause',
+      key: 'paused',
+      defaultValue: true,
+    ),
+    configCodec: obsToggleConfigCodec('paused'),
+    invoke: (config, context) async => _toggle(
+      transport,
+      config.mode,
+      'ToggleRecordPause',
+      'PauseRecord',
+      'ResumeRecord',
+    ),
+  ),
+  ActionSpec<ObsToggleConfig, RuntimeMap>(
+    pluginId: PluginId('obs'),
     actionId: ActionId('replayBufferStartStop'),
     displayName: 'Replay Buffer Start/Stop',
     configSchema: _replayBufferConfigSchema,

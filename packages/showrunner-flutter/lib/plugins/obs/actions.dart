@@ -4,6 +4,7 @@ import 'dart:async';
 
 import '../../schema/data_input.dart';
 import '../../runtime/expression.dart';
+import '../../services/plugin_event_hub.dart';
 import 'transform.dart';
 import 'contracts.dart';
 import 'resources.dart';
@@ -400,7 +401,10 @@ final class CallbackObsTransport implements ObsTransport {
   Future<void> close() async {}
 }
 
-DartPluginManifest createObsPlugin(ObsTransport transport) {
+DartPluginManifest createObsPlugin(
+  ObsTransport transport, {
+  DartPluginEventHub? eventHub,
+}) {
   final previousScenes = <String>[];
   final sceneActions = _obsSceneActions(transport, previousScenes);
   final sourceActions = _obsSourceActions(transport);
@@ -464,9 +468,13 @@ DartPluginManifest createObsPlugin(ObsTransport transport) {
     actions: [
       _obsAction(sceneActions, 'scene'),
       _obsAction(sceneActions, 'prevScene'),
+      _obsAction(sceneActions, 'getCurrentScene'),
+      _obsAction(sceneActions, 'getSceneList'),
+      _obsAction(sceneActions, 'setPreviewScene'),
       _obsAction(streamingActions, 'hotkey'),
       _obsAction(streamingActions, 'streamStartStop'),
       _obsAction(recordingActions, 'recordingStartStop'),
+      _obsAction(recordingActions, 'pauseResumeRecord'),
       _obsAction(streamingActions, 'virtualCamStartStop'),
       _obsAction(recordingActions, 'replayBufferStartStop'),
       _obsAction(recordingActions, 'replaySave'),
@@ -490,7 +498,106 @@ DartPluginManifest createObsPlugin(ObsTransport transport) {
       _obsAction(recordingActions, 'screenshot'),
       _obsAction(sourceActions, 'transform'),
     ],
+    triggers: _obsTriggers(eventHub),
   );
+}
+
+List<DartTriggerContract> _obsTriggers(DartPluginEventHub? eventHub) {
+  TriggerSpec<RuntimeMap, RuntimeMap> obsEventTrigger({
+    required String id,
+    required String displayName,
+    required String eventType,
+    DartDataInputSchema? configSchema,
+    bool Function(RuntimeMap config, RuntimeMap event)? extraMatch,
+  }) => TriggerSpec<RuntimeMap, RuntimeMap>(
+    pluginId: const PluginId('obs'),
+    triggerId: TriggerId(id),
+    displayName: displayName,
+    configSchema: configSchema ?? _emptyConfigSchema,
+    listen: () => eventHub == null
+        ? const Stream<RuntimeMap>.empty()
+        : eventHub
+              .stream('obsVendorEvent')
+              .where((event) => event['eventType']?.toString() == eventType),
+    matches: (config, event) {
+      if (event['eventType']?.toString() != eventType) return false;
+      return extraMatch == null || extraMatch(config, event);
+    },
+  );
+
+  final sceneFilterSchema = _objectSchema('OBS Scene Trigger', const [
+    DartDataInputSchema(
+      label: 'Scene name (optional)',
+      key: 'sceneName',
+      kind: DartDataInputKind.text,
+    ),
+  ]);
+  final outputActiveFilterSchema = _objectSchema(
+    'OBS Output State Trigger',
+    const [
+      DartDataInputSchema(
+        label: 'State',
+        key: 'outputActive',
+        kind: DartDataInputKind.enumeration,
+        options: ['', 'true', 'false'],
+      ),
+    ],
+  );
+
+  bool matchesOptionalScene(RuntimeMap config, RuntimeMap event) {
+    final filter = config['sceneName']?.toString().trim() ?? '';
+    return filter.isEmpty || event['sceneName']?.toString() == filter;
+  }
+
+  bool matchesOptionalOutputActive(RuntimeMap config, RuntimeMap event) {
+    final raw = config['outputActive'];
+    if (raw == null || raw.toString().trim().isEmpty) return true;
+    final expected = raw is bool ? raw : raw.toString().toLowerCase() == 'true';
+    return (event['outputActive'] == true) == expected;
+  }
+
+  return [
+    obsEventTrigger(
+      id: 'sceneChanged',
+      displayName: 'Scene Changed',
+      eventType: 'CurrentProgramSceneChanged',
+      configSchema: sceneFilterSchema,
+      extraMatch: matchesOptionalScene,
+    ),
+    obsEventTrigger(
+      id: 'previewSceneChanged',
+      displayName: 'Preview Scene Changed',
+      eventType: 'CurrentPreviewSceneChanged',
+      configSchema: sceneFilterSchema,
+      extraMatch: matchesOptionalScene,
+    ),
+    obsEventTrigger(
+      id: 'streamStateChanged',
+      displayName: 'Stream State Changed',
+      eventType: 'StreamStateChanged',
+      configSchema: outputActiveFilterSchema,
+      extraMatch: matchesOptionalOutputActive,
+    ),
+    obsEventTrigger(
+      id: 'recordStateChanged',
+      displayName: 'Record State Changed',
+      eventType: 'RecordStateChanged',
+      configSchema: outputActiveFilterSchema,
+      extraMatch: matchesOptionalOutputActive,
+    ),
+    obsEventTrigger(
+      id: 'replayBufferSaved',
+      displayName: 'Replay Buffer Saved',
+      eventType: 'ReplayBufferSaved',
+    ),
+    obsEventTrigger(
+      id: 'sourceVisibilityChanged',
+      displayName: 'Source Visibility Changed',
+      eventType: 'SceneItemEnableStateChanged',
+      configSchema: sceneFilterSchema,
+      extraMatch: matchesOptionalScene,
+    ),
+  ];
 }
 
 DartActionContract _obsAction(List<DartActionContract> actions, String id) =>

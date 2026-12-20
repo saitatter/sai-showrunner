@@ -3,6 +3,7 @@
 ## Unreleased
 
 ### Features
+- Expose OBS WebSocket v5 graph triggers (`sceneChanged`, `previewSceneChanged`, `streamStateChanged`, `recordStateChanged`, `replayBufferSaved`, `sourceVisibilityChanged`) and scene/recording actions (`getCurrentScene`, `getSceneList`, `setPreviewScene`, `pauseResumeRecord`), plus `getViewerVar` and `viewerDataChanged` in Variables.
 - Add a transactional SQLite `PluginDataStore` (`state/plugin-data.sqlite`) partitioned by plugin ID and namespace so plugins can persist their own structured runtime state and atomic counters through the host context.
 - Add Kick chat with broadcaster sign-in, signed webhook reception, unified history and commands, user/app-bot sending, moderation shortcuts and OBS dock/Chat Feed support.
 - Add a Unified Chat source for OBS Chat Feed widgets, with platform filters, message limits, expiry, deletion/clear synchronization and overlay-scoped access while retaining automation-driven feeds.
@@ -18,6 +19,7 @@
 - Add semantic overlay edit history with keyboard undo/redo/save, stable layer selection and one undo step per canvas gesture.
 
 ### Fixes
+- Allow `setViewerVar` and `offsetViewerVar` graph actions to target Twitch, YouTube or Kick via an explicit `provider` field or the active event `platform` instead of hardcoding Twitch.
 - Keep shared application services and other providers running when an optional Twitch, YouTube or Kick connection fails, with visible per-provider errors and independent retries.
 - Keep Twitch/YouTube requests on current authenticated sessions after sign-in or account replacement, share refreshed credentials with event workers and reject stale refresh writes.
 - Bound OAuth token requests, cancel their owned HTTP clients and close clients on failed connections without exposing response bodies.

@@ -48,4 +48,59 @@ List<DartActionContract> _obsSceneActions(
       return {'scene': scene};
     },
   ),
+  ActionSpec<ObsEmptyConfig, RuntimeMap>(
+    pluginId: PluginId('obs'),
+    actionId: ActionId('getCurrentScene'),
+    displayName: 'Get Current Scene',
+    configSchema: _emptyConfigSchema,
+    configCodec: obsEmptyConfigCodec,
+    invoke: (config, context) async {
+      final response = await transport.call('GetCurrentProgramScene', {});
+      return {'scene': response['currentProgramSceneName']};
+    },
+  ),
+  ActionSpec<ObsEmptyConfig, RuntimeMap>(
+    pluginId: PluginId('obs'),
+    actionId: ActionId('getSceneList'),
+    displayName: 'Get Scene List',
+    configSchema: _emptyConfigSchema,
+    configCodec: obsEmptyConfigCodec,
+    invoke: (config, context) async {
+      final response = await transport.call('GetSceneList', {});
+      final rawScenes = response['scenes'] as List? ?? const [];
+      return {
+        'currentScene': response['currentProgramSceneName'],
+        'previewScene': response['currentPreviewSceneName'],
+        'scenes': [
+          for (final item in rawScenes)
+            if (item is Map && item['sceneName'] != null)
+              '${item['sceneName']}',
+        ],
+      };
+    },
+  ),
+  ActionSpec<ObsSceneConfig, Object?>(
+    pluginId: PluginId('obs'),
+    actionId: ActionId('setPreviewScene'),
+    displayName: 'Set Preview Scene',
+    configSchema: const DartDataInputSchema(
+      label: 'Preview scene configuration',
+      kind: DartDataInputKind.object,
+      fields: [
+        DartDataInputSchema(
+          label: 'Scene',
+          key: 'scene',
+          kind: DartDataInputKind.text,
+          required: true,
+        ),
+      ],
+    ),
+    configCodec: obsSceneConfigCodec,
+    invoke: (config, context) async {
+      final scene = config.scene;
+      if (scene == null || scene.isEmpty) return null;
+      await transport.call('SetCurrentPreviewScene', {'sceneName': scene});
+      return {'scene': scene};
+    },
+  ),
 ];

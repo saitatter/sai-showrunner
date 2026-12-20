@@ -11,10 +11,12 @@ import 'actions.dart';
 import 'connection_router.dart';
 
 final _obsContribution =
-    FirstPartyPluginContribution<({ObsTransport transport, bool configured})>(
+    FirstPartyPluginContribution<
+      ({ObsTransport transport, DartPluginEventHub? eventHub, bool configured})
+    >(
       id: const PluginId('obs'),
       createModule: (context) => ManifestDartPluginModule(
-        createObsPlugin(context.transport),
+        createObsPlugin(context.transport, eventHub: context.eventHub),
         onStop: context.transport.close,
         initialHealth: context.configured
             ? const DartPluginHealth.connectionUnchecked()
@@ -39,7 +41,11 @@ void _registerPack(
       ? const DartPluginHealth.connectionUnchecked()
       : const DartPluginHealth.notConfigured();
   registry.registerModules([
-    _obsContribution.create((transport: obs, configured: configured)),
+    _obsContribution.create((
+      transport: obs,
+      eventHub: eventHub,
+      configured: configured,
+    )),
     PluginModuleRegistration(
       id: const PluginId('aitum'),
       dependencies: const [PluginId('obs')],

@@ -1132,6 +1132,47 @@
           "liveStatus": "pending"
         },
         {
+          "id": "getCurrentScene",
+          "name": "Get Current Scene",
+          "config": {
+            "key": null,
+            "label": "OBS action",
+            "type": "object"
+          },
+          "result": null,
+          "liveStatus": "pending"
+        },
+        {
+          "id": "getSceneList",
+          "name": "Get Scene List",
+          "config": {
+            "key": null,
+            "label": "OBS action",
+            "type": "object"
+          },
+          "result": null,
+          "liveStatus": "pending"
+        },
+        {
+          "id": "setPreviewScene",
+          "name": "Set Preview Scene",
+          "config": {
+            "key": null,
+            "label": "Preview scene configuration",
+            "type": "object",
+            "fields": [
+              {
+                "key": "scene",
+                "label": "Scene",
+                "type": "text",
+                "required": true
+              }
+            ]
+          },
+          "result": null,
+          "liveStatus": "pending"
+        },
+        {
           "id": "hotkey",
           "name": "Hotkey",
           "config": {
@@ -1185,6 +1226,30 @@
               {
                 "key": "recording",
                 "label": "Recording",
+                "type": "enumeration",
+                "required": true,
+                "options": [
+                  "true",
+                  "false",
+                  "toggle"
+                ]
+              }
+            ]
+          },
+          "result": null,
+          "liveStatus": "pending"
+        },
+        {
+          "id": "pauseResumeRecord",
+          "name": "Pause/Resume Recording",
+          "config": {
+            "key": null,
+            "label": "OBS recording pause",
+            "type": "object",
+            "fields": [
+              {
+                "key": "paused",
+                "label": "recording pause",
                 "type": "enumeration",
                 "required": true,
                 "options": [
@@ -1749,7 +1814,113 @@
           "liveStatus": "pending"
         }
       ],
-      "triggers": [],
+      "triggers": [
+        {
+          "id": "sceneChanged",
+          "name": "Scene Changed",
+          "config": {
+            "key": null,
+            "label": "OBS Scene Trigger",
+            "type": "object",
+            "fields": [
+              {
+                "key": "sceneName",
+                "label": "Scene name (optional)",
+                "type": "text"
+              }
+            ]
+          },
+          "liveStatus": "pending"
+        },
+        {
+          "id": "previewSceneChanged",
+          "name": "Preview Scene Changed",
+          "config": {
+            "key": null,
+            "label": "OBS Scene Trigger",
+            "type": "object",
+            "fields": [
+              {
+                "key": "sceneName",
+                "label": "Scene name (optional)",
+                "type": "text"
+              }
+            ]
+          },
+          "liveStatus": "pending"
+        },
+        {
+          "id": "streamStateChanged",
+          "name": "Stream State Changed",
+          "config": {
+            "key": null,
+            "label": "OBS Output State Trigger",
+            "type": "object",
+            "fields": [
+              {
+                "key": "outputActive",
+                "label": "State",
+                "type": "enumeration",
+                "options": [
+                  "",
+                  "true",
+                  "false"
+                ]
+              }
+            ]
+          },
+          "liveStatus": "pending"
+        },
+        {
+          "id": "recordStateChanged",
+          "name": "Record State Changed",
+          "config": {
+            "key": null,
+            "label": "OBS Output State Trigger",
+            "type": "object",
+            "fields": [
+              {
+                "key": "outputActive",
+                "label": "State",
+                "type": "enumeration",
+                "options": [
+                  "",
+                  "true",
+                  "false"
+                ]
+              }
+            ]
+          },
+          "liveStatus": "pending"
+        },
+        {
+          "id": "replayBufferSaved",
+          "name": "Replay Buffer Saved",
+          "config": {
+            "key": null,
+            "label": "OBS action",
+            "type": "object"
+          },
+          "liveStatus": "pending"
+        },
+        {
+          "id": "sourceVisibilityChanged",
+          "name": "Source Visibility Changed",
+          "config": {
+            "key": null,
+            "label": "OBS Scene Trigger",
+            "type": "object",
+            "fields": [
+              {
+                "key": "sceneName",
+                "label": "Scene name (optional)",
+                "type": "text"
+              }
+            ]
+          },
+          "liveStatus": "pending"
+        }
+      ],
       "resources": [
         {
           "type": "OBSConnection",
@@ -5643,6 +5814,17 @@
             "type": "object",
             "fields": [
               {
+                "key": "provider",
+                "label": "Provider",
+                "type": "enumeration",
+                "options": [
+                  "",
+                  "twitch",
+                  "youtube",
+                  "kick"
+                ]
+              },
+              {
                 "key": "viewer",
                 "label": "Viewer",
                 "type": "object",
@@ -5678,6 +5860,55 @@
           "liveStatus": "pending"
         },
         {
+          "id": "getViewerVar",
+          "name": "Get Viewer Variable",
+          "config": {
+            "key": null,
+            "label": "Viewer variable lookup",
+            "type": "object",
+            "fields": [
+              {
+                "key": "provider",
+                "label": "Provider",
+                "type": "enumeration",
+                "options": [
+                  "",
+                  "twitch",
+                  "youtube",
+                  "kick"
+                ]
+              },
+              {
+                "key": "viewer",
+                "label": "Viewer",
+                "type": "object",
+                "required": true,
+                "fields": [
+                  {
+                    "key": "id",
+                    "label": "ID",
+                    "type": "text",
+                    "required": true
+                  },
+                  {
+                    "key": "displayName",
+                    "label": "Display name",
+                    "type": "text"
+                  }
+                ]
+              },
+              {
+                "key": "variable",
+                "label": "Variable",
+                "type": "text",
+                "required": true
+              }
+            ]
+          },
+          "result": null,
+          "liveStatus": "pending"
+        },
+        {
           "id": "offsetViewerVar",
           "name": "Offset Viewer Variable",
           "config": {
@@ -5685,6 +5916,17 @@
             "label": "Viewer variable offset",
             "type": "object",
             "fields": [
+              {
+                "key": "provider",
+                "label": "Provider",
+                "type": "enumeration",
+                "options": [
+                  "",
+                  "twitch",
+                  "youtube",
+                  "kick"
+                ]
+              },
               {
                 "key": "viewer",
                 "label": "Viewer",
@@ -5722,7 +5964,36 @@
           "liveStatus": "pending"
         }
       ],
-      "triggers": [],
+      "triggers": [
+        {
+          "id": "viewerDataChanged",
+          "name": "Viewer Variable Changed",
+          "config": {
+            "key": null,
+            "label": "Viewer variable changed",
+            "type": "object",
+            "fields": [
+              {
+                "key": "provider",
+                "label": "Provider",
+                "type": "enumeration",
+                "options": [
+                  "",
+                  "twitch",
+                  "youtube",
+                  "kick"
+                ]
+              },
+              {
+                "key": "variable",
+                "label": "Variable",
+                "type": "text"
+              }
+            ]
+          },
+          "liveStatus": "pending"
+        }
+      ],
       "resources": [
         {
           "type": "Variable",
@@ -7477,10 +7748,10 @@
             "name": "QA resource",
             "activationAutomation": {
               "schemaVersion": 1,
-              "id": "c57af2250f4701727e3729356216cc32",
+              "id": "a45395e15c2de0080c89ce248a324513",
               "graph": {
                 "schemaVersion": 1,
-                "id": "c57af2250f4701727e3729356216cc32",
+                "id": "a45395e15c2de0080c89ce248a324513",
                 "spaces": {
                   "space:main": {
                     "id": "space:main",
@@ -7501,10 +7772,10 @@
             },
             "deactivationAutomation": {
               "schemaVersion": 1,
-              "id": "68bd68050ca03dc8346fdd12f4a65969",
+              "id": "f5898184da9c08505aa2d523effc2cf5",
               "graph": {
                 "schemaVersion": 1,
-                "id": "68bd68050ca03dc8346fdd12f4a65969",
+                "id": "f5898184da9c08505aa2d523effc2cf5",
                 "spaces": {
                   "space:main": {
                     "id": "space:main",
@@ -7531,8 +7802,8 @@
   ],
   "counts": {
     "plugins": 35,
-    "actions": 206,
-    "triggers": 71
+    "actions": 211,
+    "triggers": 78
   },
   "note": "Insertion and serialization passed; live execution requires enabled scenarios and connections."
 }

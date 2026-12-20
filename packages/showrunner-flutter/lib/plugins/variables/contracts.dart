@@ -64,6 +64,7 @@ final class VariableOffsetConfig {
 
 final class ViewerVariableValueConfig {
   const ViewerVariableValueConfig({
+    this.provider = '',
     required this.viewer,
     required this.variable,
     this.value,
@@ -71,16 +72,19 @@ final class ViewerVariableValueConfig {
 
   factory ViewerVariableValueConfig.fromRuntime(RuntimeMap value) =>
       ViewerVariableValueConfig(
+        provider: value['provider']?.toString() ?? '',
         viewer: ViewerIdentity.fromConfig(value['viewer']),
         variable: value['variable']?.toString() ?? '',
         value: value['value'],
       );
 
+  final String provider;
   final ViewerIdentity viewer;
   final String variable;
   final Object? value;
 
   RuntimeMap toRuntime() => {
+    if (provider.isNotEmpty) 'provider': provider,
     'viewer': viewer.toJson(),
     'variable': variable,
     'value': value,
@@ -89,6 +93,7 @@ final class ViewerVariableValueConfig {
 
 final class ViewerVariableOffsetConfig {
   const ViewerVariableOffsetConfig({
+    this.provider = '',
     required this.viewer,
     required this.variable,
     this.offset,
@@ -96,19 +101,68 @@ final class ViewerVariableOffsetConfig {
 
   factory ViewerVariableOffsetConfig.fromRuntime(RuntimeMap value) =>
       ViewerVariableOffsetConfig(
+        provider: value['provider']?.toString() ?? '',
         viewer: ViewerIdentity.fromConfig(value['viewer']),
         variable: value['variable']?.toString() ?? '',
         offset: _asNumber(value['offset']),
       );
 
+  final String provider;
   final ViewerIdentity viewer;
   final String variable;
   final num? offset;
 
   RuntimeMap toRuntime() => {
+    if (provider.isNotEmpty) 'provider': provider,
     'viewer': viewer.toJson(),
     'variable': variable,
     'offset': offset,
+  };
+}
+
+final class ViewerVariableLookupConfig {
+  const ViewerVariableLookupConfig({
+    this.provider = '',
+    required this.viewer,
+    required this.variable,
+  });
+
+  factory ViewerVariableLookupConfig.fromRuntime(RuntimeMap value) =>
+      ViewerVariableLookupConfig(
+        provider: value['provider']?.toString() ?? '',
+        viewer: ViewerIdentity.fromConfig(value['viewer']),
+        variable: value['variable']?.toString() ?? '',
+      );
+
+  final String provider;
+  final ViewerIdentity viewer;
+  final String variable;
+
+  RuntimeMap toRuntime() => {
+    if (provider.isNotEmpty) 'provider': provider,
+    'viewer': viewer.toJson(),
+    'variable': variable,
+  };
+}
+
+final class ViewerVariableChangedTriggerConfig {
+  const ViewerVariableChangedTriggerConfig({
+    this.provider = '',
+    this.variable = '',
+  });
+
+  factory ViewerVariableChangedTriggerConfig.fromRuntime(RuntimeMap value) =>
+      ViewerVariableChangedTriggerConfig(
+        provider: value['provider']?.toString() ?? '',
+        variable: value['variable']?.toString() ?? '',
+      );
+
+  final String provider;
+  final String variable;
+
+  RuntimeMap toRuntime() => {
+    if (provider.isNotEmpty) 'provider': provider,
+    if (variable.isNotEmpty) 'variable': variable,
   };
 }
 
@@ -172,10 +226,38 @@ final class ViewerVariableOffsetConfigCodec
   RuntimeMap encode(ViewerVariableOffsetConfig value) => value.toRuntime();
 }
 
+final class ViewerVariableLookupConfigCodec
+    implements PluginConfigCodec<ViewerVariableLookupConfig> {
+  const ViewerVariableLookupConfigCodec();
+
+  @override
+  ViewerVariableLookupConfig decode(RuntimeMap value) =>
+      ViewerVariableLookupConfig.fromRuntime(value);
+
+  @override
+  RuntimeMap encode(ViewerVariableLookupConfig value) => value.toRuntime();
+}
+
+final class ViewerVariableChangedTriggerConfigCodec
+    implements PluginConfigCodec<ViewerVariableChangedTriggerConfig> {
+  const ViewerVariableChangedTriggerConfigCodec();
+
+  @override
+  ViewerVariableChangedTriggerConfig decode(RuntimeMap value) =>
+      ViewerVariableChangedTriggerConfig.fromRuntime(value);
+
+  @override
+  RuntimeMap encode(ViewerVariableChangedTriggerConfig value) =>
+      value.toRuntime();
+}
+
 const variableNameConfigCodec = VariableNameConfigCodec();
 const variableValueConfigCodec = VariableValueConfigCodec();
 const variableOffsetConfigCodec = VariableOffsetConfigCodec();
 const viewerVariableValueConfigCodec = ViewerVariableValueConfigCodec();
 const viewerVariableOffsetConfigCodec = ViewerVariableOffsetConfigCodec();
+const viewerVariableLookupConfigCodec = ViewerVariableLookupConfigCodec();
+const viewerVariableChangedTriggerConfigCodec =
+    ViewerVariableChangedTriggerConfigCodec();
 
 num? _asNumber(Object? value) => value is num ? value : null;

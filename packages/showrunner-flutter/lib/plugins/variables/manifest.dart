@@ -25,10 +25,18 @@ const _variableSchema = DartDataInputSchema(
   ],
 );
 
+const _providerField = DartDataInputSchema(
+  label: 'Provider',
+  key: 'provider',
+  kind: DartDataInputKind.enumeration,
+  options: ['', 'twitch', 'youtube', 'kick'],
+);
+
 const _viewerVariableSchema = DartDataInputSchema(
   label: 'Viewer variable',
   kind: DartDataInputKind.object,
   fields: [
+    _providerField,
     DartDataInputSchema(
       label: 'Viewer',
       key: 'viewer',
@@ -62,10 +70,44 @@ const _viewerVariableSchema = DartDataInputSchema(
   ],
 );
 
+const _viewerLookupSchema = DartDataInputSchema(
+  label: 'Viewer variable lookup',
+  kind: DartDataInputKind.object,
+  fields: [
+    _providerField,
+    DartDataInputSchema(
+      label: 'Viewer',
+      key: 'viewer',
+      kind: DartDataInputKind.object,
+      required: true,
+      fields: [
+        DartDataInputSchema(
+          label: 'ID',
+          key: 'id',
+          kind: DartDataInputKind.text,
+          required: true,
+        ),
+        DartDataInputSchema(
+          label: 'Display name',
+          key: 'displayName',
+          kind: DartDataInputKind.text,
+        ),
+      ],
+    ),
+    DartDataInputSchema(
+      label: 'Variable',
+      key: 'variable',
+      kind: DartDataInputKind.text,
+      required: true,
+    ),
+  ],
+);
+
 const _viewerOffsetSchema = DartDataInputSchema(
   label: 'Viewer variable offset',
   kind: DartDataInputKind.object,
   fields: [
+    _providerField,
     DartDataInputSchema(
       label: 'Viewer',
       key: 'viewer',
@@ -96,6 +138,19 @@ const _viewerOffsetSchema = DartDataInputSchema(
       key: 'offset',
       kind: DartDataInputKind.number,
       required: true,
+    ),
+  ],
+);
+
+const _viewerDataChangedTriggerSchema = DartDataInputSchema(
+  label: 'Viewer variable changed',
+  kind: DartDataInputKind.object,
+  fields: [
+    _providerField,
+    DartDataInputSchema(
+      label: 'Variable',
+      key: 'variable',
+      kind: DartDataInputKind.text,
     ),
   ],
 );
@@ -203,6 +258,14 @@ DartPluginManifest createVariablesPlugin({
         invoke: (config, context) =>
             _setViewerVar(config, context, repository, eventHub),
       ),
+      ActionSpec<ViewerVariableLookupConfig, RuntimeMap>(
+        pluginId: PluginId('variables'),
+        actionId: ActionId('getViewerVar'),
+        displayName: 'Get Viewer Variable',
+        configSchema: _viewerLookupSchema,
+        configCodec: viewerVariableLookupConfigCodec,
+        invoke: (config, context) => _getViewerVar(config, context, repository),
+      ),
       ActionSpec<ViewerVariableOffsetConfig, RuntimeMap>(
         pluginId: PluginId('variables'),
         actionId: ActionId('offsetViewerVar'),
@@ -211,6 +274,31 @@ DartPluginManifest createVariablesPlugin({
         configCodec: viewerVariableOffsetConfigCodec,
         invoke: (config, context) =>
             _offsetViewerVar(config, context, repository, eventHub),
+      ),
+    ],
+    triggers: [
+      TriggerSpec<ViewerVariableChangedTriggerConfig, RuntimeMap>(
+        pluginId: PluginId('variables'),
+        triggerId: TriggerId('viewerDataChanged'),
+        displayName: 'Viewer Variable Changed',
+        configSchema: _viewerDataChangedTriggerSchema,
+        configCodec: viewerVariableChangedTriggerConfigCodec,
+        listen: () => eventHub == null
+            ? const Stream<RuntimeMap>.empty()
+            : eventHub.stream('viewerDataChanged'),
+        matches: (config, event) {
+          final provider = config.provider.trim().toLowerCase();
+          if (provider.isNotEmpty &&
+              event['provider']?.toString().toLowerCase() != provider) {
+            return false;
+          }
+          final variable = config.variable.trim();
+          if (variable.isNotEmpty &&
+              event['variable']?.toString() != variable) {
+            return false;
+          }
+          return true;
+        },
       ),
     ],
   );
@@ -324,16 +412,46 @@ void _setContextVariable(
   };
 }
 
+String _resolveViewerProvider(String configured, EvaluationContext context) {
+  final explicit = configured.trim().toLowerCase();
+  if (explicit.isNotEmpty) return explicit;
+  final fromContext = context.contextState['platform']
+      ?.toString()
+      .trim()
+      .toLowerCase();
+  if (fromContext != null && fromContext.isNotEmpty) return fromContext;
+  return 'twitch';
+}
+
+Future<RuntimeMap> _getViewerVar(
+  ViewerVariableLookupConfig config,
+  EvaluationContext context,
+  ViewerDataRepository repository,
+) async {
+  final variable = _requiredConfigString(config.variable, 'variable');
+  final provider = _resolveViewerProvider(config.provider, context);
+  final row = await repository.loadViewer(provider, config.viewer);
+  final value = row.values[variable];
+  return {
+    'provider': row.provider,
+    'viewer': row.viewer.id,
+    'variable': variable,
+    'value': value,
+    'found': row.values.containsKey(variable),
+  };
+}
+
 Future<RuntimeMap> _setViewerVar(
   ViewerVariableValueConfig config,
-  EvaluationContext _,
+  EvaluationContext context,
   ViewerDataRepository repository,
   DartPluginEventHub? eventHub,
 ) async {
   final variable = _requiredConfigString(config.variable, 'variable');
+  final provider = _resolveViewerProvider(config.provider, context);
   final viewer = config.viewer;
   final row = await repository.setViewerValue(
-    'twitch',
+    provider,
     viewer,
     variable,
     config.value,
@@ -356,7 +474,7 @@ Future<RuntimeMap> _setViewerVar(
 
 Future<RuntimeMap> _offsetViewerVar(
   ViewerVariableOffsetConfig config,
-  EvaluationContext _,
+  EvaluationContext context,
   ViewerDataRepository repository,
   DartPluginEventHub? eventHub,
 ) async {
@@ -369,9 +487,10 @@ Future<RuntimeMap> _offsetViewerVar(
       'Viewer variable offsets must be numbers.',
     );
   }
+  final provider = _resolveViewerProvider(config.provider, context);
   final viewer = config.viewer;
   final row = await repository.offsetViewerValue(
-    'twitch',
+    provider,
     viewer,
     variable,
     rawOffset,
