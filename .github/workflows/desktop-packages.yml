@@ -1,6 +1,16 @@
 name: Desktop packages
 on:
-  pull_request: {}
+  pull_request:
+    paths:
+      - 'packages/showrunner-flutter/**'
+      - 'packages/showrunner-obs-overlay/**'
+      - 'libs/showrunner-overlay-core/**'
+      - 'plugins/**'
+      - 'tools/release/**'
+      - 'package.json'
+      - 'yarn.lock'
+      - '.github/actions/package-desktop/**'
+      - '.github/workflows/desktop-packages.yml'
   push:
     branches: [main]
 permissions:

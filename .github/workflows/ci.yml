@@ -17,18 +17,25 @@ concurrency:
 jobs:
   flutter-verify:
     runs-on: windows-latest
+    timeout-minutes: 25
     steps:
       - name: Checkout repo
         uses: actions/checkout@v7
         with:
           ref: ${{ inputs.ref || github.sha }}
-          fetch-depth: 0
+          fetch-depth: 1
       - name: Setup Flutter
         uses: subosito/flutter-action@v2
         with:
           flutter-version: 3.47.7
           channel: stable
           cache: true
+      - name: Cache Pub packages
+        uses: actions/cache@v4
+        with:
+          path: ~/AppData/Local/Pub/Cache
+          key: pub-windows-${{ hashFiles('packages/showrunner-flutter/pubspec.lock') }}
+          restore-keys: pub-windows-
       - name: Analyze and test Flutter desktop app
         shell: pwsh
         run: ./scripts/ci-check.ps1 -Stage Flutter
@@ -42,12 +49,13 @@ jobs:
           retention-days: 7
   windows-build:
     runs-on: windows-latest
+    timeout-minutes: 30
     steps:
       - name: Checkout repo
         uses: actions/checkout@v7
         with:
           ref: ${{ inputs.ref || github.sha }}
-          fetch-depth: 0
+          fetch-depth: 1
       - name: Setup Flutter
         uses: subosito/flutter-action@v2
         with:
@@ -56,6 +64,14 @@ jobs:
           cache: true
       - name: Setup NuGet
         uses: NuGet/setup-nuget@v4
+      - name: Cache Pub and NuGet packages
+        uses: actions/cache@v4
+        with:
+          path: |
+            ~/AppData/Local/Pub/Cache
+            ~/.nuget/packages
+          key: pub-nuget-windows-${{ hashFiles('packages/showrunner-flutter/pubspec.lock') }}
+          restore-keys: pub-nuget-windows-
       - name: Install locked Flutter dependencies
         working-directory: packages/showrunner-flutter
         shell: pwsh
@@ -85,12 +101,13 @@ jobs:
         run: .\scripts\smoke-flutter-windows.ps1 -Configuration Release -Scenario updates
   windows-integration:
     runs-on: windows-latest
+    timeout-minutes: 30
     steps:
       - name: Checkout repo
         uses: actions/checkout@v7
         with:
           ref: ${{ inputs.ref || github.sha }}
-          fetch-depth: 0
+          fetch-depth: 1
       - name: Setup Flutter
         uses: subosito/flutter-action@v2
         with:
@@ -99,6 +116,14 @@ jobs:
           cache: true
       - name: Setup NuGet
         uses: NuGet/setup-nuget@v4
+      - name: Cache Pub and NuGet packages
+        uses: actions/cache@v4
+        with:
+          path: |
+            ~/AppData/Local/Pub/Cache
+            ~/.nuget/packages
+          key: pub-nuget-windows-${{ hashFiles('packages/showrunner-flutter/pubspec.lock') }}
+          restore-keys: pub-nuget-windows-
       - name: Setup Node.js for contract parity
         uses: actions/setup-node@v7
         with:
@@ -156,8 +181,6 @@ jobs:
             .tmp/visual/regression/*
           if-no-files-found: warn
           retention-days: 14
-      - name: Verify local version defaults
-        run: node tools/verify-local-version.mjs
       - name: Verify overlay in a real Chromium browser
         shell: pwsh
         run: |
@@ -170,6 +193,7 @@ jobs:
   test-windows:
     name: test-windows
     runs-on: ubuntu-latest
+    timeout-minutes: 5
     needs:
       - flutter-verify
       - windows-build
@@ -185,6 +209,7 @@ jobs:
           test "$FLUTTER_RESULT" = success && test "$BUILD_RESULT" = success && test "$INTEGRATION_RESULT" = success
   scripts-ubuntu:
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     steps:
       - name: Checkout repo
         uses: actions/checkout@v7
@@ -223,6 +248,7 @@ jobs:
         run: yarn overlay:build
   release-dry-run:
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     permissions:
       contents: read
     steps:

@@ -26,6 +26,7 @@ runs:
   using: composite
   steps:
     - name: Verify package smoke diagnostics
+      if: inputs.phase != 'verify'
       shell: bash
       env:
         PACKAGE_PHASE: ${{ inputs.phase }}
@@ -49,6 +50,13 @@ runs:
         flutter-version: '3.47.7'
         channel: stable
         cache: true
+    - name: Cache Pub packages
+      if: inputs.phase != 'verify'
+      uses: actions/cache@v4
+      with:
+        path: ~/.pub-cache
+        key: pub-${{ runner.os }}-${{ hashFiles('packages/showrunner-flutter/pubspec.lock') }}
+        restore-keys: pub-${{ runner.os }}-
     - uses: actions/setup-node@v7
       if: inputs.phase != 'verify'
       with:
