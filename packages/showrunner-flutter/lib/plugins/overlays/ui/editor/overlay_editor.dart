@@ -14,8 +14,8 @@ import 'dart:math' as math;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
-import 'package:showrunner_flutter/app/app_feedback.dart';
-import 'package:showrunner_flutter/app/name_dialog.dart';
+import 'package:showrunner_flutter/components/app_feedback.dart';
+import 'package:showrunner_flutter/components/name_dialog.dart';
 import 'package:showrunner_flutter/design_system/tokens/tokens.dart';
 
 import 'package:showrunner_flutter/plugins/obs/overlay_source_service.dart';

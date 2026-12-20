@@ -62,6 +62,7 @@
 - Fail visibly when encrypted credentials are unavailable, reject declared secret writes without encrypted storage, and preserve unsupported or mismatched resource documents instead of overwriting them.
 
 ### Refactors
+- Move shared toast feedback and name dialog widgets into `components/` so overlay editor plugins do not import `app/`, and enforce cycle-free Dart imports in CI.
 - Extract OBS workspace transform/input-settings dialogs and Twitch channel-point reward dialog into dedicated UI modules.
 - Break the graph runtime projection/value import cycle and split `LogsWorkspace`, `AboutWorkspace` and `UpdateWorkspace` into dedicated files under `features/support/`.
 - Store chat command counters in transactional SQLite with one-time JSON import, shared SQLite open options and owned repository teardown instead of rewriting a single JSON file on every command execution.
