@@ -59,6 +59,7 @@
 - Fail visibly when encrypted credentials are unavailable, reject declared secret writes without encrypted storage, and preserve unsupported or mismatched resource documents instead of overwriting them.
 
 ### Refactors
+- Store chat command counters in transactional SQLite with one-time JSON import, shared SQLite open options and owned repository teardown instead of rewriting a single JSON file on every command execution.
 - Move Twitch, YouTube and Kick event session lifecycles into their respective provider plugins while keeping shared worker supervision in the plugin runtime.
 - Separate chat domain models, command runtime, delivery and profile services from Flutter views; keep inbound message parsing and event subscriptions with each provider.
 - Keep Flutter UI contributions in a separate owned registry so plugin runtime contracts no longer import widget contracts or form a UI/runtime dependency cycle.

@@ -1,3 +1,4 @@
+import 'package:showrunner_flutter/persistence/chat_command_repository.dart';
 import 'dart:io';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:showrunner_flutter/domain/chat/chat_command.dart';

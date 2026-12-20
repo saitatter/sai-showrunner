@@ -1,3 +1,4 @@
+import 'package:showrunner_flutter/persistence/chat_command_repository.dart';
 import 'dart:convert';
 import 'dart:io';
 import 'package:flutter_test/flutter_test.dart';
