@@ -2,6 +2,7 @@
   "name": "showrunner",
   "version": "2.1.0",
   "description": "Flutter desktop broadcaster automation app with an OBS browser overlay runtime.",
+  "license": "AGPL-3.0-only",
   "private": true,
   "type": "module",
   "scripts": {
