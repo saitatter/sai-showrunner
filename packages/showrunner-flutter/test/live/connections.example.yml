@@ -273,6 +273,21 @@ scenarios:
     plugin: "obs"
     action: "prevScene"
     config: {}
+  - name: "OBS Studio: Get Current Scene"
+    enabled: false
+    plugin: "obs"
+    action: "getCurrentScene"
+    config: {}
+  - name: "OBS Studio: Get Scene List"
+    enabled: false
+    plugin: "obs"
+    action: "getSceneList"
+    config: {}
+  - name: "OBS Studio: Set Preview Scene"
+    enabled: false
+    plugin: "obs"
+    action: "setPreviewScene"
+    config: {"scene":""}
   - name: "OBS Studio: Hotkey"
     enabled: false
     plugin: "obs"
@@ -288,6 +303,11 @@ scenarios:
     plugin: "obs"
     action: "recordingStartStop"
     config: {"recording":true}
+  - name: "OBS Studio: Pause/Resume Recording"
+    enabled: false
+    plugin: "obs"
+    action: "pauseResumeRecord"
+    config: {"paused":true}
   - name: "OBS Studio: Virtual Cam Start/Stop"
     enabled: false
     plugin: "obs"
@@ -867,6 +887,11 @@ scenarios:
     enabled: false
     plugin: "variables"
     action: "setViewerVar"
+    config: {"viewer":{"id":""},"variable":""}
+  - name: "Variables: Get Viewer Variable"
+    enabled: false
+    plugin: "variables"
+    action: "getViewerVar"
     config: {"viewer":{"id":""},"variable":""}
   - name: "Variables: Offset Viewer Variable"
     enabled: false
