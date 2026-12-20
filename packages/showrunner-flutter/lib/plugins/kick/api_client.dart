@@ -10,7 +10,18 @@ const kickTokenEndpoint = 'https://id.kick.com/oauth/token';
 
 /// Reads current encrypted settings for every operation, including after a
 /// connection made while the application is already running.
-final class KickApiClient {
+abstract interface class KickEventApi {
+  Future<RuntimeMap> request(
+    String method,
+    String path,
+    RuntimeMap query,
+    Object? body,
+  );
+  Future<String> loadPublicKey();
+  Future<void> close();
+}
+
+final class KickApiClient implements KickEventApi {
   KickApiClient({required this.dataService});
 
   final ShowRunnerDataService dataService;
@@ -25,6 +36,7 @@ final class KickApiClient {
     return settings['broadcasterId'];
   }
 
+  @override
   Future<RuntimeMap> request(
     String method,
     String path,
@@ -66,6 +78,7 @@ final class KickApiClient {
     ).request(method, path, query, body);
   }
 
+  @override
   Future<String> loadPublicKey() async {
     scope.requireOpen();
     final response = await JsonHttpTransport(
@@ -130,6 +143,7 @@ final class KickApiClient {
     );
   }
 
+  @override
   Future<void> close() => scope.close();
 }
 
