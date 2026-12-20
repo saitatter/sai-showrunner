@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'shader_graph_model.dart';
+import 'model.dart';
 import 'shader_node_definitions.dart';
 
 class ShaderFindDialog extends StatefulWidget {

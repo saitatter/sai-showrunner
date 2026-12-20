@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:showrunner_flutter/app/app_feedback.dart';
-import 'package:showrunner_flutter/app/app_foundations.dart';
+import 'package:showrunner_flutter/app/feedback.dart';
+import 'package:showrunner_flutter/app/foundations.dart';
 
 void main() {
   testWidgets('feedback is rendered as an overlay without shifting content', (

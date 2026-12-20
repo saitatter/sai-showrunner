@@ -1,7 +1,7 @@
 import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:showrunner_flutter/features/queue/queue_workspace.dart';
+import 'package:showrunner_flutter/features/queue/workspace.dart';
 import 'package:showrunner_flutter/persistence/queue_config_repository.dart';
 import 'package:showrunner_flutter/runtime/action_queue.dart';
 import 'package:showrunner_flutter/runtime/automation_queue_manager.dart';

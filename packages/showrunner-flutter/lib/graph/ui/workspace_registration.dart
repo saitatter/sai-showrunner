@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
 
 import 'automation_resource_workspace.dart';
-import '../../features/resources/resource_options.dart';
-import '../../features/support/support_workspaces.dart';
+import '../../features/resources/options.dart';
+import '../../features/support/workspaces.dart';
 
 import '../../app/workspace_context.dart';
 

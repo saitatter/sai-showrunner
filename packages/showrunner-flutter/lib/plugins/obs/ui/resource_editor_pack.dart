@@ -1,6 +1,6 @@
-import 'package:showrunner_flutter/features/resources/resource_editor_contribution.dart';
+import 'package:showrunner_flutter/features/resources/editor_contribution.dart';
 import 'package:showrunner_flutter/plugins/registry/builtin_resource_specs.dart';
-import 'package:showrunner_flutter/features/resources/connection/connection_editor.dart';
+import 'package:showrunner_flutter/features/resources/connection/editor.dart';
 
 List<ResourceEditorContribution> createObsResourceEditors() => [
   ResourceEditorContribution.fromContract(

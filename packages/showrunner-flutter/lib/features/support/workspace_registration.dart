@@ -2,7 +2,7 @@ import 'dart:io';
 
 import 'package:flutter/material.dart';
 
-import 'support_workspaces.dart';
+import 'workspaces.dart';
 
 import '../../app/workspace_context.dart';
 

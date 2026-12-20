@@ -1,4 +1,4 @@
-import 'shader_graph_model.dart';
+import 'model.dart';
 
 final class ShaderNodeDefinition {
   const ShaderNodeDefinition({

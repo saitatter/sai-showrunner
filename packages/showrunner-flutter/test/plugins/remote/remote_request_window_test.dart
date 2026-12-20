@@ -1,5 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:showrunner_flutter/plugins/remote/remote_request_window.dart';
+import 'package:showrunner_flutter/plugins/remote/request_window.dart';
 
 void main() {
   test(

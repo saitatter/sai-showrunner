@@ -1,6 +1,6 @@
 import 'dart:async';
-import '../../domain/chat/chat_message.dart';
-import '../../runtime/chat/chat_ingress.dart';
+import '../../domain/chat/message.dart';
+import '../../runtime/chat/ingress.dart';
 import 'chat_message.dart';
 
 List<StreamSubscription<Map<String, dynamic>>> subscribeKickChat(

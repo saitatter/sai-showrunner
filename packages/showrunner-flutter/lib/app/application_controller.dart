@@ -9,7 +9,7 @@ import '../graph/domain/automation_factories.dart';
 import '../plugins/registry/plugin_registry.dart';
 import '../services/showrunner_data_service.dart';
 import 'bootstrap/showrunner_services.dart';
-import 'documents/document_session_coordinator.dart';
+import 'documents/session_coordinator.dart';
 import 'lifecycle/app_lifecycle_coordinator.dart';
 import 'navigation/workspace_navigation_controller.dart';
 import 'workspace_registry.dart';

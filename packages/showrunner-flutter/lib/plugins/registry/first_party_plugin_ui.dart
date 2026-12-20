@@ -6,7 +6,7 @@ import '../input/ui/plugin_ui.dart';
 import '../iot/ui/plugin_ui.dart';
 import '../minecraft/ui/plugin_ui.dart';
 import '../obs/ui/plugin_ui.dart';
-import '../../features/resources/resource_editor_registry.dart';
+import '../../features/resources/editor_registry.dart';
 import '../overlays/ui/plugin_ui.dart';
 import '../remote/ui/plugin_ui.dart';
 import '../sound/ui/plugin_ui.dart';

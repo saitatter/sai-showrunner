@@ -4,7 +4,7 @@ import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:sai_nodes_core/sai_nodes_core.dart';
-import 'package:showrunner_flutter/app/documents/document_session_coordinator.dart';
+import 'package:showrunner_flutter/app/documents/session_coordinator.dart';
 import 'package:showrunner_flutter/graph/domain/automation_document.dart';
 import 'package:showrunner_flutter/plugins/stream_plans/manifest.dart';
 import 'package:showrunner_flutter/schema/resource.dart';

@@ -9,8 +9,8 @@ import '../../schema/resource.dart';
 import '../../services/plugin_event_hub.dart';
 import '../../services/showrunner_data_service.dart';
 
-import 'variables_catalog_controller.dart';
-import 'variable_inputs.dart';
+import 'catalog_controller.dart';
+import 'inputs.dart';
 
 class GlobalVariablesPanel extends StatefulWidget {
   const GlobalVariablesPanel({

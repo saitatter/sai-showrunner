@@ -21,9 +21,9 @@ import 'package:showrunner_flutter/design_system/tokens/tokens.dart';
 import 'package:showrunner_flutter/plugins/obs/overlay_source_service.dart';
 import 'package:showrunner_flutter/schema/json.dart';
 import 'package:showrunner_flutter/schema/resource.dart';
-import 'package:showrunner_flutter/features/resources/overlay/overlay_snapping.dart';
+import 'package:showrunner_flutter/features/resources/overlay/snapping.dart';
 import 'package:showrunner_flutter/plugins/overlays/generated_widget_catalog.dart';
-import 'package:showrunner_flutter/plugins/overlays/overlay_presence.dart';
+import 'package:showrunner_flutter/plugins/overlays/presence.dart';
 
 import 'package:showrunner_flutter/plugins/overlays/ui/editor/overlay_canvas.dart';
 import 'package:showrunner_flutter/plugins/overlays/ui/editor/overlay_widget_inspector.dart';

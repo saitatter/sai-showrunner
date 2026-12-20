@@ -1,6 +1,6 @@
 import 'dart:convert';
 import 'dart:io';
-import '../domain/chat/chat_command.dart';
+import '../domain/chat/command.dart';
 import '../domain/chat/command_counters.dart';
 import 'filesystem/atomic_file.dart';
 import 'filesystem/safe_path.dart';

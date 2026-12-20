@@ -3,9 +3,9 @@ import 'package:flutter/material.dart';
 import '../../plugins/registry/plugin_registry.dart';
 import '../../plugins/runtime/provider_event_workers.dart';
 import '../../services/showrunner_data_service.dart';
-import '../resources/resource_editor_registry.dart';
-import '../resources/resources_workspace.dart';
-import 'plugin_workspace.dart';
+import '../resources/editor_registry.dart';
+import '../resources/workspace.dart';
+import 'workspace.dart';
 
 /// Keeps the complete generic contract surface available while giving
 /// resource-backed integrations a first-class resource tab.

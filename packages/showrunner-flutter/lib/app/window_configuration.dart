@@ -8,7 +8,7 @@ import 'package:window_manager/window_manager.dart';
 
 import '../persistence/filesystem/atomic_file.dart';
 import '../schema/json.dart';
-import 'app_foundations.dart';
+import 'foundations.dart';
 
 final class ShowRunnerWindowState {
   const ShowRunnerWindowState({

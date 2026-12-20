@@ -6,7 +6,7 @@ import '../../design_system/brand_icons.dart';
 import '../../plugins/registry/plugin_registry.dart';
 import '../../schema/resource.dart';
 
-import 'dashboard_widgets.dart';
+import 'widgets.dart';
 
 class ObsConnectionDashboardCard extends StatelessWidget {
   const ObsConnectionDashboardCard({

@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:sai_nodes/sai_nodes.dart' show NodeEditor;
-import 'package:showrunner_flutter/plugins/overlays/shader_graph/shader_graph_editor.dart';
+import 'package:showrunner_flutter/plugins/overlays/shader_graph/editor.dart';
 import 'shader_editor_workflow_test.dart' show open, click, controller;
 
 void main() {

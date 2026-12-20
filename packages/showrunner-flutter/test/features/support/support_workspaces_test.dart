@@ -4,7 +4,7 @@ import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:yaml/yaml.dart';
-import 'package:showrunner_flutter/features/support/support_workspaces.dart';
+import 'package:showrunner_flutter/features/support/workspaces.dart';
 import 'package:showrunner_flutter/services/update_check_service.dart';
 
 void main() {

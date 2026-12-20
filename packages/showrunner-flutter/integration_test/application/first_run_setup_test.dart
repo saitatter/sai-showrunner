@@ -3,8 +3,8 @@ import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:integration_test/integration_test.dart';
-import 'package:showrunner_flutter/app/app_foundations.dart';
-import 'package:showrunner_flutter/features/setup/setup_workspace.dart';
+import 'package:showrunner_flutter/app/foundations.dart';
+import 'package:showrunner_flutter/features/setup/workspace.dart';
 import 'package:showrunner_flutter/services/showrunner_data_service.dart';
 
 import '../support/showrunner_test_app.dart';

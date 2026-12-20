@@ -1,7 +1,7 @@
 import 'dart:convert';
 import 'dart:io';
 
-import '../domain/chat/chat_command.dart';
+import '../domain/chat/command.dart';
 import '../schema/json.dart';
 import 'chat_command_repository.dart';
 import 'filesystem/atomic_file.dart';

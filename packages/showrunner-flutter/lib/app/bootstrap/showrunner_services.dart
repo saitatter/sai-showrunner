@@ -14,7 +14,7 @@ import '../../app/startup_health.dart';
 import '../../persistence/viewer_data_sync.dart';
 import '../../plugins/registry/plugin_bootstrap.dart';
 import '../../plugins/registry/plugin_registry.dart';
-import '../../plugins/overlays/overlay_presence.dart';
+import '../../plugins/overlays/presence.dart';
 import '../../plugins/overlays/chat_projection.dart';
 import '../../plugins/obs/overlay_source_service.dart';
 import '../../plugins/obs/connection_router.dart';
@@ -31,7 +31,7 @@ import '../../services/showrunner_data_service.dart';
 import '../../plugins/variables/runtime.dart';
 import 'package:showrunner_flutter/runtime/chat/unified_chat_runtime.dart';
 import 'package:showrunner_flutter/runtime/chat/command_manager.dart';
-import '../../features/chat/chat_dock_service.dart';
+import '../../features/chat/dock_service.dart';
 
 /// The application-owned runtime composition.
 ///

@@ -2,7 +2,7 @@ import 'dart:io';
 import 'package:path/path.dart' as p;
 import '../plugins/registry/builtin_resource_specs.dart';
 import '../persistence/project_storage.dart';
-import '../persistence/persistence_issue.dart';
+import '../persistence/issue.dart';
 import '../persistence/filesystem/persistence_directory.dart';
 
 import '../persistence/automation_repository.dart';

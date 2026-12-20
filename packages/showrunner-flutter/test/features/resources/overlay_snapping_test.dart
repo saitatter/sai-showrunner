@@ -1,6 +1,6 @@
 import 'dart:ui';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:showrunner_flutter/features/resources/overlay/overlay_snapping.dart';
+import 'package:showrunner_flutter/features/resources/overlay/snapping.dart';
 
 void main() {
   test('move aligns nearest peer edges and scene centers', () {

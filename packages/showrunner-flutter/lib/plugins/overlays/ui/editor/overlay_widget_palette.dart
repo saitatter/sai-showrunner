@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 
 import 'package:showrunner_flutter/plugins/overlays/generated_widget_catalog.dart';
-import 'package:showrunner_flutter/plugins/overlays/overlay_widget_icons.dart';
+import 'package:showrunner_flutter/plugins/overlays/widget_icons.dart';
 
 class OverlayWidgetPalette extends StatefulWidget {
   const OverlayWidgetPalette({

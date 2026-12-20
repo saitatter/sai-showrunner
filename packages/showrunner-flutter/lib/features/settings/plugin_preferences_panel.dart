@@ -2,9 +2,9 @@ import 'package:flutter/material.dart';
 import '../../plugins/registry/plugin_registry.dart';
 import '../../services/showrunner_data_service.dart';
 import '../../persistence/document_revision.dart';
-import '../plugins/plugin_settings_snapshot.dart';
-import '../plugins/plugin_setting_value.dart';
-import '../plugins/plugin_setting_text_field.dart';
+import '../plugins/settings_snapshot.dart';
+import '../plugins/setting_value.dart';
+import '../plugins/setting_text_field.dart';
 
 class PluginPreferencesPanel extends StatefulWidget {
   const PluginPreferencesPanel({

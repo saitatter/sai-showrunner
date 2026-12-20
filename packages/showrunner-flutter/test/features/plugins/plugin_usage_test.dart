@@ -4,7 +4,7 @@ import 'dart:convert';
 import '../../support/graph_fixtures.dart';
 
 import 'package:flutter_test/flutter_test.dart';
-import 'package:showrunner_flutter/features/plugins/plugin_usage.dart';
+import 'package:showrunner_flutter/features/plugins/usage.dart';
 
 void main() {
   test('indexes root triggers, graph actions, and subgraph actions', () async {

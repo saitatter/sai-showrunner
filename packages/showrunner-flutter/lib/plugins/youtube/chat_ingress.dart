@@ -1,7 +1,7 @@
 import 'package:showrunner_flutter/plugins/youtube/chat_message.dart';
 import 'dart:async';
-import '../../domain/chat/chat_message.dart';
-import '../../runtime/chat/chat_ingress.dart';
+import '../../domain/chat/message.dart';
+import '../../runtime/chat/ingress.dart';
 
 List<StreamSubscription<Map<String, dynamic>>> subscribeYoutubeChat(
   ChatIngressSink sink,

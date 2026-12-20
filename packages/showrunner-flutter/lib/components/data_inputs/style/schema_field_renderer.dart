@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import '../../../schema/data_input.dart';
 import '../../../features/resources/color_field.dart';
 import '../numeric_input_formatter.dart';
-import 'style_values.dart';
+import 'values.dart';
 
 class SchemaFieldRenderer extends StatelessWidget {
   const SchemaFieldRenderer({

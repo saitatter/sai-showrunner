@@ -1,4 +1,4 @@
-import '../persistence/persistence_issue.dart';
+import '../persistence/issue.dart';
 import '../services/structured_logger.dart';
 import '../graph/domain/automation_document.dart';
 import 'dart:async';
@@ -7,16 +7,16 @@ import 'package:flutter/material.dart';
 
 import '../design_system/brand_icons.dart';
 import '../design_system/tokens/tokens.dart';
-import '../features/plugins/plugin_catalog_filter.dart';
-import '../features/plugins/plugin_metadata.dart';
+import '../features/plugins/catalog_filter.dart';
+import '../features/plugins/metadata.dart';
 import '../features/settings/interface_preferences.dart';
 import '../plugins/registry/plugin_registry.dart';
 import '../schema/resource.dart';
 import '../services/project_catalog_service.dart';
 import 'workspace_registry.dart';
-import 'app_feedback.dart';
+import 'feedback.dart';
 
-part 'project_panel/project_panel_controller.dart';
+part 'project_panel/controller.dart';
 part 'project_panel/project_catalog_section.dart';
 part 'project_panel/automation_section.dart';
 part 'project_panel/profile_section.dart';

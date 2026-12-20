@@ -6,7 +6,7 @@ import 'services/structured_logger.dart';
 import 'package:flutter/material.dart';
 import 'package:media_kit/media_kit.dart';
 
-import 'app/app_foundations.dart';
+import 'app/foundations.dart';
 import 'app/data_directory.dart';
 import 'app/single_instance_lock.dart';
 import 'app/window_configuration.dart';

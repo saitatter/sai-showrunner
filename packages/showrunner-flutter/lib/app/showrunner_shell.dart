@@ -4,14 +4,14 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 
 import 'commands/app_command.dart';
-import 'app_feedback.dart';
+import 'feedback.dart';
 import '../design_system/controls/controls.dart';
 import '../design_system/tokens/tokens.dart';
 import 'project_panel.dart';
 import 'system_bar.dart';
 import 'workspace_registry.dart';
 import 'workspace_host.dart';
-import '../features/plugins/plugin_visibility.dart';
+import '../features/plugins/visibility.dart';
 import '../features/settings/interface_preferences.dart';
 import '../schema/resource.dart';
 import '../services/project_catalog_service.dart';

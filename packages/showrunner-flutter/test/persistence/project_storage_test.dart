@@ -1,6 +1,6 @@
 import 'dart:io';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:showrunner_flutter/persistence/persistence_issue.dart';
+import 'package:showrunner_flutter/persistence/issue.dart';
 import 'package:showrunner_flutter/persistence/resource_repository.dart';
 import 'package:showrunner_flutter/services/project_catalog_service.dart';
 import 'package:showrunner_flutter/services/showrunner_data_service.dart';

@@ -1,4 +1,4 @@
-import 'resource_editor_contribution.dart';
+import 'editor_contribution.dart';
 import '../../plugins/obs/ui/resource_editor_pack.dart';
 import '../../plugins/minecraft/ui/resource_editor_pack.dart';
 import '../../plugins/sound/ui/resource_editor_pack.dart';

@@ -1,7 +1,7 @@
 import 'dart:convert';
 import 'package:flutter/foundation.dart';
 
-import '../../../../features/resources/overlay/overlay_document.dart';
+import '../../../../features/resources/overlay/document.dart';
 import '../../../../persistence/document_revision.dart';
 import '../../../../schema/json.dart';
 import '../../../../schema/resource.dart';

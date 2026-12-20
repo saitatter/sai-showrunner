@@ -1,11 +1,11 @@
 import '../../persistence/sqlite_viewer_data_repository.dart';
-import 'variable_values.dart';
+import 'values.dart';
 import '../../persistence/document_revision.dart';
 import 'dart:async';
 
 import 'package:flutter/material.dart';
 
-import '../../app/app_feedback.dart';
+import '../../app/feedback.dart';
 import '../../persistence/viewer_data_repository.dart';
 import '../../runtime/expression.dart';
 import '../../schema/viewer_data.dart';

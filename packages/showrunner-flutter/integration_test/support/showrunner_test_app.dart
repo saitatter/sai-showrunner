@@ -3,7 +3,7 @@ import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:showrunner_flutter/app/application_controller.dart';
-import 'package:showrunner_flutter/app/app_foundations.dart';
+import 'package:showrunner_flutter/app/foundations.dart';
 import 'package:showrunner_flutter/main.dart';
 import 'package:showrunner_flutter/services/showrunner_data_service.dart';
 import 'package:showrunner_flutter/services/update_check_service.dart';

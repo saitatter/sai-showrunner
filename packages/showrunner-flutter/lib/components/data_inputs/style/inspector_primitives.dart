@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'style_values.dart';
+import 'values.dart';
 
 class InspectorIconChoiceRow extends StatelessWidget {
   const InspectorIconChoiceRow({

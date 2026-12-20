@@ -4,7 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:showrunner_flutter/persistence/secret_settings_store.dart';
 import 'package:showrunner_flutter/plugins/kick/actions.dart';
-import 'package:showrunner_flutter/features/plugins/plugin_details_view.dart';
+import 'package:showrunner_flutter/features/plugins/details_view.dart';
 import 'package:showrunner_flutter/plugins/kick/ui/kick_workspace.dart';
 import 'package:showrunner_flutter/plugins/registry/plugin_registry.dart';
 import 'package:showrunner_flutter/plugins/runtime/provider_event_workers.dart';

@@ -1,5 +1,5 @@
 import 'queued_automation_source.dart';
-import 'runtime_snapshot.dart';
+import 'snapshot.dart';
 import '../graph/domain/automation_document.dart';
 import 'dart:async';
 

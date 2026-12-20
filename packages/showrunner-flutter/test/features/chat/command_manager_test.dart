@@ -1,8 +1,8 @@
 import 'package:showrunner_flutter/persistence/chat_command_repository.dart';
 import 'dart:io';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:showrunner_flutter/domain/chat/chat_command.dart';
-import 'package:showrunner_flutter/domain/chat/chat_message.dart';
+import 'package:showrunner_flutter/domain/chat/command.dart';
+import 'package:showrunner_flutter/domain/chat/message.dart';
 import 'package:showrunner_flutter/runtime/chat/command_manager.dart';
 
 ChatMessage message(

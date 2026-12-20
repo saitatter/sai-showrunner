@@ -1,4 +1,4 @@
-import 'runtime_snapshot.dart';
+import 'snapshot.dart';
 import 'expression.dart';
 import 'dart:async';
 import 'dart:math';

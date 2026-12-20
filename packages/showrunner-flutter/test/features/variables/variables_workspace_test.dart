@@ -1,7 +1,7 @@
 import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:showrunner_flutter/features/variables/variables_workspace.dart';
+import 'package:showrunner_flutter/features/variables/workspace.dart';
 import 'package:showrunner_flutter/persistence/viewer_data_repository.dart';
 import 'package:showrunner_flutter/schema/viewer_data.dart';
 import 'package:showrunner_flutter/services/plugin_event_hub.dart';

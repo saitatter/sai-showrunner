@@ -5,7 +5,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:showrunner_flutter/persistence/profile_repository.dart';
 import '../../support/graph_fixtures.dart';
 import 'package:showrunner_flutter/schema/profile.dart';
-import 'package:showrunner_flutter/features/profile/profile_workspace.dart';
+import 'package:showrunner_flutter/features/profile/workspace.dart';
 
 void main() {
   test('queues a profile open request until the workspace attaches', () async {

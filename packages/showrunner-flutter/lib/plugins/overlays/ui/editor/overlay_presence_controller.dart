@@ -1,6 +1,6 @@
 import 'dart:async';
 import 'package:flutter/foundation.dart';
-import '../../overlay_presence.dart';
+import '../../presence.dart';
 
 @immutable
 final class OverlayPresenceView {

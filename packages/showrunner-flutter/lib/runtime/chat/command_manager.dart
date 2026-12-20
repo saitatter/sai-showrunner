@@ -4,8 +4,8 @@ import 'dart:async';
 
 import 'package:flutter/foundation.dart';
 
-import 'package:showrunner_flutter/domain/chat/chat_command.dart';
-import 'package:showrunner_flutter/domain/chat/chat_message.dart';
+import 'package:showrunner_flutter/domain/chat/command.dart';
+import 'package:showrunner_flutter/domain/chat/message.dart';
 
 typedef CommandExecutor =
     Future<void> Function(ChatCommand command, Map<String, dynamic> context);

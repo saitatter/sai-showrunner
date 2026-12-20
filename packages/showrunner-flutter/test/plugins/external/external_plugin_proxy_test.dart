@@ -2,8 +2,8 @@ import 'dart:async';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:showrunner_flutter/persistence/plugin_data_store.dart';
-import 'package:showrunner_flutter/plugins/external/external_plugin_protocol.dart';
-import 'package:showrunner_flutter/plugins/external/external_plugin_proxy.dart';
+import 'package:showrunner_flutter/plugins/external/protocol.dart';
+import 'package:showrunner_flutter/plugins/external/proxy.dart';
 import 'package:showrunner_flutter/plugins/registry/plugin_host_context.dart';
 import 'package:showrunner_flutter/plugins/registry/plugin_registration.dart';
 import 'package:showrunner_flutter/plugins/registry/plugin_registry.dart';

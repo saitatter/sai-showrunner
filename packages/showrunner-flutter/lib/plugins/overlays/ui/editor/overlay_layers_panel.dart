@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import '../../../../schema/json.dart';
 import '../../generated_widget_catalog.dart';
-import '../../overlay_widget_icons.dart';
+import '../../widget_icons.dart';
 import 'overlay_editor_controller.dart';
 import 'overlay_presence_controller.dart';
 import 'overlay_layer_title.dart';

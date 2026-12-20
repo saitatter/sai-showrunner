@@ -3,7 +3,7 @@ import 'dart:io';
 import '../../schema/resource.dart';
 import '../../services/showrunner_data_service.dart';
 import 'connection_router.dart';
-import '../overlays/overlay_access.dart';
+import '../overlays/access.dart';
 
 final class ObsConnectionChoice {
   const ObsConnectionChoice({

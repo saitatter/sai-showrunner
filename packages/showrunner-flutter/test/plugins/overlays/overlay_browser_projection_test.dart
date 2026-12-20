@@ -1,8 +1,8 @@
 import 'dart:convert';
 import 'dart:io';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:showrunner_flutter/plugins/overlays/overlay_browser_projection.dart';
-import 'package:showrunner_flutter/plugins/overlays/overlay_media_resources.dart';
+import 'package:showrunner_flutter/plugins/overlays/browser_projection.dart';
+import 'package:showrunner_flutter/plugins/overlays/media_resources.dart';
 import 'package:showrunner_flutter/schema/resource.dart';
 
 void main() {

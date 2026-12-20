@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 
-import 'queue_workspace.dart';
+import 'workspace.dart';
 
 import '../../app/workspace_context.dart';
 

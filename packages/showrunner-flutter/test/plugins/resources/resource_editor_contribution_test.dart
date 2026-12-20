@@ -1,11 +1,11 @@
-import 'package:showrunner_flutter/features/resources/resource_editor_availability.dart';
+import 'package:showrunner_flutter/features/resources/editor_availability.dart';
 import 'package:showrunner_flutter/plugins/registry/plugin_registry.dart';
 import 'package:showrunner_flutter/plugins/overlays/manifest.dart';
 import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:showrunner_flutter/components/data_inputs/resource_form.dart';
-import 'package:showrunner_flutter/features/resources/resource_editor_registry.dart';
+import 'package:showrunner_flutter/features/resources/editor_registry.dart';
 import 'package:showrunner_flutter/persistence/filesystem/file_transaction.dart';
 import 'package:showrunner_flutter/schema/resource.dart';
 

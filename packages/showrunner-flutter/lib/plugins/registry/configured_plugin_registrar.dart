@@ -25,7 +25,7 @@ import '../moderation/bootstrap.dart';
 import '../obs/bootstrap.dart';
 import '../os/bootstrap.dart';
 import '../overlays/bootstrap.dart';
-import '../overlays/overlay_presence.dart';
+import '../overlays/presence.dart';
 import '../philips_hue/bootstrap.dart';
 import '../quotes/bootstrap.dart';
 import '../random/bootstrap.dart';

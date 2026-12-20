@@ -1,8 +1,8 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:sai_nodes/sai_nodes.dart';
-import 'package:showrunner_flutter/plugins/overlays/shader_graph/shader_graph_controller.dart';
-import 'package:showrunner_flutter/plugins/overlays/shader_graph/shader_graph_compiler.dart';
-import 'package:showrunner_flutter/plugins/overlays/shader_graph/shader_graph_model.dart';
+import 'package:showrunner_flutter/plugins/overlays/shader_graph/controller.dart';
+import 'package:showrunner_flutter/plugins/overlays/shader_graph/compiler.dart';
+import 'package:showrunner_flutter/plugins/overlays/shader_graph/model.dart';
 import 'package:showrunner_flutter/plugins/overlays/shader_graph/shader_node_definitions.dart';
 
 void main() {

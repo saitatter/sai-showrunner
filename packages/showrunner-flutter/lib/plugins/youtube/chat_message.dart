@@ -1,4 +1,4 @@
-import '../../domain/chat/chat_message.dart';
+import '../../domain/chat/message.dart';
 import '../../runtime/expression.dart';
 
 ChatMessage? parseYouTubeChatMessage(

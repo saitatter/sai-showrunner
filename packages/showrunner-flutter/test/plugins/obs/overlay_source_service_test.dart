@@ -4,7 +4,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:showrunner_flutter/plugins/obs/actions.dart';
 import 'package:showrunner_flutter/plugins/obs/connection_router.dart';
 import 'package:showrunner_flutter/plugins/obs/overlay_source_service.dart';
-import 'package:showrunner_flutter/plugins/overlays/overlay_access.dart';
+import 'package:showrunner_flutter/plugins/overlays/access.dart';
 import 'package:showrunner_flutter/schema/resource.dart';
 import 'package:showrunner_flutter/services/showrunner_data_service.dart';
 

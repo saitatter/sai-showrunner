@@ -4,7 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:showrunner_flutter/features/chat/commands_workspace.dart';
 import 'package:showrunner_flutter/features/chat/command_editor_dialog.dart';
-import 'package:showrunner_flutter/domain/chat/chat_command.dart';
+import 'package:showrunner_flutter/domain/chat/command.dart';
 import 'package:showrunner_flutter/runtime/chat/command_manager.dart';
 import 'package:showrunner_flutter/services/showrunner_data_service.dart';
 

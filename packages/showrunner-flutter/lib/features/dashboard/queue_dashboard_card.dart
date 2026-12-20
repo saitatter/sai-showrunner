@@ -4,7 +4,7 @@ import '../../runtime/action_queue.dart';
 import '../../runtime/automation_queue_manager.dart';
 import '../../design_system/workspace_notice.dart';
 
-import 'dashboard_widgets.dart';
+import 'widgets.dart';
 
 class QueueDashboardCard extends StatefulWidget {
   const QueueDashboardCard({

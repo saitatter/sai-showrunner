@@ -1,6 +1,6 @@
 // GENERATED FILE - DO NOT EDIT.
 
-import 'overlay_widget_catalog.dart';
+import 'widget_catalog.dart';
 
 const generatedOverlayWidgets = <GeneratedOverlayWidget>[
   GeneratedOverlayWidget(

@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'automation_starters.dart';
+import 'starters.dart';
 
 class NewAutomationDialog extends StatefulWidget {
   const NewAutomationDialog({super.key, required this.starterOnly});

@@ -1,6 +1,6 @@
 import '../../../plugins/registry/plugin_registry.dart';
 import '../../../persistence/secret_settings_store.dart';
-import '../resource_editor_contribution.dart';
+import '../editor_contribution.dart';
 import 'map_resource_editor.dart';
 
 ResourceEditorContribution mapResourceContribution(

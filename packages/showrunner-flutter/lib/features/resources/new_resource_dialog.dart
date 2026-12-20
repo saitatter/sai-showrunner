@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'resource_editor_registry.dart';
+import 'editor_registry.dart';
 
 class NewResourceDialog extends StatefulWidget {
   const NewResourceDialog({

@@ -1,7 +1,7 @@
 import 'dart:async';
 import 'dart:convert';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:showrunner_flutter/plugins/remote/remote_control_session.dart';
+import 'package:showrunner_flutter/plugins/remote/control_session.dart';
 import 'package:showrunner_flutter/plugins/remote/remote_protocol.generated.dart';
 import 'package:showrunner_flutter/plugins/remote/satellite/protocol.dart';
 import 'package:showrunner_flutter/plugins/remote/satellite/transport.dart';

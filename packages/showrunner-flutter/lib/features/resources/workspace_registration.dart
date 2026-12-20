@@ -1,10 +1,10 @@
-import 'resource_editor_availability.dart';
+import 'editor_availability.dart';
 import 'package:flutter/material.dart';
 
-import 'resource_editor_registry.dart';
-import 'resource_options.dart';
-import 'resources_workspace.dart';
-import '../support/support_workspaces.dart';
+import 'editor_registry.dart';
+import 'options.dart';
+import 'workspace.dart';
+import '../support/workspaces.dart';
 import '../../plugins/variables/runtime.dart';
 import '../../app/workspace_registry.dart';
 

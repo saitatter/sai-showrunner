@@ -1,6 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:showrunner_flutter/app/resource_document_manager.dart';
-import 'package:showrunner_flutter/features/resources/overlay/overlay_document.dart';
+import 'package:showrunner_flutter/features/resources/overlay/document.dart';
 import 'package:showrunner_flutter/schema/resource.dart';
 
 void main() {

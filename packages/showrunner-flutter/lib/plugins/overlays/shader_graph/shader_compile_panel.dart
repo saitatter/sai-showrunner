@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'shader_graph_compiler.dart';
+import 'compiler.dart';
 
 class ShaderCompilePanel extends StatelessWidget {
   const ShaderCompilePanel({

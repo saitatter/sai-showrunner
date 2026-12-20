@@ -2,7 +2,7 @@ import 'package:flutter/foundation.dart';
 
 import '../../plugins/registry/plugin_registry.dart';
 import '../../services/showrunner_data_service.dart';
-import '../plugins/plugin_visibility.dart';
+import '../plugins/visibility.dart';
 
 enum WindowCloseBehavior {
   ask,

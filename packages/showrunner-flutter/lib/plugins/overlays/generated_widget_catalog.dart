@@ -1,8 +1,7 @@
-import 'overlay_widget_catalog.dart';
+import 'widget_catalog.dart';
 import 'overlay_widget_catalog.generated.dart';
 
-export 'overlay_widget_catalog.dart'
-    show GeneratedOverlayWidget, overlayConfigSchema;
+export 'widget_catalog.dart' show GeneratedOverlayWidget, overlayConfigSchema;
 
 class GeneratedOverlayWidgetCatalog {
   const GeneratedOverlayWidgetCatalog._();

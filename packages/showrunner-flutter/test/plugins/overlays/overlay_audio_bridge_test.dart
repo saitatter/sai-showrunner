@@ -1,6 +1,6 @@
 import 'dart:async';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:showrunner_flutter/plugins/overlays/overlay_audio_bridge.dart';
+import 'package:showrunner_flutter/plugins/overlays/audio_bridge.dart';
 import 'package:showrunner_flutter/plugins/sound/output.dart';
 
 void main() {

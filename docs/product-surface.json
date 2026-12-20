@@ -52,7 +52,7 @@
       "status": "equivalent",
       "flutterEvidence": [
         {
-          "path": "packages/showrunner-flutter/lib/features/diagnostics/diagnostics_workspace.dart",
+          "path": "packages/showrunner-flutter/lib/features/diagnostics/workspace.dart",
           "marker": "DiagnosticsWorkspace"
         }
       ]
@@ -63,7 +63,7 @@
       "status": "equivalent",
       "flutterEvidence": [
         {
-          "path": "packages/showrunner-flutter/lib/features/automation/automation_catalog_workspace.dart",
+          "path": "packages/showrunner-flutter/lib/features/automation/catalog_workspace.dart",
           "marker": "AutomationCatalogWorkspace"
         }
       ]
@@ -198,7 +198,7 @@
       "status": "improved",
       "flutterEvidence": [
         {
-          "path": "packages/showrunner-flutter/lib/features/chat/chat_workspace.dart",
+          "path": "packages/showrunner-flutter/lib/features/chat/workspace.dart",
           "marker": "ChatWorkspace"
         }
       ]
@@ -391,7 +391,7 @@
       "status": "equivalent",
       "flutterEvidence": [
         {
-          "path": "packages/showrunner-flutter/lib/features/resources/resource_options.dart",
+          "path": "packages/showrunner-flutter/lib/features/resources/options.dart",
           "marker": "Automation"
         }
       ]
@@ -535,7 +535,7 @@
       "status": "improved",
       "flutterEvidence": [
         {
-          "path": "packages/showrunner-flutter/lib/plugins/overlays/shader_graph/shader_graph_compiler.dart",
+          "path": "packages/showrunner-flutter/lib/plugins/overlays/shader_graph/compiler.dart",
           "marker": ""
         }
       ]

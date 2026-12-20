@@ -7,9 +7,9 @@ import '../http/manifest.dart';
 import '../registry/plugin_registry.dart';
 import '../sound/output.dart';
 import 'manifest.dart';
-import 'overlay_presence.dart';
+import 'presence.dart';
 import 'websocket_bridge.dart';
-import 'overlay_access.dart';
+import 'access.dart';
 import 'chat_projection.dart';
 
 Future<void> registerConfiguredOverlays(

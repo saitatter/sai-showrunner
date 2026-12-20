@@ -2,8 +2,8 @@ import 'package:showrunner_flutter/components/data_inputs/numeric_input_formatte
 import 'package:flutter/material.dart';
 
 import 'package:showrunner_flutter/schema/json.dart';
-import 'package:showrunner_flutter/plugins/overlays/shader_graph/shader_graph_editor.dart';
-import 'package:showrunner_flutter/plugins/overlays/shader_graph/shader_graph_model.dart';
+import 'package:showrunner_flutter/plugins/overlays/shader_graph/editor.dart';
+import 'package:showrunner_flutter/plugins/overlays/shader_graph/model.dart';
 import 'package:showrunner_flutter/plugins/overlays/generated_widget_catalog.dart';
 
 import 'package:showrunner_flutter/plugins/overlays/ui/editor/overlay_widget_config_editor.dart';

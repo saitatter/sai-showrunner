@@ -1,4 +1,4 @@
-import 'runtime_snapshot.dart';
+import 'snapshot.dart';
 import '../graph/domain/automation_document.dart';
 import '../graph/runtime/graph_runtime.dart';
 import 'action_queue.dart';

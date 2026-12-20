@@ -1,5 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:showrunner_flutter/features/plugins/plugin_catalog_filter.dart';
+import 'package:showrunner_flutter/features/plugins/catalog_filter.dart';
 import 'package:showrunner_flutter/plugins/registry/plugin_registry.dart';
 import 'package:showrunner_flutter/runtime/expression.dart';
 

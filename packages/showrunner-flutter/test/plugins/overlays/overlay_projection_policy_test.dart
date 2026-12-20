@@ -1,7 +1,7 @@
 import 'package:showrunner_flutter/services/public_data_projection.dart';
 import 'dart:convert';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:showrunner_flutter/plugins/overlays/overlay_projection_policy.dart';
+import 'package:showrunner_flutter/plugins/overlays/projection_policy.dart';
 import 'package:showrunner_flutter/schema/resource.dart';
 import 'package:showrunner_flutter/schema/viewer_data.dart';
 

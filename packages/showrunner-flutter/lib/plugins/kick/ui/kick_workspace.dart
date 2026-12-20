@@ -2,7 +2,7 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 
-import '../../../features/plugins/plugin_workspace.dart';
+import '../../../features/plugins/workspace.dart';
 import '../../../services/showrunner_data_service.dart';
 import '../../registry/plugin_registry.dart';
 import '../../runtime/provider_event_workers.dart';

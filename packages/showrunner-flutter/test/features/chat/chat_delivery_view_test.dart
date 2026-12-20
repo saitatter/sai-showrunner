@@ -2,7 +2,7 @@ import 'package:showrunner_flutter/persistence/chat_command_repository.dart';
 import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:showrunner_flutter/features/chat/chat_workspace.dart';
+import 'package:showrunner_flutter/features/chat/workspace.dart';
 import 'package:showrunner_flutter/runtime/chat/command_manager.dart';
 import 'package:showrunner_flutter/runtime/chat/unified_chat_runtime.dart';
 import 'package:showrunner_flutter/plugins/registry/plugin_registry.dart';

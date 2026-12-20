@@ -1,7 +1,7 @@
 import 'dart:async';
 
 import 'automation_runtime_projection.dart';
-import 'runtime_values.dart';
+import 'values.dart';
 import 'package:sai_nodes_core/sai_nodes_core.dart' show PortRef;
 import '../../runtime/expression.dart';
 

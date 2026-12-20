@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 
-import 'setup_workspace.dart';
+import 'workspace.dart';
 import '../../app/workspace_registry.dart';
 
 import '../../app/workspace_context.dart';

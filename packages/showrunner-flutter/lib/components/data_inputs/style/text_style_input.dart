@@ -2,7 +2,7 @@ import 'dart:math' as math;
 import 'package:flutter/material.dart';
 import '../../../schema/data_input.dart';
 import 'font_style_editor.dart';
-import 'style_values.dart';
+import 'values.dart';
 
 class OverlayTextStyleInput extends StatefulWidget {
   const OverlayTextStyleInput({

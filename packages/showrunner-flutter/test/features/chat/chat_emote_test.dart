@@ -1,10 +1,10 @@
 import 'package:showrunner_flutter/plugins/twitch/chat_message.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:showrunner_flutter/runtime/chat/chat_emote.dart';
-import 'package:showrunner_flutter/runtime/chat/chat_emote_catalog.dart';
-import 'package:showrunner_flutter/domain/chat/chat_message.dart';
-import 'package:showrunner_flutter/features/chat/chat_message_body.dart';
+import 'package:showrunner_flutter/runtime/chat/emote.dart';
+import 'package:showrunner_flutter/runtime/chat/emote_catalog.dart';
+import 'package:showrunner_flutter/domain/chat/message.dart';
+import 'package:showrunner_flutter/features/chat/message_body.dart';
 
 void main() {
   test(

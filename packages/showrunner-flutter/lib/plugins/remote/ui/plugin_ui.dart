@@ -1,4 +1,4 @@
-import '../../../features/remote/remote_workspace.dart';
+import '../../../features/remote/workspace.dart';
 import '../../registry/plugin_ui.dart';
 
 DartPluginUiContribution createRemotePluginUi() =>

@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:showrunner_flutter/features/dashboard/queue_dashboard_card.dart';
-import 'package:showrunner_flutter/features/dashboard/dashboard_widgets.dart';
+import 'package:showrunner_flutter/features/dashboard/widgets.dart';
 import 'package:showrunner_flutter/runtime/action_queue.dart';
 import 'package:showrunner_flutter/runtime/automation_queue_manager.dart';
 

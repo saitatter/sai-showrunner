@@ -9,7 +9,7 @@ import '../../plugins/stream_plans/manifest.dart';
 import '../../schema/resource.dart';
 import '../../schema/stream_plan.dart';
 
-import 'dashboard_widgets.dart';
+import 'widgets.dart';
 
 class StreamPlanDashboardCard extends StatefulWidget {
   const StreamPlanDashboardCard({

@@ -1,7 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:showrunner_flutter/runtime/chat/chat_emote.dart';
-import 'package:showrunner_flutter/runtime/chat/chat_emote_catalog.dart';
-import 'package:showrunner_flutter/domain/chat/chat_message.dart';
+import 'package:showrunner_flutter/runtime/chat/emote.dart';
+import 'package:showrunner_flutter/runtime/chat/emote_catalog.dart';
+import 'package:showrunner_flutter/domain/chat/message.dart';
 import 'package:showrunner_flutter/services/http_provider_transports.dart';
 
 /// Opt-in public GETs only: no OAuth, channel data, sends or moderation.

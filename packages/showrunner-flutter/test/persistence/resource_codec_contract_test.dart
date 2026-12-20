@@ -5,7 +5,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:showrunner_flutter/domain/errors/unsupported_document_exception.dart';
 import 'package:showrunner_flutter/graph/domain/automation_document.dart';
 import 'package:showrunner_flutter/persistence/document_codec.dart';
-import 'package:showrunner_flutter/persistence/persistence_issue.dart';
+import 'package:showrunner_flutter/persistence/issue.dart';
 import 'package:showrunner_flutter/persistence/profile_repository.dart';
 import 'package:showrunner_flutter/persistence/secret_settings_store.dart';
 import 'package:showrunner_flutter/plugins/registry/builtin_resource_specs.dart';

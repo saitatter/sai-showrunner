@@ -11,7 +11,7 @@ import '../../services/plugin_event_hub.dart';
 import '../../services/showrunner_data_service.dart';
 import '../registry/plugin_registry.dart';
 import 'satellite.dart';
-import 'remote_control_session.dart';
+import 'control_session.dart';
 
 typedef RemoteDashboardHostPeerFactory =
     Future<SatellitePeerConnection> Function(

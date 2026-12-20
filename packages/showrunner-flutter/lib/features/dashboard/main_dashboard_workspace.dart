@@ -1,7 +1,7 @@
 import '../../runtime/automation_queue_manager.dart';
 import '../../design_system/workspace_notice.dart';
 import '../../plugins/twitch/ui/twitch_channel_view_controller.dart';
-import 'dashboard_widgets.dart';
+import 'widgets.dart';
 import 'obs_dashboard_card.dart';
 import 'twitch_dashboard_card.dart';
 import 'stream_plan_dashboard_card.dart';

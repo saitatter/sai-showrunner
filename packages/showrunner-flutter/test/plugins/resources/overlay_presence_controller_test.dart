@@ -1,6 +1,6 @@
 import 'dart:async';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:showrunner_flutter/plugins/overlays/overlay_presence.dart';
+import 'package:showrunner_flutter/plugins/overlays/presence.dart';
 import 'package:showrunner_flutter/plugins/overlays/ui/editor/overlay_presence_controller.dart';
 
 class _Reader implements OverlayPresenceReader {

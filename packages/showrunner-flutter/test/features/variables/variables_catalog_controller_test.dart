@@ -1,7 +1,7 @@
 import 'dart:async';
 import 'dart:io';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:showrunner_flutter/features/variables/variables_catalog_controller.dart';
+import 'package:showrunner_flutter/features/variables/catalog_controller.dart';
 import 'package:showrunner_flutter/persistence/resource_repository.dart';
 import 'package:showrunner_flutter/plugins/variables/runtime.dart';
 import 'package:showrunner_flutter/schema/resource.dart';

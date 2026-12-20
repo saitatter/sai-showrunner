@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:showrunner_flutter/app/app_foundations.dart';
+import 'package:showrunner_flutter/app/foundations.dart';
 import 'package:showrunner_flutter/design_system/tokens/tokens.dart';
 
 void main() {

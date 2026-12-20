@@ -5,8 +5,8 @@ import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:integration_test/integration_test.dart';
-import 'package:showrunner_flutter/app/app_foundations.dart';
-import 'package:showrunner_flutter/features/resources/resource_editor_registry.dart';
+import 'package:showrunner_flutter/app/foundations.dart';
+import 'package:showrunner_flutter/features/resources/editor_registry.dart';
 import 'package:showrunner_flutter/schema/resource.dart';
 import 'package:window_manager/window_manager.dart';
 

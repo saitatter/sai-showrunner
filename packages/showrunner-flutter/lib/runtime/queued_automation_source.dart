@@ -1,7 +1,7 @@
 import '../graph/domain/automation_document.dart';
 import 'execution_trace.dart';
 import 'expression.dart';
-import 'runtime_snapshot.dart';
+import 'snapshot.dart';
 
 /// Typed runtime ownership; toWire/fromWire retain the existing queue persistence
 /// envelope. Trace metadata can never replace the captured automation document.

@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 
-import 'automation_catalog_workspace.dart';
+import 'catalog_workspace.dart';
 
 import '../../app/workspace_context.dart';
 

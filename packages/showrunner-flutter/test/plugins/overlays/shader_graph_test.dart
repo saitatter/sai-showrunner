@@ -4,9 +4,9 @@ import 'package:sai_nodes_core/sai_nodes_core.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:flutter/material.dart';
 
-import 'package:showrunner_flutter/plugins/overlays/shader_graph/shader_graph_compiler.dart';
-import 'package:showrunner_flutter/plugins/overlays/shader_graph/shader_graph_editor.dart';
-import 'package:showrunner_flutter/plugins/overlays/shader_graph/shader_graph_model.dart';
+import 'package:showrunner_flutter/plugins/overlays/shader_graph/compiler.dart';
+import 'package:showrunner_flutter/plugins/overlays/shader_graph/editor.dart';
+import 'package:showrunner_flutter/plugins/overlays/shader_graph/model.dart';
 import 'package:showrunner_flutter/plugins/overlays/shader_graph/shader_node_definitions.dart';
 import 'package:showrunner_flutter/plugins/overlays/overlay_protocol.generated.dart';
 

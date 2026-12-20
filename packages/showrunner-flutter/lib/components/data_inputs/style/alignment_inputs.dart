@@ -3,7 +3,7 @@ import '../../../schema/data_input.dart';
 import '../../../design_system/brand_icons.dart';
 import 'inspector_primitives.dart';
 import 'inspector_section.dart';
-import 'style_values.dart';
+import 'values.dart';
 
 class OverlayTextAlignmentInput extends StatelessWidget {
   const OverlayTextAlignmentInput({

@@ -1,4 +1,4 @@
-import 'package:showrunner_flutter/domain/chat/chat_message.dart';
+import 'package:showrunner_flutter/domain/chat/message.dart';
 import '../../runtime/expression.dart';
 
 ChatMessage? kickChatMessage(RuntimeMap event) {

@@ -11,16 +11,16 @@ import '../http/manifest.dart';
 import '../registry/plugin_registry.dart';
 import '../sound/output.dart';
 import 'manifest.dart';
-import 'overlay_presence.dart';
-import 'overlay_peer.dart';
-import 'overlay_rpc_dispatcher.dart';
-import 'overlay_access.dart';
-import 'overlay_projection_policy.dart';
-import 'overlay_http_resources.dart';
-import 'overlay_audio_bridge.dart';
-import 'overlay_media_resources.dart';
-import 'overlay_state_subscriptions.dart';
-import 'overlay_peer_manager.dart';
+import 'presence.dart';
+import 'peer.dart';
+import 'rpc_dispatcher.dart';
+import 'access.dart';
+import 'projection_policy.dart';
+import 'http_resources.dart';
+import 'audio_bridge.dart';
+import 'media_resources.dart';
+import 'state_subscriptions.dart';
+import 'peer_manager.dart';
 import 'chat_projection.dart';
 
 /// Bridges the Flutter runtime to the browser/WebGL overlay.

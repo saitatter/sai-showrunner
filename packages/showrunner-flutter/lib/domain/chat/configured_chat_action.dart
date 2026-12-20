@@ -1,4 +1,4 @@
-import 'package:showrunner_flutter/domain/chat/chat_message.dart';
+import 'package:showrunner_flutter/domain/chat/message.dart';
 
 enum ChatActionScope { global, message, user, event }
 

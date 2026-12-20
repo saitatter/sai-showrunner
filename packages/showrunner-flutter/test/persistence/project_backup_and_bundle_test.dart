@@ -1,7 +1,7 @@
 import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
-import 'package:showrunner_flutter/domain/chat/chat_command.dart';
+import 'package:showrunner_flutter/domain/chat/command.dart';
 import 'package:showrunner_flutter/persistence/automation_bundle_service.dart';
 import 'package:showrunner_flutter/persistence/chat_command_repository.dart';
 import 'package:showrunner_flutter/persistence/project_backup_service.dart';

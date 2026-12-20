@@ -6,7 +6,7 @@ import 'dart:ui' show AppExitResponse, AppExitType;
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:showrunner_flutter/app/app_foundations.dart';
+import 'package:showrunner_flutter/app/foundations.dart';
 import 'package:showrunner_flutter/app/window_configuration.dart';
 
 void main() {

@@ -1,8 +1,8 @@
 import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:showrunner_flutter/features/profile/profile_workspace.dart';
-import 'package:showrunner_flutter/features/profile/profile_trigger_picker.dart';
+import 'package:showrunner_flutter/features/profile/workspace.dart';
+import 'package:showrunner_flutter/features/profile/trigger_picker.dart';
 import 'package:showrunner_flutter/graph/domain/automation_document.dart';
 import 'package:showrunner_flutter/plugins/registry/plugin_bootstrap.dart';
 import 'package:showrunner_flutter/plugins/runtime/provider_event_workers.dart';

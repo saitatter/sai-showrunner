@@ -1,6 +1,6 @@
 import 'dart:async';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:showrunner_flutter/plugins/overlays/overlay_state_subscriptions.dart';
+import 'package:showrunner_flutter/plugins/overlays/state_subscriptions.dart';
 
 void main() {
   test(

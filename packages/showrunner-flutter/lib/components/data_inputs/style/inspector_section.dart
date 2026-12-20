@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'inspector_primitives.dart';
-import 'style_values.dart';
+import 'values.dart';
 
 class InspectorSection extends StatelessWidget {
   const InspectorSection({

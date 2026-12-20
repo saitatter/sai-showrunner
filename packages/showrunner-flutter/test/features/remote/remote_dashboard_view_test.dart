@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:showrunner_flutter/features/remote/remote_dashboard_view.dart';
+import 'package:showrunner_flutter/features/remote/dashboard_view.dart';
 
 void main() {
   testWidgets('remote dashboard button keeps a raised front while idle', (

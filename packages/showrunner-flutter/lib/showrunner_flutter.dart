@@ -54,5 +54,5 @@ export 'plugins/sound/output.dart';
 export 'plugins/youtube/youtube.dart';
 export 'plugins/twitch/twitch.dart';
 export 'services/plugin_event_hub.dart';
-export 'features/resources/resource_editor_registry.dart';
+export 'features/resources/editor_registry.dart';
 export 'runtime/action_queue.dart';

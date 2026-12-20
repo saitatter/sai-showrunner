@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import '../../../schema/data_input.dart';
 import 'inspector_primitives.dart';
 import 'schema_field_renderer.dart';
-import 'style_values.dart';
+import 'values.dart';
 
 class OverlayGradientFields extends StatelessWidget {
   const OverlayGradientFields({

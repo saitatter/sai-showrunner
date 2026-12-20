@@ -1,5 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:showrunner_flutter/features/automation/automation_starters.dart';
+import 'package:showrunner_flutter/features/automation/starters.dart';
 import 'package:showrunner_flutter/plugins/overlays/manifest.dart';
 import 'package:showrunner_flutter/graph/domain/automation_validation.dart';
 import 'package:showrunner_flutter/graph/definitions/showrunner_node_definition_provider.dart';

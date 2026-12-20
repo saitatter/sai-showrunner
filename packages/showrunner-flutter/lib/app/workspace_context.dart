@@ -2,7 +2,7 @@ import '../persistence/viewer_data_repository.dart';
 import '../graph/domain/automation_document.dart';
 import 'dart:async';
 import 'package:showrunner_flutter/runtime/chat/unified_chat_runtime.dart';
-import '../features/chat/chat_dock_service.dart';
+import '../features/chat/dock_service.dart';
 
 import 'package:flutter/material.dart';
 
@@ -13,11 +13,11 @@ import 'workspace_registry.dart';
 import '../graph/controller/automation_editor_controller.dart';
 import '../graph/ui/automation_graph_workspace.dart';
 import '../graph/execution/showrunner_execution_visual_adapter.dart';
-import '../features/profile/profile_workspace.dart';
+import '../features/profile/workspace.dart';
 import '../features/settings/interface_preferences.dart';
 import '../plugins/runtime/provider_event_workers.dart';
 import '../plugins/registry/plugin_registry.dart';
-import '../plugins/overlays/overlay_presence.dart';
+import '../plugins/overlays/presence.dart';
 import '../plugins/obs/overlay_source_service.dart';
 import '../plugins/stream_plans/manifest.dart';
 import '../plugins/variables/runtime.dart';

@@ -1,4 +1,4 @@
-import 'chat_workspace.dart';
+import 'workspace.dart';
 import 'commands_workspace.dart';
 
 import 'package:flutter/material.dart';

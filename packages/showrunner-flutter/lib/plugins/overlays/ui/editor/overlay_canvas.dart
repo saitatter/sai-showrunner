@@ -2,7 +2,7 @@ import 'dart:math' as math;
 import 'package:flutter/material.dart';
 
 import 'package:showrunner_flutter/schema/json.dart';
-import 'package:showrunner_flutter/features/resources/overlay/overlay_document.dart';
+import 'package:showrunner_flutter/features/resources/overlay/document.dart';
 import 'package:showrunner_flutter/plugins/overlays/generated_widget_catalog.dart';
 
 import 'package:showrunner_flutter/plugins/overlays/ui/editor/overlay_widget_presentation.dart';

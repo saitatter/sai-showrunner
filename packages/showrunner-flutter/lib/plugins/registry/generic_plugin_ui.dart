@@ -1,4 +1,4 @@
-import '../../features/plugins/plugin_workspace.dart';
+import '../../features/plugins/workspace.dart';
 import 'plugin_ui.dart';
 
 /// Exposes the canonical integration details surface for plugins whose

@@ -1,10 +1,10 @@
-import 'chat_ingress.dart';
+import 'ingress.dart';
 import '../../plugins/twitch/chat_ingress.dart';
 import '../../plugins/youtube/chat_ingress.dart';
 import '../../plugins/kick/chat_ingress.dart';
-import 'chat_profile_service.dart';
-import 'chat_delivery_service.dart';
-import 'package:showrunner_flutter/domain/chat/chat_action.dart';
+import 'profile_service.dart';
+import 'delivery_service.dart';
+import 'package:showrunner_flutter/domain/chat/action.dart';
 import 'dart:async';
 
 import 'package:flutter/foundation.dart';
@@ -16,14 +16,14 @@ import 'package:showrunner_flutter/plugins/overlays/chat_projection.dart';
 import 'package:showrunner_flutter/services/plugin_event_hub.dart';
 import 'package:showrunner_flutter/services/showrunner_data_service.dart';
 import 'package:showrunner_flutter/services/http_provider_transports.dart';
-import 'package:showrunner_flutter/domain/chat/chat_message.dart';
-import 'package:showrunner_flutter/domain/chat/chat_delivery.dart';
-import 'package:showrunner_flutter/domain/chat/chat_user_profile.dart';
-import 'package:showrunner_flutter/domain/chat/chat_completion.dart';
-import 'package:showrunner_flutter/domain/chat/chat_preferences.dart';
+import 'package:showrunner_flutter/domain/chat/message.dart';
+import 'package:showrunner_flutter/domain/chat/delivery.dart';
+import 'package:showrunner_flutter/domain/chat/user_profile.dart';
+import 'package:showrunner_flutter/domain/chat/completion.dart';
+import 'package:showrunner_flutter/domain/chat/preferences.dart';
 import 'package:showrunner_flutter/domain/chat/configured_chat_action.dart';
-import 'package:showrunner_flutter/runtime/chat/chat_emote.dart';
-import 'package:showrunner_flutter/runtime/chat/chat_emote_catalog.dart';
+import 'package:showrunner_flutter/runtime/chat/emote.dart';
+import 'package:showrunner_flutter/runtime/chat/emote_catalog.dart';
 import 'package:showrunner_flutter/runtime/chat/command_manager.dart';
 
 final class UnifiedChatRuntime extends ChangeNotifier

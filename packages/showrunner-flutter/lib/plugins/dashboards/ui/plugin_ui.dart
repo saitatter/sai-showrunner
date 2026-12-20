@@ -1,5 +1,5 @@
-import '../../../features/resources/resource_editor_registry.dart';
-import '../../../features/resources/resources_workspace.dart';
+import '../../../features/resources/editor_registry.dart';
+import '../../../features/resources/workspace.dart';
 import '../../registry/plugin_ui.dart';
 
 DartPluginUiContribution createDashboardsPluginUi() =>

@@ -3,7 +3,7 @@ import '../../../schema/data_input.dart';
 import 'font_family_input.dart';
 import 'inspector_section.dart';
 import 'schema_field_renderer.dart';
-import 'style_values.dart';
+import 'values.dart';
 
 class OverlayFontStyleEditor extends StatelessWidget {
   const OverlayFontStyleEditor({

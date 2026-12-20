@@ -11,7 +11,7 @@ import '../../services/showrunner_data_service.dart';
 import '../../plugins/twitch/account_runtime.dart';
 
 import '../../design_system/workspace_notice.dart';
-import 'dashboard_widgets.dart';
+import 'widgets.dart';
 
 class TwitchDashboardCard extends StatefulWidget {
   const TwitchDashboardCard({
