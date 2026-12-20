@@ -251,7 +251,8 @@ try {
       throw "Update archive does not exist: $ArchivePath"
     }
     New-Item -ItemType Directory -Force -Path $staging | Out-Null
-    Expand-Archive -LiteralPath $ArchivePath -DestinationPath $staging -Force
+    Add-Type -AssemblyName System.IO.Compression.FileSystem
+    [System.IO.Compression.ZipFile]::ExtractToDirectory($ArchivePath, $staging)
     $executableName = [IO.Path]::GetFileName($ExecutablePath)
     $candidate = Get-ChildItem -LiteralPath $staging -Recurse -Filter $executableName -File |
       Select-Object -First 1

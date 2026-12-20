@@ -1,6 +1,7 @@
 import 'dart:convert';
 import 'dart:io';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:showrunner_flutter/persistence/filesystem/atomic_file.dart';
 import 'package:showrunner_flutter/persistence/viewer_data_repository.dart';
 import 'package:showrunner_flutter/plugins/http/manifest.dart';
 import 'package:showrunner_flutter/plugins/overlays/manifest.dart';
@@ -85,7 +86,8 @@ void main() {
     );
     try {
       await server.start();
-      await File('${scratch.path}/host.json').writeAsString(
+      await writeAtomicText(
+        File('${scratch.path}/host.json'),
         jsonEncode({'url': bridge.browserSourceUrl('browser-probe')}),
       );
       final deadline = Stopwatch()..start();
