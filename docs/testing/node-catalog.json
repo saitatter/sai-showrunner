@@ -1058,6 +1058,162 @@
           },
           "result": null,
           "liveStatus": "pending"
+        },
+        {
+          "id": "math",
+          "name": "Math Operation",
+          "config": {
+            "key": null,
+            "label": "Math operation",
+            "type": "object",
+            "fields": [
+              {
+                "key": "operation",
+                "label": "Operation",
+                "type": "enumeration",
+                "required": true,
+                "options": [
+                  "add",
+                  "subtract",
+                  "multiply",
+                  "divide",
+                  "modulo",
+                  "min",
+                  "max",
+                  "clamp",
+                  "round",
+                  "floor",
+                  "ceil",
+                  "abs"
+                ]
+              },
+              {
+                "key": "a",
+                "label": "A",
+                "type": "number",
+                "required": true
+              },
+              {
+                "key": "b",
+                "label": "B",
+                "type": "number"
+              },
+              {
+                "key": "min",
+                "label": "Min (clamp)",
+                "type": "number"
+              },
+              {
+                "key": "max",
+                "label": "Max (clamp)",
+                "type": "number"
+              }
+            ]
+          },
+          "result": null,
+          "liveStatus": "pending"
+        },
+        {
+          "id": "stringOp",
+          "name": "String Operation",
+          "config": {
+            "key": null,
+            "label": "String operation",
+            "type": "object",
+            "fields": [
+              {
+                "key": "operation",
+                "label": "Operation",
+                "type": "enumeration",
+                "required": true,
+                "options": [
+                  "trim",
+                  "lower",
+                  "upper",
+                  "length",
+                  "split",
+                  "join",
+                  "replace",
+                  "substring",
+                  "regexMatch"
+                ]
+              },
+              {
+                "key": "text",
+                "label": "Text",
+                "type": "multilineText"
+              },
+              {
+                "key": "pattern",
+                "label": "Pattern / Separator",
+                "type": "text"
+              },
+              {
+                "key": "replacement",
+                "label": "Replacement",
+                "type": "text"
+              },
+              {
+                "key": "start",
+                "label": "Start index",
+                "type": "number"
+              },
+              {
+                "key": "end",
+                "label": "End index",
+                "type": "number"
+              }
+            ]
+          },
+          "result": null,
+          "liveStatus": "pending"
+        },
+        {
+          "id": "listOp",
+          "name": "List Operation",
+          "config": {
+            "key": null,
+            "label": "List operation",
+            "type": "object",
+            "fields": [
+              {
+                "key": "operation",
+                "label": "Operation",
+                "type": "enumeration",
+                "required": true,
+                "options": [
+                  "length",
+                  "getAt",
+                  "randomItem",
+                  "contains",
+                  "append",
+                  "slice"
+                ]
+              },
+              {
+                "key": "items",
+                "label": "Items",
+                "type": "array"
+              },
+              {
+                "key": "index",
+                "label": "Index / Start",
+                "type": "number"
+              },
+              {
+                "key": "end",
+                "label": "End",
+                "type": "number"
+              },
+              {
+                "key": "value",
+                "label": "Value",
+                "type": "text"
+              }
+            ]
+          },
+          "result": null,
+          "liveStatus": "pending"
         }
       ],
       "triggers": [
@@ -5436,6 +5592,17 @@
           },
           "result": null,
           "liveStatus": "pending"
+        },
+        {
+          "id": "currentTime",
+          "name": "Current Time",
+          "config": {
+            "key": null,
+            "label": "Current time",
+            "type": "object"
+          },
+          "result": null,
+          "liveStatus": "pending"
         }
       ],
       "triggers": [
@@ -5481,6 +5648,29 @@
                 "label": "Time remaining offset",
                 "type": "duration",
                 "required": true
+              }
+            ]
+          },
+          "liveStatus": "pending"
+        },
+        {
+          "id": "cron",
+          "name": "Cron Schedule",
+          "config": {
+            "key": null,
+            "label": "Cron schedule (5-field)",
+            "type": "object",
+            "fields": [
+              {
+                "key": "expression",
+                "label": "Expression (min hour dom mon dow)",
+                "type": "text",
+                "required": true
+              },
+              {
+                "key": "utc",
+                "label": "Use UTC",
+                "type": "boolean"
               }
             ]
           },
@@ -6402,9 +6592,50 @@
           },
           "result": null,
           "liveStatus": "pending"
+        },
+        {
+          "id": "clearAlertQueue",
+          "name": "Clear Alert Queue",
+          "config": {
+            "key": null,
+            "label": "Clear alert queue",
+            "type": "object",
+            "fields": [
+              {
+                "key": "overlayId",
+                "label": "Overlay ID (optional)",
+                "type": "text"
+              },
+              {
+                "key": "widgetId",
+                "label": "Widget ID (optional)",
+                "type": "text"
+              }
+            ]
+          },
+          "result": null,
+          "liveStatus": "pending"
         }
       ],
-      "triggers": [],
+      "triggers": [
+        {
+          "id": "overlayConnected",
+          "name": "Overlay Connected",
+          "config": {
+            "key": null,
+            "label": "Overlay connection filter",
+            "type": "object",
+            "fields": [
+              {
+                "key": "overlayId",
+                "label": "Overlay ID (optional)",
+                "type": "text"
+              }
+            ]
+          },
+          "liveStatus": "pending"
+        }
+      ],
       "resources": [
         {
           "type": "Overlay",
@@ -7634,7 +7865,48 @@
     {
       "id": "dashboards",
       "name": "Dashboards",
-      "actions": [],
+      "actions": [
+        {
+          "id": "updateButton",
+          "name": "Update Dashboard Button",
+          "config": {
+            "key": null,
+            "label": "Update dashboard button",
+            "type": "object",
+            "fields": [
+              {
+                "key": "dashboardId",
+                "label": "Dashboard ID",
+                "type": "text",
+                "required": true
+              },
+              {
+                "key": "buttonId",
+                "label": "Button ID",
+                "type": "text",
+                "required": true
+              },
+              {
+                "key": "label",
+                "label": "Label",
+                "type": "text"
+              },
+              {
+                "key": "color",
+                "label": "Color",
+                "type": "color"
+              },
+              {
+                "key": "enabled",
+                "label": "Enabled",
+                "type": "boolean"
+              }
+            ]
+          },
+          "result": null,
+          "liveStatus": "pending"
+        }
+      ],
       "triggers": [],
       "resources": [
         {
@@ -7778,10 +8050,10 @@
             "name": "QA resource",
             "activationAutomation": {
               "schemaVersion": 1,
-              "id": "df5a1d601fd73b7a18874648f47582df",
+              "id": "e34fb001bd4a0ff60da9103b49d461f7",
               "graph": {
                 "schemaVersion": 1,
-                "id": "df5a1d601fd73b7a18874648f47582df",
+                "id": "e34fb001bd4a0ff60da9103b49d461f7",
                 "spaces": {
                   "space:main": {
                     "id": "space:main",
@@ -7802,10 +8074,10 @@
             },
             "deactivationAutomation": {
               "schemaVersion": 1,
-              "id": "d12af6a15602f2a1c2bd0562c033d6be",
+              "id": "10be54915ede067f41684c37991b6c1e",
               "graph": {
                 "schemaVersion": 1,
-                "id": "d12af6a15602f2a1c2bd0562c033d6be",
+                "id": "10be54915ede067f41684c37991b6c1e",
                 "spaces": {
                   "space:main": {
                     "id": "space:main",
@@ -7832,8 +8104,8 @@
   ],
   "counts": {
     "plugins": 35,
-    "actions": 213,
-    "triggers": 78
+    "actions": 219,
+    "triggers": 80
   },
   "note": "Insertion and serialization passed; live execution requires enabled scenarios and connections."
 }

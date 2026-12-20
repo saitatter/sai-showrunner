@@ -7,6 +7,7 @@ import '../../runtime/expression.dart';
 import '../registry/plugin_contract.dart';
 import '../variables/runtime.dart';
 import 'contracts.dart';
+import 'cron.dart';
 
 const _delaySchema = DartDataInputSchema(
   label: 'Delay',
@@ -143,6 +144,16 @@ DartPluginManifest createTimePlugin({DartVariableRuntime? variableRuntime}) =>
           configSchema: _timerSchema,
           configCodec: timeTimerConfigCodec,
         ),
+        ActionSpec<RuntimeMap, RuntimeMap>(
+          pluginId: PluginId('time'),
+          actionId: ActionId('currentTime'),
+          displayName: 'Current Time',
+          configSchema: const DartDataInputSchema(
+            label: 'Current time',
+            kind: DartDataInputKind.object,
+          ),
+          invoke: (_, _) async => _currentTimePayload(DateTime.now().toUtc()),
+        ),
       ],
       triggers: [
         TriggerSpec<TimeRepeatConfig, TimeRepeatEvent>(
@@ -165,10 +176,83 @@ DartPluginManifest createTimePlugin({DartVariableRuntime? variableRuntime}) =>
           configCodec: timeTimerTriggerConfigCodec,
           eventEncoder: (event) => event.toRuntime(),
         ),
+        TriggerSpec<RuntimeMap, RuntimeMap>(
+          pluginId: PluginId('time'),
+          triggerId: TriggerId('cron'),
+          displayName: 'Cron Schedule',
+          configSchema: const DartDataInputSchema(
+            label: 'Cron schedule (5-field)',
+            kind: DartDataInputKind.object,
+            fields: [
+              DartDataInputSchema(
+                label: 'Expression (min hour dom mon dow)',
+                key: 'expression',
+                kind: DartDataInputKind.text,
+                required: true,
+                defaultValue: '0 * * * *',
+              ),
+              DartDataInputSchema(
+                label: 'Use UTC',
+                key: 'utc',
+                kind: DartDataInputKind.boolean,
+                defaultValue: false,
+              ),
+            ],
+          ),
+          listen: () => const Stream<RuntimeMap>.empty(),
+          listenForConfig: _cronEvents,
+        ),
       ],
     );
 
 final _timers = <String, _TimerValue>{};
+
+RuntimeMap _currentTimePayload(DateTime now) => {
+  'iso': now.toIso8601String(),
+  'epochMs': now.millisecondsSinceEpoch,
+  'epochSeconds': now.millisecondsSinceEpoch ~/ 1000,
+  'year': now.year,
+  'month': now.month,
+  'day': now.day,
+  'hour': now.hour,
+  'minute': now.minute,
+  'second': now.second,
+  'weekday': now.weekday % 7,
+};
+
+Stream<RuntimeMap> _cronEvents(RuntimeMap config) async* {
+  final expr = '${config['expression'] ?? ''}'.trim();
+  final schedule = CronSchedule.parse(expr);
+  final useUtc = config['utc'] == true;
+  while (true) {
+    final now = useUtc ? DateTime.now().toUtc() : DateTime.now();
+    final nextMinute = DateTime(
+      now.year,
+      now.month,
+      now.day,
+      now.hour,
+      now.minute + 1,
+    );
+    final wait = nextMinute.difference(
+      DateTime(
+        now.year,
+        now.month,
+        now.day,
+        now.hour,
+        now.minute,
+        now.second,
+        now.millisecond,
+      ),
+    );
+    await Future<void>.delayed(
+      wait > Duration.zero ? wait : const Duration(seconds: 1),
+    );
+    final current = useUtc ? DateTime.now().toUtc() : DateTime.now();
+    if (schedule.matches(current)) {
+      yield _currentTimePayload(current);
+    }
+  }
+}
 
 Stream<TimeRepeatEvent> _repeatEvents(TimeRepeatConfig config) async* {
   final delay = _duration(config.delay);

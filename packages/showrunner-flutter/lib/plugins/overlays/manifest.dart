@@ -437,6 +437,58 @@ DartPluginManifest createOverlaysPlugin({
         invoke: (config, context) =>
             _setWidgetVisibility(hub, config, overlayStore: overlayStore),
       ),
+      ActionSpec<RuntimeMap, RuntimeMap>(
+        pluginId: PluginId('overlays'),
+        actionId: ActionId('clearAlertQueue'),
+        displayName: 'Clear Alert Queue',
+        configSchema: const DartDataInputSchema(
+          label: 'Clear alert queue',
+          kind: DartDataInputKind.object,
+          fields: [
+            DartDataInputSchema(
+              label: 'Overlay ID (optional)',
+              key: 'overlayId',
+              kind: DartDataInputKind.text,
+            ),
+            DartDataInputSchema(
+              label: 'Widget ID (optional)',
+              key: 'widgetId',
+              kind: DartDataInputKind.text,
+            ),
+          ],
+        ),
+        invoke: (config, _) async {
+          hub.emit(OverlayEventIds.broadcast, {
+            'type': 'alert.clear',
+            'overlayId': config['overlayId']?.toString() ?? '',
+            'widgetId': config['widgetId']?.toString() ?? '',
+          });
+          return {'cleared': true};
+        },
+      ),
+    ],
+    triggers: [
+      TriggerSpec<RuntimeMap, RuntimeMap>(
+        pluginId: PluginId('overlays'),
+        triggerId: TriggerId('overlayConnected'),
+        displayName: 'Overlay Connected',
+        configSchema: const DartDataInputSchema(
+          label: 'Overlay connection filter',
+          kind: DartDataInputKind.object,
+          fields: [
+            DartDataInputSchema(
+              label: 'Overlay ID (optional)',
+              key: 'overlayId',
+              kind: DartDataInputKind.text,
+            ),
+          ],
+        ),
+        listen: () => hub.stream('overlayConnection'),
+        matches: (config, event) {
+          final filter = config['overlayId']?.toString().trim() ?? '';
+          return filter.isEmpty || event['overlayId']?.toString() == filter;
+        },
+      ),
     ],
   );
 }

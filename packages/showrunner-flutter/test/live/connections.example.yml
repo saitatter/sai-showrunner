@@ -263,6 +263,21 @@ scenarios:
     plugin: "ShowRunner"
     action: "runAutomation"
     config: {"automation":""}
+  - name: "ShowRunner: Math Operation"
+    enabled: false
+    plugin: "ShowRunner"
+    action: "math"
+    config: {"operation":"add","a":0,"b":0}
+  - name: "ShowRunner: String Operation"
+    enabled: false
+    plugin: "ShowRunner"
+    action: "stringOp"
+    config: {"operation":"trim","text":"","pattern":"","replacement":"","start":0}
+  - name: "ShowRunner: List Operation"
+    enabled: false
+    plugin: "ShowRunner"
+    action: "listOp"
+    config: {"operation":"length","items":[],"index":0}
   - name: "OBS Studio: Change Scene"
     enabled: false
     plugin: "obs"
@@ -843,6 +858,11 @@ scenarios:
     plugin: "time"
     action: "offsetTimer"
     config: {"timer":"","duration":5}
+  - name: "Time: Current Time"
+    enabled: false
+    plugin: "time"
+    action: "currentTime"
+    config: {}
   - name: "Operating System: PowerShell Command"
     enabled: false
     plugin: "os"
@@ -948,6 +968,11 @@ scenarios:
     plugin: "overlays"
     action: "widgetVisibility"
     config: {"widget":{"widgetId":"","overlayId":""},"enabled":"true"}
+  - name: "Overlays: Clear Alert Queue"
+    enabled: false
+    plugin: "overlays"
+    action: "clearAlertQueue"
+    config: {}
   - name: "Spellcast: Cast Spell"
     enabled: false
     plugin: "spellcast"
@@ -1153,6 +1178,11 @@ scenarios:
     plugin: "wyze"
     action: "setPlugState"
     config: {"device":"","model":"","state":"on"}
+  - name: "Dashboards: Update Dashboard Button"
+    enabled: false
+    plugin: "dashboards"
+    action: "updateButton"
+    config: {"dashboardId":"","buttonId":""}
   - name: "Input: Simulate Keyboard"
     enabled: false
     plugin: "input"

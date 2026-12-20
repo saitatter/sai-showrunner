@@ -9,6 +9,7 @@ import '../../runtime/action_queue.dart';
 import '../../runtime/expression.dart';
 import '../registry/plugin_contract.dart';
 import 'contracts.dart';
+import 'data_actions.dart';
 
 const _numberValue = DartDataInputSchema(
   label: 'Number',
@@ -575,6 +576,7 @@ DartPluginManifest createShowRunnerPlugin({
         runAutomation: runAutomation,
       ),
     ),
+    ...createShowRunnerDataActions(),
   ],
   triggers: [
     TriggerSpec<ShowRunnerEmptyConfig, ShowRunnerEmptyConfig>(
