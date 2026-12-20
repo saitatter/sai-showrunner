@@ -179,6 +179,7 @@ jobs:
             Version = $env:RELEASE_VERSION
             BuildNumber = [int]$env:RELEASE_BUILD
             RequireBundledYouTubeClient = $true
+            RequireInstaller = $true
           }
           Write-Host 'Packaging unsigned Windows binaries and running application/updater proofs.'
           & .\scripts\package-flutter-windows.ps1 @packageArgs
@@ -192,8 +193,12 @@ jobs:
       - name: Upload Windows package
         shell: pwsh
         run: |
-          $archive = Get-Item -LiteralPath ".\release\ShowRunner-Flutter-windows-$env:RELEASE_VERSION.zip"
-          gh release upload $env:RELEASE_TAG $archive.FullName --clobber
+          $assets = @(
+            (Get-Item -LiteralPath ".\release\ShowRunner-Flutter-windows-$env:RELEASE_VERSION.zip").FullName,
+            (Get-Item -LiteralPath ".\release\ShowRunner-Flutter-windows-$env:RELEASE_VERSION-setup.exe").FullName,
+            (Get-Item -LiteralPath ".\release\ShowRunner-Flutter-windows-$env:RELEASE_VERSION-SHA256SUMS.txt").FullName
+          )
+          gh release upload $env:RELEASE_TAG @assets --clobber
           if ($LASTEXITCODE -ne 0) { throw 'Release asset upload failed.' }
 
         env:

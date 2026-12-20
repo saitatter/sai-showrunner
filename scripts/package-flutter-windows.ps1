@@ -4,6 +4,7 @@ param(
   [int]$BuildNumber = 0,
   [switch]$SkipSmoke,
   [switch]$RequireBundledYouTubeClient,
+  [switch]$RequireInstaller,
   [switch]$SignWindowsBundle,
   [switch]$RequireWindowsSignature
 )
@@ -92,6 +93,51 @@ try {
   Compress-Archive -Path (Join-Path $bundle '*') -DestinationPath $archive
   Write-Host "Created $archive"
 
+  $repoRoot = [IO.Path]::GetFullPath((Join-Path $PSScriptRoot '..'))
+  $innoScript = Join-Path $PSScriptRoot 'installer\showrunner.iss'
+  $isccPath = @(
+    (Get-Command iscc -ErrorAction SilentlyContinue | Select-Object -ExpandProperty Source),
+    'C:\Program Files (x86)\Inno Setup 6\ISCC.exe',
+    'C:\Program Files\Inno Setup 6\ISCC.exe'
+  ) | Where-Object { $_ -and (Test-Path -LiteralPath $_) } | Select-Object -First 1
+
+  $installerPath = $null
+  if ($isccPath) {
+    Write-Host "Building Windows installer with Inno Setup ($isccPath)"
+    $numericVersion = "$nativeVersion.$BuildNumber"
+    & $isccPath `
+      "/DAppVersion=$Version" `
+      "/DAppNumericVersion=$numericVersion" `
+      "/DBundleDir=$bundle" `
+      "/DOutputDir=$outputRoot" `
+      "/DRepoRoot=$repoRoot" `
+      $innoScript
+    if ($LASTEXITCODE -ne 0) {
+      throw "Inno Setup installer compilation failed with exit code $LASTEXITCODE."
+    }
+    $installerPath = Join-Path $outputRoot "ShowRunner-Flutter-windows-$Version-setup.exe"
+    if (-not (Test-Path -LiteralPath $installerPath)) {
+      throw "Expected Windows installer was not created at $installerPath"
+    }
+    Write-Host "Created $installerPath"
+  } elseif ($RequireInstaller) {
+    throw 'Inno Setup (ISCC.exe) is required to build the Windows installer.'
+  } else {
+    Write-Host 'Inno Setup (ISCC.exe) not found; skipping Windows installer build.'
+  }
+
+  $hashTargets = @($archive)
+  if ($installerPath) {
+    $hashTargets += $installerPath
+  }
+  $checksumLines = foreach ($target in $hashTargets) {
+    $hash = (Get-FileHash -LiteralPath $target -Algorithm SHA256).Hash.ToLowerInvariant()
+    "$hash  $([IO.Path]::GetFileName($target))"
+  }
+  $checksumFile = Join-Path $outputRoot "ShowRunner-Flutter-windows-$Version-SHA256SUMS.txt"
+  [IO.File]::WriteAllText($checksumFile, ($checksumLines -join "`n") + "`n", (New-Object System.Text.UTF8Encoding($false)))
+  Write-Host "Created $checksumFile"
+
   if (-not $SkipSmoke) {
     $smokeScenarios = @(
       'startup',
@@ -128,6 +174,47 @@ try {
     }
     if ($updaterExitCode -ne 0) {
       throw "Packaged updater proof failed with exit code $updaterExitCode."
+    }
+
+    if ($installerPath) {
+      Write-Host "Running Windows installer silent install, startup and uninstall smoke"
+      $installRoot = Join-Path ([IO.Path]::GetTempPath()) "showrunner-installer-smoke-$([guid]::NewGuid().ToString('N'))"
+      try {
+        $installProc = Start-Process -FilePath $installerPath -ArgumentList @(
+          '/VERYSILENT',
+          '/SUPPRESSMSGBOXES',
+          '/NORESTART',
+          '/CURRENTUSER',
+          "/DIR=$installRoot"
+        ) -Wait -PassThru
+        if ($installProc.ExitCode -ne 0) {
+          throw "Windows installer silent install failed with exit code $($installProc.ExitCode)."
+        }
+        $installedExe = Join-Path $installRoot 'showrunner_flutter.exe'
+        if (-not (Test-Path -LiteralPath $installedExe)) {
+          throw "Installed executable missing after silent install: $installedExe"
+        }
+        & (Join-Path $PSScriptRoot 'smoke-flutter-windows.ps1') `
+          -ExecutablePath $installedExe `
+          -Configuration Release `
+          -Scenario startup
+        if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+
+        $uninstaller = Join-Path $installRoot 'unins000.exe'
+        if (-not (Test-Path -LiteralPath $uninstaller)) {
+          throw "Uninstaller missing after silent install: $uninstaller"
+        }
+        $uninstallProc = Start-Process -FilePath $uninstaller -ArgumentList @(
+          '/VERYSILENT',
+          '/SUPPRESSMSGBOXES',
+          '/NORESTART'
+        ) -Wait -PassThru
+        if ($uninstallProc.ExitCode -ne 0) {
+          throw "Windows silent uninstall failed with exit code $($uninstallProc.ExitCode)."
+        }
+      } finally {
+        Remove-Item -LiteralPath $installRoot -Recurse -Force -ErrorAction SilentlyContinue
+      }
     }
   }
 }

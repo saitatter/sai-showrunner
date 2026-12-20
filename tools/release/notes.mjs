@@ -259,7 +259,9 @@ export function formatRelease({repository, release, previousTag, summaries, cwd,
   }
   const botLogins = commits.filter(commit => isBotIdentity({...commit.commit.author, ...commit.author})).map(commit => commit.author?.login).filter(Boolean);
   const body = composeNotes({repository, tag, previousTag, summary, bannerUrl, changes, credits:contributorCredits(generated.body, botLogins)});
-  if (write && body.trim() !== (release.body || '').replaceAll('\r\n','\n').trim()) api(`repos/${repository}/releases/${release.id}`, {method:'PATCH', body:{body}});
+  if (write && body.trim() !== (release.body || '').replaceAll('\r\n','\n').trim()) {
+    api(`repos/${repository}/releases/${release.id}`, {method:'PATCH', body:{body, ...(release.draft ? {tag_name: tag} : {})}});
+  }
   return body;
 }
 

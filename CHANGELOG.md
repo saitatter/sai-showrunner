@@ -5,12 +5,15 @@
 ### Features
 
 ### Fixes
+- Preserve draft release tag names when formatting release notes so GitHub release publication never loses the target tag.
+- Attach the release-banner date sticky note to a CRT monitor memo bracket instead of floating above the desk.
 
 ### Refactors
 
 ### Docs
 
 ### CI & Build
+- Build and smoke-test a Windows x64 Inno Setup installer (`ShowRunner-Flutter-windows-<version>-setup.exe`) alongside the portable ZIP and SHA-256 checksums.
 
 ## 2.2.0 - 2026-12-20
 

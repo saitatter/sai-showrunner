@@ -167,7 +167,7 @@ describe('release banner and publication boundaries', () => {
     const args = ['--repo','o/r','--tag','v9.0.0','--include-draft','--write'];
     runNotes(args,f); runNotes(args,f);
     const writes = f.calls.filter(call => call.method === 'PATCH');
-    expect(writes).toHaveLength(1); expect(Object.keys(writes[0].body)).toEqual(['body']);
+    expect(writes).toHaveLength(1); expect(Object.keys(writes[0].body).sort()).toEqual(['body', 'tag_name']);
     expect(f.releases[2].draft).toBe(true);
     expect(writes[0].body.body).toContain('compare/v1.1.0...v9.0.0');
   });

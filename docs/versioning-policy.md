@@ -90,7 +90,7 @@ Desktop release packaging now covers:
 
 | Platform | Installer | Portable | Package proof host |
 | --- | --- | --- | --- |
-| Windows x64 | Existing ZIP distribution | Existing ZIP with `--portable` | Windows |
+| Windows x64 | Inno Setup `-setup.exe` | Existing ZIP with `--portable` | Windows |
 | macOS 13+ Apple Silicon | `.pkg` | ZIP containing `.app` and `ShowRunner Portable.command` | macOS ARM64 |
 | macOS 13+ Intel | `.pkg` | ZIP containing `.app` and `ShowRunner Portable.command` | macOS ARM64, executing x64 through Rosetta |
 | Linux x64, Ubuntu 24.04-compatible desktop | `.deb` | `tar.gz` with `ShowRunner Portable.sh` | Ubuntu 24.04/X11 |
