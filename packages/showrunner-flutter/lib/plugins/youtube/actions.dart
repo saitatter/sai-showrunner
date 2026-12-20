@@ -316,6 +316,134 @@ DartPluginManifest createYouTubePlugin(
         null,
       ),
     ),
+    ActionSpec<RuntimeMap, RuntimeMap>(
+      pluginId: PluginId('youtube'),
+      actionId: ActionId('timeoutUser'),
+      displayName: 'Timeout User in Chat',
+      configSchema: _youtubeObject('YouTube timeout user', const [
+        DartDataInputSchema(
+          label: 'Live chat ID',
+          key: 'liveChatId',
+          kind: DartDataInputKind.text,
+        ),
+        DartDataInputSchema(
+          label: 'Channel ID',
+          key: 'channelId',
+          kind: DartDataInputKind.text,
+          required: true,
+        ),
+        DartDataInputSchema(
+          label: 'Duration (seconds)',
+          key: 'durationSeconds',
+          kind: DartDataInputKind.number,
+          required: true,
+          defaultValue: 300,
+        ),
+      ]),
+      invoke: (config, context) {
+        final raw = config['durationSeconds'];
+        final duration = raw is num
+            ? raw.toInt()
+            : int.tryParse('${raw ?? ''}') ?? 0;
+        if (duration <= 0) {
+          throw ArgumentError.value(
+            raw,
+            'durationSeconds',
+            'Timeout duration must be a positive number of seconds.',
+          );
+        }
+        return transport.request(
+          'POST',
+          '/youtube/v3/liveChat/bans',
+          {'part': 'snippet'},
+          {
+            'snippet': {
+              'liveChatId':
+                  config['liveChatId'] ?? context.contextState['liveChatId'],
+              'type': 'temporary',
+              'bannedUserDetails': {
+                'channelId': '${config['channelId'] ?? ''}',
+              },
+              'banDurationSeconds': duration,
+            },
+          },
+        );
+      },
+    ),
+    ActionSpec<RuntimeMap, RuntimeMap>(
+      pluginId: PluginId('youtube'),
+      actionId: ActionId('updateBroadcast'),
+      displayName: 'Update Broadcast Info',
+      configSchema: _youtubeObject('YouTube broadcast info', const [
+        DartDataInputSchema(
+          label: 'Broadcast ID',
+          key: 'broadcastId',
+          kind: DartDataInputKind.text,
+          required: true,
+        ),
+        DartDataInputSchema(
+          label: 'Title',
+          key: 'title',
+          kind: DartDataInputKind.text,
+          required: true,
+        ),
+        DartDataInputSchema(
+          label: 'Description',
+          key: 'description',
+          kind: DartDataInputKind.multilineText,
+        ),
+      ]),
+      invoke: (config, _) => transport.request(
+        'PUT',
+        '/youtube/v3/liveBroadcasts',
+        {'part': 'snippet'},
+        {
+          'id': '${config['broadcastId'] ?? ''}'.trim(),
+          'snippet': {
+            'title': '${config['title'] ?? ''}'.trim(),
+            if (config['description'] != null)
+              'description': '${config['description']}',
+          },
+        },
+      ),
+    ),
+    ActionSpec<RuntimeMap, RuntimeMap>(
+      pluginId: PluginId('youtube'),
+      actionId: ActionId('transitionBroadcast'),
+      displayName: 'Transition Broadcast State',
+      configSchema: _youtubeObject('YouTube broadcast transition', const [
+        DartDataInputSchema(
+          label: 'Broadcast ID',
+          key: 'broadcastId',
+          kind: DartDataInputKind.text,
+          required: true,
+        ),
+        DartDataInputSchema(
+          label: 'Target status',
+          key: 'broadcastStatus',
+          kind: DartDataInputKind.enumeration,
+          options: ['testing', 'live', 'complete'],
+          required: true,
+          defaultValue: 'live',
+        ),
+      ]),
+      invoke: (config, _) {
+        final status = '${config['broadcastStatus'] ?? ''}'.trim();
+        if (!const {'testing', 'live', 'complete'}.contains(status)) {
+          throw ArgumentError.value(
+            status,
+            'broadcastStatus',
+            'Status must be testing, live or complete.',
+          );
+        }
+        return transport
+            .request('POST', '/youtube/v3/liveBroadcasts/transition', {
+              'part': 'status',
+              'id': '${config['broadcastId'] ?? ''}'.trim(),
+              'broadcastStatus': status,
+            }, null);
+      },
+    ),
   ],
   triggers: [
     TriggerSpec<YouTubeEmptyConfig, YouTubeChatMessageEvent>(
@@ -365,6 +493,22 @@ DartPluginManifest createYouTubePlugin(
       ),
       eventSchema: _membershipEventSchema,
       eventEncoder: (event) => event.toRuntime(),
+    ),
+    TriggerSpec<YouTubeEmptyConfig, RuntimeMap>(
+      pluginId: PluginId('youtube'),
+      triggerId: TriggerId('messageDeleted'),
+      displayName: 'Message Deleted',
+      listen: () =>
+          eventHub?.stream('youtubeMessageDeleted') ?? const Stream.empty(),
+      eventEncoder: (event) => event,
+    ),
+    TriggerSpec<YouTubeEmptyConfig, RuntimeMap>(
+      pluginId: PluginId('youtube'),
+      triggerId: TriggerId('userBanned'),
+      displayName: 'User Banned',
+      listen: () =>
+          eventHub?.stream('youtubeUserBanned') ?? const Stream.empty(),
+      eventEncoder: (event) => event,
     ),
   ],
 );

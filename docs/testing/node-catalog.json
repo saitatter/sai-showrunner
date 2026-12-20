@@ -2351,6 +2351,96 @@
           },
           "result": null,
           "liveStatus": "pending"
+        },
+        {
+          "id": "timeoutUser",
+          "name": "Timeout User in Chat",
+          "config": {
+            "key": null,
+            "label": "YouTube timeout user",
+            "type": "object",
+            "fields": [
+              {
+                "key": "liveChatId",
+                "label": "Live chat ID",
+                "type": "text"
+              },
+              {
+                "key": "channelId",
+                "label": "Channel ID",
+                "type": "text",
+                "required": true
+              },
+              {
+                "key": "durationSeconds",
+                "label": "Duration (seconds)",
+                "type": "number",
+                "required": true
+              }
+            ]
+          },
+          "result": null,
+          "liveStatus": "pending"
+        },
+        {
+          "id": "updateBroadcast",
+          "name": "Update Broadcast Info",
+          "config": {
+            "key": null,
+            "label": "YouTube broadcast info",
+            "type": "object",
+            "fields": [
+              {
+                "key": "broadcastId",
+                "label": "Broadcast ID",
+                "type": "text",
+                "required": true
+              },
+              {
+                "key": "title",
+                "label": "Title",
+                "type": "text",
+                "required": true
+              },
+              {
+                "key": "description",
+                "label": "Description",
+                "type": "multilineText"
+              }
+            ]
+          },
+          "result": null,
+          "liveStatus": "pending"
+        },
+        {
+          "id": "transitionBroadcast",
+          "name": "Transition Broadcast State",
+          "config": {
+            "key": null,
+            "label": "YouTube broadcast transition",
+            "type": "object",
+            "fields": [
+              {
+                "key": "broadcastId",
+                "label": "Broadcast ID",
+                "type": "text",
+                "required": true
+              },
+              {
+                "key": "broadcastStatus",
+                "label": "Target status",
+                "type": "enumeration",
+                "required": true,
+                "options": [
+                  "testing",
+                  "live",
+                  "complete"
+                ]
+              }
+            ]
+          },
+          "result": null,
+          "liveStatus": "pending"
         }
       ],
       "triggers": [
@@ -2375,6 +2465,18 @@
         {
           "id": "membership",
           "name": "Membership",
+          "config": null,
+          "liveStatus": "pending"
+        },
+        {
+          "id": "messageDeleted",
+          "name": "Message Deleted",
+          "config": null,
+          "liveStatus": "pending"
+        },
+        {
+          "id": "userBanned",
+          "name": "User Banned",
           "config": null,
           "liveStatus": "pending"
         }
@@ -2541,6 +2643,29 @@
           },
           "result": null,
           "liveStatus": "pending"
+        },
+        {
+          "id": "updateChannel",
+          "name": "Update Channel Info",
+          "config": {
+            "key": null,
+            "label": "Kick channel info",
+            "type": "object",
+            "fields": [
+              {
+                "key": "streamTitle",
+                "label": "Stream title",
+                "type": "text"
+              },
+              {
+                "key": "categoryId",
+                "label": "Category ID",
+                "type": "number"
+              }
+            ]
+          },
+          "result": null,
+          "liveStatus": "pending"
         }
       ],
       "triggers": [
@@ -2559,6 +2684,30 @@
         {
           "id": "userTimedOut",
           "name": "User Timed Out",
+          "config": null,
+          "liveStatus": "pending"
+        },
+        {
+          "id": "channelFollowed",
+          "name": "Channel Followed",
+          "config": null,
+          "liveStatus": "pending"
+        },
+        {
+          "id": "channelSubscribed",
+          "name": "Channel Subscribed",
+          "config": null,
+          "liveStatus": "pending"
+        },
+        {
+          "id": "channelGiftedSub",
+          "name": "Channel Gifted Sub",
+          "config": null,
+          "liveStatus": "pending"
+        },
+        {
+          "id": "livestreamStatusChanged",
+          "name": "Livestream Status Changed",
           "config": null,
           "liveStatus": "pending"
         }
@@ -8050,10 +8199,10 @@
             "name": "QA resource",
             "activationAutomation": {
               "schemaVersion": 1,
-              "id": "e34fb001bd4a0ff60da9103b49d461f7",
+              "id": "598ddfc9b30dd5706f103a2b2cecb3d8",
               "graph": {
                 "schemaVersion": 1,
-                "id": "e34fb001bd4a0ff60da9103b49d461f7",
+                "id": "598ddfc9b30dd5706f103a2b2cecb3d8",
                 "spaces": {
                   "space:main": {
                     "id": "space:main",
@@ -8074,10 +8223,10 @@
             },
             "deactivationAutomation": {
               "schemaVersion": 1,
-              "id": "10be54915ede067f41684c37991b6c1e",
+              "id": "3420d2b4656787ef5badaf0a3424f963",
               "graph": {
                 "schemaVersion": 1,
-                "id": "10be54915ede067f41684c37991b6c1e",
+                "id": "3420d2b4656787ef5badaf0a3424f963",
                 "spaces": {
                   "space:main": {
                     "id": "space:main",
@@ -8104,8 +8253,8 @@
   ],
   "counts": {
     "plugins": 35,
-    "actions": 219,
-    "triggers": 80
+    "actions": 223,
+    "triggers": 86
   },
   "note": "Insertion and serialization passed; live execution requires enabled scenarios and connections."
 }

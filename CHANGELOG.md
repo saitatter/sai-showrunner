@@ -3,6 +3,7 @@
 ## Unreleased
 
 ### Features
+- Expand YouTube with `timeoutUser`, `updateBroadcast`, `transitionBroadcast` actions and `messageDeleted`/`userBanned` triggers, and expand Kick with `updateChannel` plus `channelFollowed`, `channelSubscribed`, `channelGiftedSub` and `livestreamStatusChanged` triggers.
 - Add `time:cron` trigger and `time:currentTime` action, pure data actions (`ShowRunner:math`, `ShowRunner:stringOp`, `ShowRunner:listOp`), `overlays:clearAlertQueue` / `overlays:overlayConnected` and `dashboards:updateButton`.
 - Expose OBS WebSocket v5 graph triggers (`sceneChanged`, `previewSceneChanged`, `streamStateChanged`, `recordStateChanged`, `replayBufferSaved`, `sourceVisibilityChanged`) and scene/recording actions (`getCurrentScene`, `getSceneList`, `setPreviewScene`, `pauseResumeRecord`), `sound:stopAllSounds`, plus `getViewerVar`, `resetVariable` and `viewerDataChanged` in Variables.
 - Add a transactional SQLite `PluginDataStore` (`state/plugin-data.sqlite`) partitioned by plugin ID and namespace so plugins can persist their own structured runtime state and atomic counters through the host context.

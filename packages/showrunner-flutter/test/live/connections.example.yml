@@ -488,6 +488,21 @@ scenarios:
     plugin: "youtube"
     action: "removeBan"
     config: {"banId":""}
+  - name: "YouTube: Timeout User in Chat"
+    enabled: false
+    plugin: "youtube"
+    action: "timeoutUser"
+    config: {"channelId":"","durationSeconds":300}
+  - name: "YouTube: Update Broadcast Info"
+    enabled: false
+    plugin: "youtube"
+    action: "updateBroadcast"
+    config: {"broadcastId":"","title":""}
+  - name: "YouTube: Transition Broadcast State"
+    enabled: false
+    plugin: "youtube"
+    action: "transitionBroadcast"
+    config: {"broadcastId":"","broadcastStatus":"live"}
   - name: "Kick: Send Chat Message"
     enabled: false
     plugin: "kick"
@@ -513,6 +528,11 @@ scenarios:
     plugin: "kick"
     action: "unbanUser"
     config: {"userId":""}
+  - name: "Kick: Update Channel Info"
+    enabled: false
+    plugin: "kick"
+    action: "updateChannel"
+    config: {}
   - name: "Twitch: Get Polls"
     enabled: false
     plugin: "twitch"

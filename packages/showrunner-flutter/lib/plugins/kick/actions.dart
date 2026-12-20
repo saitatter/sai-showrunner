@@ -227,12 +227,57 @@ DartPluginManifest createKickPlugin(
           ),
         ),
       ),
+    ActionSpec<RuntimeMap, RuntimeMap>(
+      pluginId: PluginId('kick'),
+      actionId: ActionId('updateChannel'),
+      displayName: 'Update Channel Info',
+      configSchema: _object('Kick channel info', const [
+        DartDataInputSchema(
+          label: 'Stream title',
+          key: 'streamTitle',
+          kind: DartDataInputKind.text,
+        ),
+        DartDataInputSchema(
+          label: 'Category ID',
+          key: 'categoryId',
+          kind: DartDataInputKind.number,
+        ),
+      ]),
+      invoke: (config, _) {
+        final body = <String, Object?>{};
+        final title = config['streamTitle']?.toString().trim();
+        if (title != null && title.isNotEmpty) body['stream_title'] = title;
+        final rawCat = config['categoryId'];
+        if (rawCat != null && '$rawCat'.trim().isNotEmpty) {
+          final cat = rawCat is num
+              ? rawCat.toInt()
+              : int.tryParse('$rawCat'.trim());
+          if (cat == null || cat <= 0) {
+            throw ArgumentError.value(rawCat, 'categoryId');
+          }
+          body['category_id'] = cat;
+        }
+        return transport.request(
+          'PATCH',
+          '/public/v1/channels',
+          const {},
+          body,
+        );
+      },
+    ),
   ],
   triggers: [
     for (final entry in const {
       'chatMessage': ('kickChatMessage', 'Chat Message'),
       'userBanned': ('kickUserBanned', 'User Banned'),
       'userTimedOut': ('kickUserTimedOut', 'User Timed Out'),
+      'channelFollowed': ('kickChannelFollowed', 'Channel Followed'),
+      'channelSubscribed': ('kickChannelSubscribed', 'Channel Subscribed'),
+      'channelGiftedSub': ('kickChannelGiftedSub', 'Channel Gifted Sub'),
+      'livestreamStatusChanged': (
+        'kickLivestreamStatusChanged',
+        'Livestream Status Changed',
+      ),
     }.entries)
       TriggerSpec<KickEmptyConfig, RuntimeMap>(
         pluginId: PluginId('kick'),
