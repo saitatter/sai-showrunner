@@ -16,9 +16,19 @@
   },
   "Unreleased": {
     "summary": [
-      "Install ShowRunner on macOS or Linux, or run a portable copy with its own application data.",
-      "Use native macOS and Linux credential storage, with checks that preserve existing encrypted settings.",
-      "Work with automation, overlay and shader editors backed by stricter persistence and transport contracts."
+      "Store viewer data, command counters, global variables and plugin state in transactional SQLite with backups and automation bundles.",
+      "Connect Twitch, YouTube and Kick in unified chat and OBS Chat Feed widgets with avatars, badges, moderation shortcuts and multi-platform sending.",
+      "Automate with OBS WebSocket v5 triggers, built-in Quotes, Cron, Math/String/List nodes, filtered node picking and an ADR-003 external plugin protocol.",
+      "Install ShowRunner on Windows, macOS or Linux with native OS-keyring credential storage and portable copies.",
+      "Edit overlays and shaders with semantic undo/redo, compact inspector layouts, Ctrl+F shader search and stricter transport security."
+    ],
+    "highlights": [
+      "SQLite viewer data, counters & plugin storage",
+      "Unified Twitch, YouTube & Kick chat + OBS Feed",
+      "OBS v5 triggers, Quotes, Cron & data nodes",
+      "Automation bundles, ZIP backups & ADR-003 API",
+      "macOS & Linux installers with native keyrings",
+      "Overlay undo/redo, shader search & node picker"
     ]
   },
   "v1.0.0": {

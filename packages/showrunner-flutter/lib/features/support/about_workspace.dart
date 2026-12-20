@@ -16,6 +16,11 @@ class AboutWorkspace extends StatelessWidget {
       ),
       const SizedBox(height: 8),
       Text('v$showRunnerFlutterVersion'),
+      const SizedBox(height: 4),
+      Text(
+        'GNU Affero General Public License v3.0 (AGPL-3.0)',
+        style: Theme.of(context).textTheme.bodyMedium,
+      ),
       const SizedBox(height: 16),
       _AboutLink(
         label: 'ShowRunner GitHub',
