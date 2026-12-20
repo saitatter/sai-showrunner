@@ -1,55 +1,117 @@
 <p align="center">
-  <img src="docs/branding/showrunner-icon-mark.svg" alt="ShowRunner" width="128">
+  <img src="docs/branding/showrunner-icon-mark.svg" alt="ShowRunner" width="120">
 </p>
 
 <h1 align="center">ShowRunner</h1>
 
-A production workspace for streamers and live creators, built with Flutter for Windows, macOS and Linux.
+<p align="center">
+  <strong>All-in-one live production workspace for streamers and creators.</strong><br>
+  Automate your show visually, manage multi-platform chat, build custom OBS overlays, and control your stream — locally on Windows, macOS, and Linux.
+</p>
 
-[Download releases](https://github.com/saitatter/sai-showrunner/releases) ?
-[Changelog](CHANGELOG.md) ? [Documentation](docs/README.md)
+<p align="center">
+  <a href="https://github.com/saitatter/sai-showrunner/actions/workflows/ci.yml">
+    <img src="https://github.com/saitatter/sai-showrunner/actions/workflows/ci.yml/badge.svg?branch=main" alt="CI">
+  </a>
+  <a href="https://github.com/saitatter/sai-showrunner/actions/workflows/desktop-packages.yml">
+    <img src="https://github.com/saitatter/sai-showrunner/actions/workflows/desktop-packages.yml/badge.svg?branch=main" alt="Desktop Packages">
+  </a>
+  <a href="https://github.com/saitatter/sai-showrunner/releases">
+    <img src="https://img.shields.io/github/v/release/saitatter/sai-showrunner?include_prereleases&label=release&color=7c3aed" alt="Latest Release">
+  </a>
+  <img src="https://img.shields.io/badge/platforms-Windows%20%7C%20macOS%20%7C%20Linux-2563eb" alt="Platforms">
+  <a href="LICENSE.md">
+    <img src="https://img.shields.io/badge/license-AGPL--3.0-16a34a" alt="License: AGPL-3.0">
+  </a>
+</p>
 
-## Prepare and run your show
+<p align="center">
+  <a href="https://github.com/saitatter/sai-showrunner/releases"><strong>Download Latest Release</strong></a> ·
+  <a href="CHANGELOG.md">What's New</a> ·
+  <a href="docs/README.md">Documentation</a>
+</p>
 
-- Build visual automations with typed connections, conditions, variables,
-  reusable subgraphs, queues and execution feedback.
-- Connect Twitch, YouTube, Kick and OBS; manage chat, events, scenes and production tools.
-- Use [managed commands and unified chat](docs/chat-and-commands.md)
-  with Twitch/YouTube, cooldowns, role checks, multi-platform sends, public profiles
-  and an OBS chat dock. Chat Feed overlays can follow approved unified history.
-- Organize broadcasts with profiles and segmented Stream Plans.
-- Design OBS browser overlays with editable widgets and visual Shader Graph effects.
-- Route sound and TTS, use [Viewer Data](docs/viewer-data.md), and control remote dashboards.
-- Connect Bluetooth heart-rate sensors and supported lighting/device integrations.
+<p align="center">
+  <img src="docs/screenshots/automation-graph.png" alt="ShowRunner visual automation graph editor" width="100%">
+</p>
 
-![Overlay editor and widget inspector](docs/ui-comparison/flutter-overlay-inspector-label.png)
+---
 
-ShowRunner is based on [CastMate](https://github.com/LordTocs/CastMate), with its own
-Flutter desktop runtime and release process. Attribution and license notices remain.
-OBS overlays use a separate browser renderer because OBS consumes Browser Sources.
-Copy the Browser Source URL from the overlay editor, including its fragment.
-Existing OBS sources using an older URL need that URL refreshed with the editor's
-source helper. Overlay capabilities are independent of the chat dock token.
-The automation and shader editors use [sai_nodes](https://github.com/saitatter/sai_nodes).
+## Why ShowRunner?
 
-Desktop packaging includes macOS Intel/Apple Silicon (`.pkg` and portable ZIP)
-and Linux x64 (`.deb` and portable `tar.gz`), checked on Linux/macOS CI hosts before
-release publication. See [platform requirements and release policy](docs/versioning-policy.md)
-for system dependencies, unsigned macOS distribution, portable credential limits
-and features that currently remain Windows-only. macOS x64 package scenarios run
-through Rosetta on Apple Silicon; physical Intel graphics remain a hardware test boundary.
+Instead of juggling separate bots, overlay websites, chat clients, and scene scripts, ShowRunner brings your entire live production into one fast, local-first desktop app:
 
-The Flutter desktop shipped in **v2.0.0**. New development features remain under
-**Unreleased** until publication. Supported features,
-external-service limits and missing integrations are documented in
-[product status](docs/product-parity.md) and the
-[Streamer.bot comparison](docs/streamerbot-comparison.md).
+- **Visual Automation Graphs** — Connect triggers, actions, conditions, loops, timers, cron schedules, and reusable subgraphs on a clean node canvas with live execution feedback and queues.
+- **Unified Multi-Platform Chat** — Read, moderate, and reply across **Twitch**, **YouTube**, and **Kick** in one place, complete with managed chat commands, cooldowns, role permissions, quotes, and an OBS Chat Dock.
+- **Custom OBS Overlays & Shader Effects** — Design browser-source overlays directly inside ShowRunner with drag-and-drop widgets, live alerts, unified Chat Feeds, and a visual WebGL Shader Graph editor.
+- **Stream Plans & Profiles** — Structure your broadcast into repeatable segments (*Starting Soon*, *Live*, *BRB*, *Ending*) with automatic transitions and per-show profiles.
+- **Fast Local Data & Privacy** — Viewer Data, Quotes, Command Counters, and plugin state live locally in fast SQLite databases on your machine, with OS-encrypted credentials and portable backups.
+- **Hardware, Audio & Remote Control** — Control OBS Studio, route sounds and Text-to-Speech, trigger smart lights (Hue, Elgato, Govee, LIFX, Twinkly, Kasa, Wyze), read Bluetooth heart-rate monitors, and control your stream from a remote dashboard.
 
-## Build and contribute
+---
 
-Use Flutter **3.47.7**, Dart **3.13.5**, Node.js **22**, and the repository's Yarn **4.1.0**.
-Windows desktop builds also require Visual Studio's Desktop development with C++
-and the Windows SDK. Keep dependency lockfiles intact.
+## Inside the App
+
+### Visual Automation Graphs
+Build stream reactions without writing boilerplate code. Filter nodes by **Triggers**, **Actions**, or **Flow**, connect typed ports, inspect live runs, and queue alerts cleanly so nothing overlaps.
+
+![Automation graph editor](docs/screenshots/automation-graph.png)
+
+### OBS Overlay Editor & Live Widgets
+Design 1080p, 1440p, 4K, or vertical overlays with labels, progress bars, leaderboards, alerts, emote bouncers, unified Chat Feeds, and WebGL shader layers — then copy the Browser Source URL straight into OBS.
+
+![Overlay editor](docs/screenshots/overlay-editor.png)
+
+### Twitch, YouTube & Kick Production Controls
+Sign in with broadcaster and bot accounts, manage Twitch channel points, polls, predictions, moderation, and Guest Star, or run unified chat and moderation across Twitch, YouTube, and Kick.
+
+![Twitch workspace](docs/screenshots/twitch-workspace.png)
+
+### Stream Plans & Show Rundowns
+Organize every broadcast into ordered segments with automatic **On Activate** and **On Deactivate** flows so scene changes, banners, and alerts happen on cue.
+
+![Stream Plan editor](docs/screenshots/stream-plans.png)
+
+### Viewer Data, Quotes & Variables
+Track points, counters, quotes, and custom per-viewer variables across platforms with instant local SQLite queries and zero cloud lock-in.
+
+![Viewer variables workspace](docs/screenshots/viewer-data.png)
+
+---
+
+## Download & Install
+
+Grab the latest build from the **[Releases page](https://github.com/saitatter/sai-showrunner/releases)**:
+
+| Platform | Available Packages |
+| --- | --- |
+| **Windows** | Portable ZIP (unsigned) |
+| **macOS** | Apple Silicon (`arm64`) & Intel (`x64`) `.pkg` installers and portable ZIPs |
+| **Linux** | `x64` `.deb` installer and portable `.tar.gz` archive |
+
+> See [platform notes & requirements](docs/versioning-policy.md) for Linux runtime libraries, unsigned macOS launch instructions, and features that are currently Windows-only.
+
+---
+
+## Documentation & Feature Guides
+
+- [Chat, Commands & OBS Dock](docs/chat-and-commands.md)
+- [Viewer Data & SQLite Storage](docs/viewer-data.md)
+- [Heart Rate Monitors](docs/heart-rate.md)
+- [Feature Status & Streamer.bot Comparison](docs/streamerbot-comparison.md)
+- [Full Documentation Index](docs/README.md)
+
+---
+
+<details>
+<summary><strong>For Developers & Contributors</strong></summary>
+
+### Prerequisites
+- Flutter **3.47.7** / Dart **3.13.5**
+- Node.js **22** / Yarn **4.1.0** (committed via `.yarn/releases/`)
+- On Windows: Visual Studio **Desktop development with C++** + Windows SDK
+
+### Run locally
 
 ```powershell
 node .yarn/releases/yarn-4.1.0.cjs install --immutable
@@ -60,34 +122,29 @@ flutter run -d windows
 Pop-Location
 ```
 
-Run the same local checks used by CI:
+### Verify locally (same gates as CI)
 
 ```powershell
 ./scripts/ci-check.ps1
-# Native lifecycle and screenshot checks when relevant:
+# Add native integration & visual checks when changing desktop UI/layout:
 ./scripts/ci-check.ps1 -Integration -Visual
 ```
 
-See [AGENTS.md](AGENTS.md), [architecture](docs/architecture.md),
-[testing](docs/testing.md) and [release policy](docs/versioning-policy.md).
-For integrations, follow the [first-party plugin layout](packages/showrunner-flutter/lib/plugins/README.md)
-and its module lifecycle, connection ownership and event-delivery contracts.
-Releases are manual from main, with a preview, [editorial summaries, complete commit credits
-and versioned banners](docs/release-notes.md). Windows ZIP packages are unsigned.
-No signing certificate is required. Merging a PR does not
-publish or change the version.
-
-## Repository layout
+### Repository layout
 
 | Path | Purpose |
 | --- | --- |
-| `packages/showrunner-flutter` | Desktop application, graph runtime, persistence and Dart plugins |
-| `packages/showrunner-obs-overlay` | OBS browser source |
-| `libs/showrunner-schema`, `libs/showrunner-overlay-*` | Browser contracts, widget loading and rendering/build support |
-| `plugins/*/overlay`, `plugins/*/shared` | Maintained browser widgets and shared protocol types |
-| `scripts`, `tools` | Verification, packaging and release tooling |
-| `docs` | Living documentation, release summaries, decisions and protocol inventories |
-| `test/reference` | Frozen comparison fixtures and Flutter regression baselines |
+| `packages/showrunner-flutter` | Desktop application, graph runtime, SQLite persistence, and Dart plugins |
+| `packages/showrunner-obs-overlay` | OBS Browser Source renderer and Chat Dock |
+| `libs/showrunner-*` | Shared overlay protocol contracts, widget loader, and schema helpers |
+| `plugins/*/overlay`, `plugins/*/shared` | Browser overlay widgets and shared styles |
+| `scripts`, `tools` | CI verification, packaging, and release tooling |
+| `docs` | Architecture, guides, ADRs, screenshots, and release notes |
 
-Licensed under [AGPL-3.0](LICENSE.md). See [dependency provenance](docs/dependency-provenance.md)
-for upstream package and font notices.
+See [AGENTS.md](AGENTS.md), [architecture](docs/architecture.md), [testing](docs/testing.md), and [first-party plugin layout](packages/showrunner-flutter/lib/plugins/README.md).
+
+</details>
+
+---
+
+ShowRunner builds upon [CastMate](https://github.com/LordTocs/CastMate) with its own Flutter desktop runtime and uses [sai_nodes](https://github.com/saitatter/sai_nodes) for visual graph and shader editing. Licensed under [AGPL-3.0](LICENSE.md); see [dependency provenance](docs/dependency-provenance.md) for upstream notices.
