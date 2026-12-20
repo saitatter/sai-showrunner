@@ -54,11 +54,13 @@ accepted commands, cooldowns, permission/configuration rejection, enqueue failur
 and resets; each can filter by command ID. Disabling this plugin also disables
 managed command dispatch. Regex captures are in the `captures` context map.
 
-Definitions are in `chat-commands.json` (version 1); counters are in
-`state/chat-command-counters.json`. Unsupported or malformed files fail visibly
-without being overwritten. Secrets do not belong in either file. Graph context
-contains the normalized message/user/platform values, matched command, arguments
-and counters; the same values are available under `event` and `trigger`.
+Definitions are in `chat-commands.json` (version 1); counters are stored in
+transactional SQLite at `state/chat-command-counters.sqlite` (with one-time
+import from legacy `state/chat-command-counters.json`). Unsupported or malformed
+files fail visibly without being overwritten. Secrets do not belong in either
+store. Graph context contains the normalized message/user/platform values,
+matched command, arguments and counters; the same values are available under
+`event` and `trigger`.
 
 ## Unified chat and OBS dock
 

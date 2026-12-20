@@ -1,4 +1,5 @@
 import 'package:showrunner_flutter/persistence/chat_command_repository.dart';
+import '../../persistence/plugin_data_store.dart';
 import '../../persistence/sqlite_viewer_data_repository.dart';
 import '../../runtime/automation_invocation_service.dart';
 import '../../runtime/graph_invocation.dart';
@@ -55,6 +56,7 @@ final class ShowRunnerServices {
     required this.providerEvents,
     required this.viewerDataRepository,
     required this.viewerDataSynchronizer,
+    required this.pluginDataStore,
     required this.variableRuntime,
     required this.healthFuture,
     required this.chatRuntime,
@@ -75,6 +77,7 @@ final class ShowRunnerServices {
     final commandManagerReady = Completer<ChatCommandManager>();
     final chatHistoryReady = Completer<OverlayChatReader>();
     final viewerDataRepository = dataService.storage.viewerData;
+    final pluginDataStore = SqlitePluginDataStore(dataService.userDirectory);
     final viewerDataSynchronizer = ViewerDataSynchronizer(
       repository: viewerDataRepository,
       eventHub: eventHub,
@@ -301,6 +304,7 @@ final class ShowRunnerServices {
       providerEvents: providerEvents,
       viewerDataRepository: viewerDataRepository,
       viewerDataSynchronizer: viewerDataSynchronizer,
+      pluginDataStore: pluginDataStore,
       variableRuntime: variableRuntime,
       healthFuture: healthFuture,
       chatRuntime: chatRuntime,
@@ -326,6 +330,10 @@ final class ShowRunnerServices {
           stop: viewerDataRepository.close,
         ),
         ApplicationRuntimeResource(
+          name: 'plugin-data-store',
+          stop: pluginDataStore.close,
+        ),
+        ApplicationRuntimeResource(
           name: 'startup-health',
           start: () async {
             await healthFuture;
@@ -344,7 +352,11 @@ final class ShowRunnerServices {
             final registry = await pluginRegistryFuture;
             await registry.initialize(
               DartPluginHostContext(
-                services: {'dataService': dataService, 'eventHub': eventHub},
+                services: {
+                  'dataService': dataService,
+                  'eventHub': eventHub,
+                  'pluginDataStore': pluginDataStore,
+                },
               ),
             );
             await registry.start();
@@ -437,6 +449,7 @@ final class ShowRunnerServices {
   final ProviderEventRuntime providerEvents;
   final SqliteViewerDataRepository viewerDataRepository;
   final ViewerDataSynchronizer viewerDataSynchronizer;
+  final PluginDataStore pluginDataStore;
   final DartVariableRuntime variableRuntime;
   final Future<StartupHealthSnapshot> healthFuture;
   final UnifiedChatRuntime chatRuntime;
