@@ -3,6 +3,18 @@
 ## Unreleased
 
 ### Features
+
+### Fixes
+
+### Refactors
+
+### Docs
+
+### CI & Build
+
+## 2.2.0 - 2026-12-20
+
+### Features
 - Add a built-in `quotes` plugin (`addQuote`, `getQuote`, `randomQuote`, `deleteQuote`, `listQuotes`, `quoteAdded`) persisted in SQLite via `ScopedPluginDataStore`.
 - Enhance the automation graph node picker with kind filter chips (`All`, `Triggers`, `Actions`, `Flow`) and sorted category grouping headers.
 - Add ADR-003 versioned external plugin wire protocol (`ExternalPluginManifest`, `ExternalPluginTransport`) and `ExternalPluginProxyModule` bridging out-of-process actions, triggers, health checks and permission-checked `ScopedPluginDataStore` RPCs.
