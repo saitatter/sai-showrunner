@@ -3,6 +3,7 @@
 ## Unreleased
 
 ### Features
+- Add ADR-003 versioned external plugin wire protocol (`ExternalPluginManifest`, `ExternalPluginTransport`) and `ExternalPluginProxyModule` bridging out-of-process actions, triggers, health checks and permission-checked `ScopedPluginDataStore` RPCs.
 - Add versioned `AutomationBundleService` (export, conflict preview and atomic import of automations and commands) and checksum-verified `ProjectBackupService` ZIP snapshots excluding OS-bound secrets.
 - Expand YouTube with `timeoutUser`, `updateBroadcast`, `transitionBroadcast` actions and `messageDeleted`/`userBanned` triggers, and expand Kick with `updateChannel` plus `channelFollowed`, `channelSubscribed`, `channelGiftedSub` and `livestreamStatusChanged` triggers.
 - Add `time:cron` trigger and `time:currentTime` action, pure data actions (`ShowRunner:math`, `ShowRunner:stringOp`, `ShowRunner:listOp`), `overlays:clearAlertQueue` / `overlays:overlayConnected` and `dashboards:updateButton`.
