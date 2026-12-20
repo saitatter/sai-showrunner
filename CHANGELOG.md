@@ -3,6 +3,7 @@
 ## Unreleased
 
 ### Features
+- Add versioned `AutomationBundleService` (export, conflict preview and atomic import of automations and commands) and checksum-verified `ProjectBackupService` ZIP snapshots excluding OS-bound secrets.
 - Expand YouTube with `timeoutUser`, `updateBroadcast`, `transitionBroadcast` actions and `messageDeleted`/`userBanned` triggers, and expand Kick with `updateChannel` plus `channelFollowed`, `channelSubscribed`, `channelGiftedSub` and `livestreamStatusChanged` triggers.
 - Add `time:cron` trigger and `time:currentTime` action, pure data actions (`ShowRunner:math`, `ShowRunner:stringOp`, `ShowRunner:listOp`), `overlays:clearAlertQueue` / `overlays:overlayConnected` and `dashboards:updateButton`.
 - Expose OBS WebSocket v5 graph triggers (`sceneChanged`, `previewSceneChanged`, `streamStateChanged`, `recordStateChanged`, `replayBufferSaved`, `sourceVisibilityChanged`) and scene/recording actions (`getCurrentScene`, `getSceneList`, `setPreviewScene`, `pauseResumeRecord`), `sound:stopAllSounds`, plus `getViewerVar`, `resetVariable` and `viewerDataChanged` in Variables.
