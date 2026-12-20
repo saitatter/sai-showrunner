@@ -15,17 +15,7 @@
     ]
   },
   "Unreleased": {
-    "summary": [
-      "Install ShowRunner on Windows with the new Inno Setup installer (.exe) alongside the portable ZIP and SHA-256 checksums.",
-      "Preserve draft release tags during automated release-note formatting and refresh the studio release banner artwork."
-    ],
-    "highlights": [
-      "Windows x64 Inno Setup installer (.exe)",
-      "Windows SHA-256 checksum manifest",
-      "Silent install & uninstall smoke verification",
-      "Fixed draft release tag preservation",
-      "Refreshed studio release banner artwork"
-    ]
+    "summary": []
   },
   "v1.0.0": {
     "summary": [
@@ -151,5 +141,19 @@
       "Overlay undo/redo, shader search & node picker"
     ],
     "previousTag": "v2.1.0"
+  },
+  "v2.2.1": {
+    "summary": [
+      "Install ShowRunner on Windows with the new Inno Setup installer (.exe) alongside the portable ZIP and SHA-256 checksums.",
+      "Preserve draft release tags during automated release-note formatting and refresh the studio release banner artwork."
+    ],
+    "highlights": [
+      "Windows x64 Inno Setup installer (.exe)",
+      "Windows SHA-256 checksum manifest",
+      "Silent install & uninstall smoke verification",
+      "Fixed draft release tag preservation",
+      "Refreshed studio release banner artwork"
+    ],
+    "previousTag": "v2.2.0"
   }
 }

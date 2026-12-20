@@ -13,7 +13,7 @@ typedef UpdateReleaseFetcher = Future<JsonMap> Function();
 /// present a stable version to the updater UI.
 const showRunnerFlutterVersion = String.fromEnvironment(
   'SHOWRUNNER_VERSION',
-  defaultValue: '2.2.0',
+  defaultValue: '2.2.1',
 );
 
 final class UpdateCheckService {
