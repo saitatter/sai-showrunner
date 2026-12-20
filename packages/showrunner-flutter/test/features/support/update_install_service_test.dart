@@ -23,7 +23,7 @@ void main() {
         captured.add(script);
         captured.add(arguments);
         final scriptText = await script.readAsString();
-        expect(scriptText, contains('Expand-Archive'));
+        expect(scriptText, contains('ExtractToDirectory'));
         expect(scriptText, contains(r'$RollbackDirectory'));
         expect(
           scriptText,
