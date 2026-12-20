@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'package:showrunner_flutter/runtime/chat/command_manager.dart';
 import '../../graph/runtime/graph_execution_engine.dart';
+import '../../persistence/plugin_data_store.dart';
 import '../../persistence/viewer_data_repository.dart';
 import '../../persistence/sqlite_viewer_data_repository.dart';
 import '../../runtime/automation_queue_manager.dart';
@@ -26,6 +27,7 @@ import '../os/bootstrap.dart';
 import '../overlays/bootstrap.dart';
 import '../overlays/overlay_presence.dart';
 import '../philips_hue/bootstrap.dart';
+import '../quotes/bootstrap.dart';
 import '../random/bootstrap.dart';
 import '../remote/bootstrap.dart';
 import '../showrunner/bootstrap.dart';
@@ -58,6 +60,7 @@ Future<DartPluginRegistry> createConfiguredPluginRegistry(
   TtsSpeechService? ttsService,
   SoundOutputRegistry? soundOutputs,
   ViewerDataRepository? viewerDataRepository,
+  PluginDataStore? pluginDataStore,
   DartAutomationQueueManager? queueManager,
   GraphExecutionEngine? executionEngine,
   ShowRunnerAutomationRunner? runAutomation,
@@ -197,6 +200,11 @@ Future<DartPluginRegistry> createConfiguredPluginRegistry(
     await registerConfiguredLifx(registry, dataService: dataService);
     await registerConfiguredWyze(registry, dataService: dataService);
     registerConfiguredDashboards(registry, dashboardHost: dashboardHost);
+    registerConfiguredQuotes(
+      registry,
+      store: pluginDataStore?.forPlugin(const PluginId('quotes')),
+      eventHub: eventHub,
+    );
     registerConfiguredInput(registry);
     registerConfiguredStreamPlans(
       registry,

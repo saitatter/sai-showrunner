@@ -898,6 +898,31 @@ scenarios:
     plugin: "os"
     action: "launch"
     config: {"application":"","args":[],"ignoreIfRunning":true}
+  - name: "Quotes: Add Quote"
+    enabled: false
+    plugin: "quotes"
+    action: "addQuote"
+    config: {"text":""}
+  - name: "Quotes: Get Quote"
+    enabled: false
+    plugin: "quotes"
+    action: "getQuote"
+    config: {"id":0}
+  - name: "Quotes: Random Quote"
+    enabled: false
+    plugin: "quotes"
+    action: "randomQuote"
+    config: {}
+  - name: "Quotes: Delete Quote"
+    enabled: false
+    plugin: "quotes"
+    action: "deleteQuote"
+    config: {"id":0}
+  - name: "Quotes: List Quotes"
+    enabled: false
+    plugin: "quotes"
+    action: "listQuotes"
+    config: {}
   - name: "Random: Random Decision"
     enabled: false
     plugin: "random"

@@ -20,6 +20,7 @@ import '../obs/bootstrap.dart';
 import '../os/bootstrap.dart';
 import '../overlays/bootstrap.dart';
 import '../philips_hue/bootstrap.dart';
+import '../quotes/bootstrap.dart';
 import '../random/bootstrap.dart';
 import '../remote/bootstrap.dart';
 import '../showrunner/bootstrap.dart';
@@ -88,6 +89,7 @@ DartPluginRegistry buildDefaultPluginRegistry({
   registerDefaultHttp(registry, eventHub: eventHub);
   registerDefaultTime(registry);
   registerDefaultOs(registry);
+  registerDefaultQuotes(registry, eventHub: eventHub);
   registerDefaultRandom(registry, eventHub: eventHub);
   registerDefaultVariables(
     registry,

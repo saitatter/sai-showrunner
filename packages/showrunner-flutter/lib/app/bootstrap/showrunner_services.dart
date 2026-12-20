@@ -134,6 +134,7 @@ final class ShowRunnerServices {
           chatCommands: commandManagerReady.future,
           readOverlayChat: () async => (await chatHistoryReady.future)(),
           viewerDataRepository: viewerDataRepository,
+          pluginDataStore: pluginDataStore,
           queueManager: queueManager,
           executionEngine: graphExecutionEngine,
           runAutomation: (automation, context) => invocations.invokeOrThrow(

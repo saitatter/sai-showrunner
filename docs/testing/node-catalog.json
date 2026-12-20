@@ -5933,6 +5933,114 @@
       "resources": []
     },
     {
+      "id": "quotes",
+      "name": "Quotes",
+      "actions": [
+        {
+          "id": "addQuote",
+          "name": "Add Quote",
+          "config": {
+            "key": null,
+            "label": "Add quote",
+            "type": "object",
+            "fields": [
+              {
+                "key": "text",
+                "label": "Quote text",
+                "type": "multilineText",
+                "required": true
+              },
+              {
+                "key": "author",
+                "label": "Author / Added by",
+                "type": "text"
+              },
+              {
+                "key": "game",
+                "label": "Category / Game",
+                "type": "text"
+              }
+            ]
+          },
+          "result": null,
+          "liveStatus": "pending"
+        },
+        {
+          "id": "getQuote",
+          "name": "Get Quote",
+          "config": {
+            "key": null,
+            "label": "Quote ID",
+            "type": "object",
+            "fields": [
+              {
+                "key": "id",
+                "label": "Quote number",
+                "type": "number",
+                "required": true
+              }
+            ]
+          },
+          "result": null,
+          "liveStatus": "pending"
+        },
+        {
+          "id": "randomQuote",
+          "name": "Random Quote",
+          "config": {
+            "key": null,
+            "label": "Quotes",
+            "type": "object"
+          },
+          "result": null,
+          "liveStatus": "pending"
+        },
+        {
+          "id": "deleteQuote",
+          "name": "Delete Quote",
+          "config": {
+            "key": null,
+            "label": "Quote ID",
+            "type": "object",
+            "fields": [
+              {
+                "key": "id",
+                "label": "Quote number",
+                "type": "number",
+                "required": true
+              }
+            ]
+          },
+          "result": null,
+          "liveStatus": "pending"
+        },
+        {
+          "id": "listQuotes",
+          "name": "List Quotes",
+          "config": {
+            "key": null,
+            "label": "Quotes",
+            "type": "object"
+          },
+          "result": null,
+          "liveStatus": "pending"
+        }
+      ],
+      "triggers": [
+        {
+          "id": "quoteAdded",
+          "name": "Quote Added",
+          "config": {
+            "key": null,
+            "label": "Quotes",
+            "type": "object"
+          },
+          "liveStatus": "pending"
+        }
+      ],
+      "resources": []
+    },
+    {
       "id": "random",
       "name": "Random",
       "actions": [
@@ -8199,10 +8307,10 @@
             "name": "QA resource",
             "activationAutomation": {
               "schemaVersion": 1,
-              "id": "598ddfc9b30dd5706f103a2b2cecb3d8",
+              "id": "883ca23fd8c4de8b220036167b92aad3",
               "graph": {
                 "schemaVersion": 1,
-                "id": "598ddfc9b30dd5706f103a2b2cecb3d8",
+                "id": "883ca23fd8c4de8b220036167b92aad3",
                 "spaces": {
                   "space:main": {
                     "id": "space:main",
@@ -8223,10 +8331,10 @@
             },
             "deactivationAutomation": {
               "schemaVersion": 1,
-              "id": "3420d2b4656787ef5badaf0a3424f963",
+              "id": "cedbbdfa4493b35a2cf5553e0f746af4",
               "graph": {
                 "schemaVersion": 1,
-                "id": "3420d2b4656787ef5badaf0a3424f963",
+                "id": "cedbbdfa4493b35a2cf5553e0f746af4",
                 "spaces": {
                   "space:main": {
                     "id": "space:main",
@@ -8252,9 +8360,9 @@
     }
   ],
   "counts": {
-    "plugins": 35,
-    "actions": 223,
-    "triggers": 86
+    "plugins": 36,
+    "actions": 228,
+    "triggers": 87
   },
   "note": "Insertion and serialization passed; live execution requires enabled scenarios and connections."
 }
