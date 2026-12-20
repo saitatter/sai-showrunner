@@ -8,6 +8,15 @@ Object? evaluateRuntimeInput(Object? value, EvaluationContext context) =>
     ? evaluateExpression(value, context)
     : value;
 
+final _projectionResolvers = Expando<RuntimeValueResolver>(
+  'RuntimeValueResolver',
+);
+
+extension AutomationRuntimeProjectionValues on AutomationRuntimeProjection {
+  RuntimeValueResolver get values =>
+      _projectionResolvers[this] ??= RuntimeValueResolver(this);
+}
+
 /// Derived runtime value lookup. It never mutates the authoring document.
 final class RuntimeValueResolver {
   RuntimeValueResolver(this.projection) {

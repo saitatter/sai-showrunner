@@ -442,7 +442,6 @@ export function getBackgroundCSS(
 		.map((bg, index) => {
 			if (!bg) {
 			} else if ("image" in bg) {
-				//TODO: RESOLVE
 				return `${getBackgroundSettingsCSS(bg, scale)}url("${resolver(bg.image)}")`
 			} else if ("gradient" in bg) {
 				return `${getBackgroundSettingsCSS(bg, scale)}${getGradientCSS(bg.gradient)}`

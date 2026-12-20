@@ -2,7 +2,6 @@ import 'package:sai_nodes_core/sai_nodes_core.dart' as core;
 import '../../schema/json.dart';
 import '../domain/automation_document.dart';
 import '../definitions/showrunner_graph_types.dart';
-import 'runtime_values.dart';
 
 export '../../schema/json.dart';
 
@@ -37,7 +36,6 @@ final class AutomationRuntimeProjection {
   }
   final AutomationDocument document;
   final String rootSpaceId;
-  late final RuntimeValueResolver values = RuntimeValueResolver(this);
   late final RuntimeGraph graph;
   late final List<RuntimeSubgraph> subgraphs;
   List<RuntimeValueBinding> get dataWires => graph.dataWires;
