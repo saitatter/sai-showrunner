@@ -10,11 +10,15 @@
   belong in that feature's `Features` entry, not in separate `Fixes` notes.
   Update the existing feature entry when needed instead of listing implementation
   iterations as release fixes.
-- Release only by manually running Release on main. Do not bump versions, create
-  release tags, publish a release or bypass reviews unless the session authorizes it.
-  Follow [the release policy](docs/versioning-policy.md). A PR merge must not publish.
-  Maintain editorial summaries and immutable banner history according to
-  [release notes](docs/release-notes.md); formatting notes must not publish drafts.
+- Do not bump versions, create release tags, publish a release or bypass reviews
+  unless the session authorizes it. When authorized to release, prepare the release
+  commit and annotated tag `vX.Y.Z` locally (`node tools/release/prepare.mjs --notes .tmp/release-notes.md`),
+  push `main` and the tag atomically, then trigger the manual **Release** workflow
+  on `main` to build, smoke-test and publish all platform packages (no `RELEASE_TOKEN`
+  PAT is required in Actions). Follow [the release policy](docs/versioning-policy.md).
+  A PR merge must not publish. Maintain editorial summaries and immutable banner
+  history according to [release notes](docs/release-notes.md); formatting notes
+  must not publish drafts.
 - For a PR with several independent commits, prefer rebase-and-merge so conventional
   commit intent reaches main; squash a single logical change. Preserve published history.
 - Run `scripts/ci-check.ps1` before pushing. Add `-Integration` for native app/editor

@@ -91,6 +91,18 @@ describe('release planning', () => {
     git(cwd, 'tag', 'v1.5.0');
     expect(() => planRelease({cwd, backfill: '1.5.0'})).toThrow(/matching/);
   });
+  it('validates locally prepared release tags by explicit version or HEAD auto-detection', () => {
+    const cwd = fixture();
+    const autoPlan = run(['--check', '--prepared', 'auto'], cwd, {});
+    expect(autoPlan.version).toBe('1.4.0');
+    expect(autoPlan.tag).toBe('v1.4.0');
+    expect(autoPlan.prepared).toBe(true);
+    expect(autoPlan.backfill).toBe(false);
+    commit(cwd, 'fix: after tag');
+    expect(() => planRelease({cwd, prepared: 'auto'})).toThrow(/prepared release tag/);
+    const explicitPlan = planRelease({cwd, prepared: '1.4.0'});
+    expect(explicitPlan.commit).toBe(git(cwd, 'rev-parse', 'v1.4.0'));
+  });
   it('refuses writes from a dirty tree and malformed CLI arguments', () => {
     const cwd = fixture(); commit(cwd, 'fix: repair');
     writeFileSync(join(cwd, 'package.json'), '{"version":"1.4.0","dirty":true}');

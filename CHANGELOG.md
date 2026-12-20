@@ -119,6 +119,7 @@
 - Document typed storage ownership, journal recovery and stale-write policy, provider editor/codec boundaries, secret handling and measured Phase 04 validation limits.
 
 ### CI & Build
+- Prepare release version commits and annotated tags locally instead of pushing from Actions with an expiring `RELEASE_TOKEN` PAT, while keeping `Release` manual on `main` for packaging, smoke proofs, banner generation and publication using `github.token`.
 - Include bare-relative and conditional Dart imports in the architecture inventory, with fixtures distinguishing lexical dependencies from runtime-cycle claims.
 - Run the required CI and desktop-package checks for pull requests targeting feature branches as well as main, while retaining main-only push checks and manual release publication.
 - Await restored overlay editors in native persistence checks so asynchronous startup does not race saved-state assertions.

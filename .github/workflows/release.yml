@@ -4,7 +4,7 @@ on:
   workflow_dispatch:
     inputs:
       version:
-        description: Version without v; empty derives it from conventional commits
+        description: Prepared release version without v (tag vX.Y.Z must already be pushed on main); empty uses tag at HEAD or previews on dry_run
         required: false
         type: string
       dry_run:
@@ -56,10 +56,16 @@ jobs:
         env:
           REQUESTED_VERSION: ${{ inputs.version }}
           BACKFILL_VERSION: ${{ inputs.backfill_version }}
+          DRY_RUN: ${{ inputs.dry_run }}
         run: |
           args=(--check --notes "$RUNNER_TEMP/release-notes.md")
-          if [ -n "$REQUESTED_VERSION" ]; then args+=(--version "$REQUESTED_VERSION"); fi
-          if [ -n "$BACKFILL_VERSION" ]; then args+=(--backfill "$BACKFILL_VERSION"); fi
+          if [ "$DRY_RUN" = true ]; then
+            if [ -n "$REQUESTED_VERSION" ]; then args+=(--version "$REQUESTED_VERSION"); fi
+          elif [ -n "$BACKFILL_VERSION" ]; then
+            args+=(--backfill "$BACKFILL_VERSION")
+          else
+            args+=(--prepared "${REQUESTED_VERSION:-auto}")
+          fi
           node tools/release/prepare.mjs "${args[@]}"
       - name: Inspect native desktop targets in the immutable snapshot
         id: platforms
@@ -102,42 +108,25 @@ jobs:
           GH_REPO: ${{ github.repository }}
           RELEASE_TAG: ${{ needs.plan.outputs.tag }}
         run: gh release view "$RELEASE_TAG" --json tagName,isDraft,isPrerelease
-      - name: Require release token for protected main
-        if: inputs.backfill_version == ''
-        env:
-          RELEASE_TOKEN: ${{ secrets.RELEASE_TOKEN }}
-        run: |
-          if [ -z "$RELEASE_TOKEN" ]; then
-            echo '::error::Set RELEASE_TOKEN with permission to push the release commit to protected main. See docs/versioning-policy.md.'
-            exit 1
-          fi
-      - uses: actions/checkout@v7
-        with:
-          ref: ${{ needs.plan.outputs.commit }}
-          fetch-depth: 0
-          token: ${{ secrets.RELEASE_TOKEN || github.token }}
-      - uses: actions/setup-node@v7
-        with:
-          node-version: 22
-      - name: Prepare, commit and tag the validated snapshot
+      - name: Ensure draft GitHub release for prepared tag
         if: inputs.backfill_version == ''
         env:
           RELEASE_VERSION: ${{ needs.plan.outputs.version }}
-          EXPECTED_COMMIT: ${{ needs.plan.outputs.commit }}
+          RELEASE_TAG: ${{ needs.plan.outputs.tag }}
           GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
         run: |
-          git fetch origin main
-          test "$(git rev-parse origin/main)" = "$EXPECTED_COMMIT"
-          node tools/release/prepare.mjs --version "$RELEASE_VERSION" --notes "$RUNNER_TEMP/release-notes.md"
-          git config user.name 'github-actions[bot]'
-          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
-          git add CHANGELOG.md docs/release-summaries.json package.json packages/showrunner-flutter/pubspec.yaml packages/showrunner-flutter/lib/services/update_check_service.dart
-          git commit -m "chore(release): $RELEASE_VERSION"
-          git tag -a "v$RELEASE_VERSION" -m "v$RELEASE_VERSION"
-          git push --atomic origin HEAD:refs/heads/main "refs/tags/v$RELEASE_VERSION"
-          args=(--draft --latest=false)
-          if [[ "$RELEASE_VERSION" == *-* ]]; then args+=(--prerelease); fi
-          gh release create "v$RELEASE_VERSION" --verify-tag --title "v$RELEASE_VERSION" --notes-file "$RUNNER_TEMP/release-notes.md" "${args[@]}"
+          if existing="$(gh release view "$RELEASE_TAG" --json isDraft --jq .isDraft 2>/dev/null)"; then
+            if [ "$existing" != true ]; then
+              echo "::error::Release $RELEASE_TAG is already published. Use backfill_version to rebuild assets."
+              exit 1
+            fi
+            echo "Reusing existing draft release $RELEASE_TAG."
+          else
+            args=(--draft --latest=false)
+            if [[ "$RELEASE_VERSION" == *-* ]]; then args+=(--prerelease); fi
+            gh release create "$RELEASE_TAG" --verify-tag --title "$RELEASE_TAG" --notes "Packaging release $RELEASE_TAG..." "${args[@]}"
+          fi
 
   package-windows:
     runs-on: windows-latest

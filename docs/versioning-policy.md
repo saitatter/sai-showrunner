@@ -1,17 +1,18 @@
 # Versioning and releases
 
-## One manual workflow
+## Local preparation + manual Release workflow
 
-Run **Release** from GitHub Actions on **main**. Pushes and PR merges run CI only;
-they never tag, change versions or publish. The current package version is a source
-baseline, not evidence that the Flutter cutover is already released.
+Release commits and tags are prepared **locally** (never pushed by a PAT from GitHub
+Actions), and **Release** is triggered manually from GitHub Actions on **main** to
+build, smoke-test and publish every platform package using only `github.token`.
+Pushes and PR merges run CI only; they never tag, change versions or publish.
 
 | Input | Behavior |
 | --- | --- |
-| version (empty) | Pick MAJOR for breaking commits, MINOR for feat, PATCH for fix/perf since the last reachable stable tag |
-| version | Explicit X.Y.Z or X.Y.Z-beta.N, without v or build metadata |
-| dry_run | Preview version and Unreleased notes only; no commits, tags or releases, and no signing credentials needed |
-| backfill_version | Validate and rebuild available desktop assets from an existing immutable Flutter tag; preserve release/prerelease/latest state |
+| version (empty) | On normal runs, uses the prepared `vX.Y.Z` tag at `main` HEAD; on `dry_run`, derives the next version from conventional commits |
+| version | Explicit `X.Y.Z` or `X.Y.Z-beta.N` (without `v`), matching an already-pushed tag `vX.Y.Z` on `main` (or requested preview version on `dry_run`) |
+| dry_run | Preview version and Unreleased notes only; no commits, tags or releases |
+| backfill_version | Validate and rebuild available desktop assets from an existing published Flutter tag; preserve release/prerelease/latest state |
 
 Docs, CI, refactor, build and chore commits alone do not automatically release.
 An explicit version can release maintenance work. A release must advance reachable
@@ -19,24 +20,26 @@ published versions, include meaningful Unreleased notes and keep root package,
 Flutter pubspec and updater fallback versions aligned. The Flutter build number
 increments independently. No tag is moved or replaced.
 
-Local preview:
+Local preparation (run when authorized to cut a release):
 
 ```powershell
 node tools/release/prepare.mjs --check
-node tools/release/prepare.mjs --check --version 2.0.0-beta.1
+node tools/release/prepare.mjs --notes .tmp/release-notes.md
+git add CHANGELOG.md docs/release-summaries.json package.json packages/showrunner-flutter/pubspec.yaml packages/showrunner-flutter/lib/services/update_check_service.dart
+git commit -m "chore(release): X.Y.Z"
+git tag -a "vX.Y.Z" -m "vX.Y.Z"
+git push --atomic origin main "refs/tags/vX.Y.Z"
+gh workflow run release.yml --ref main
 ```
 
-The workflow previews first and checks for completed successful push CI on main
-for the exact planned SHA in this repository. It requires all six CI jobs,
-including Flutter verification, both native Windows jobs and their required aggregate. PR/fork runs, other
-commits, skipped or missing gates and API failures never qualify. If that proof
-is absent, it runs the same reusable CI gates on the frozen commit. It then
-prepares and atomically pushes a version/changelog commit and annotated tag.
-It updates package.json, Flutter pubspec, updater fallback, CHANGELOG.md and
-docs/release-summaries.json together, freezing the editorial summary under the chosen tag.
-If main advanced during validation, publication stops rather than releasing an
-untested new snapshot. The [release description](release-notes.md) combines that
-summary with complete commit credits, a banner and a full comparison link before publication.
+`prepare.mjs` updates `package.json`, Flutter `pubspec.yaml`, updater fallback,
+`CHANGELOG.md` and `docs/release-summaries.json` together, freezing the editorial
+summary under the chosen tag. The **Release** workflow validates the prepared tag
+on `main`, checks for completed successful push CI on `main` for that exact commit
+(or runs the same reusable CI gates if absent), creates a **draft** GitHub release
+using `github.token`, builds and smoke-tests all desktop packages, formats the
+[release description](release-notes.md) with banner and commit credits, and
+publishes the release once every platform succeeds.
 
 The GitHub release starts as a **draft**. Windows packaging checks the bundled
 YouTube client, builds the browser overlay, validates the unsigned bundle, and runs
@@ -54,18 +57,17 @@ recovered draft is a separate explicit operator action.
 
 ## Repository configuration
 
-Set these as repository secrets, or release-environment secrets where applicable:
+Set this as a repository secret, or release-environment secret where applicable:
 
-- RELEASE_TOKEN: a narrowly scoped token allowed to push the version commit/tag to
-  protected main (Contents read/write plus the repository's allowed review bypass).
-- SHOWRUNNER_YOUTUBE_CLIENT_SECRET: optional companion to the bundled OAuth client.
+- `SHOWRUNNER_YOUTUBE_CLIENT_SECRET`: optional companion to the bundled OAuth client.
 
-Set SHOWRUNNER_YOUTUBE_CLIENT_ID as a repository variable.
-The environment named `release` may impose approvals; workflow code must not bypass
-those rules. Do not expose signing/release credentials to pull-request jobs.
+Set `SHOWRUNNER_YOUTUBE_CLIENT_ID` as a repository variable.
+No `RELEASE_TOKEN` PAT is needed because release commits and tags are prepared and
+pushed locally before triggering the manual **Release** workflow; Actions only uses
+its built-in `github.token`. The environment named `release` may impose approvals;
+workflow code must not bypass those rules. Do not expose credentials to pull-request jobs.
 
-Preview and PR CI do not need publishing credentials. A new release requires
-RELEASE_TOKEN, but neither public packaging nor proof requires signing secrets.
+Preview, PR CI and public packaging do not need signing secrets or PATs.
 `Windows release proof` runs manually on trusted main and uploads an unsigned
 test archive without creating a GitHub release. Both workflows run application
 and updater install/rollback smokes. The optional local signing helper and its

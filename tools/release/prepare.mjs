@@ -63,20 +63,33 @@ export function cutChangelog(source, version, date) {
   return {entries, changelog: source.slice(0, match.index) + replacement + source.slice(match.index + match[0].length)};
 }
 
-export function planRelease({cwd = root, version, backfill, date = new Date().toISOString().slice(0, 10)} = {}) {
-  if (version && backfill) throw new Error('Version and backfill are mutually exclusive.');
+export function planRelease({cwd = root, version, backfill, prepared, date = new Date().toISOString().slice(0, 10)} = {}) {
+  if ([version, backfill, prepared].filter(Boolean).length > 1) throw new Error('Version, backfill and prepared are mutually exclusive.');
   const commit = git(['rev-parse', 'HEAD'], cwd);
-  if (backfill) {
-    parseVersion(backfill);
-    const tag = `v${backfill}`;
+  if (backfill || prepared) {
+    let targetVersion = backfill ?? prepared;
+    if (prepared === 'auto') {
+      const headTags = git(['tag', '--points-at', 'HEAD', '--list', 'v*'], cwd).split('\n')
+        .map(tag => tag.trim()).filter(Boolean)
+        .filter(tag => { try { parseVersion(tag.slice(1)); return true; } catch { return false; } });
+      if (headTags.length !== 1) throw new Error('Expected exactly one prepared release tag vX.Y.Z at HEAD. Prepare and push the release commit/tag locally first, or pass version explicitly.');
+      targetVersion = headTags[0].slice(1);
+    }
+    parseVersion(targetVersion);
+    const tag = `v${targetVersion}`;
     const target = git(['rev-parse', '--verify', `refs/tags/${tag}^{commit}`], cwd);
     git(['merge-base', '--is-ancestor', target, commit], cwd);
     const pkg = JSON.parse(git(['show', `${tag}:package.json`], cwd));
     const pubspec = git(['show', `${tag}:packages/showrunner-flutter/pubspec.yaml`], cwd);
     const match = /^version:\s*(\S+)\+(\d+)\s*$/m.exec(pubspec);
-    if (!match || pkg.version !== backfill || match[1] !== backfill) throw new Error('Backfill tag must contain matching Flutter and package versions. Legacy tags cannot be repackaged as Flutter releases.');
-    return {version: backfill, tag, commit: target, build: Number(match[2]), publish: true, backfill: true,
-      notes: `Rebuild assets from existing immutable tag ${tag}.`, files: {}};
+    if (!match || pkg.version !== targetVersion || match[1] !== targetVersion) throw new Error('Release tag must contain matching Flutter and package versions. Legacy tags cannot be packaged as Flutter releases.');
+    if (prepared) {
+      const updater = git(['show', `${tag}:${releaseFiles[2]}`], cwd);
+      const updaterVersion = /SHOWRUNNER_VERSION'[\s\S]*?defaultValue:\s*'([^']+)'/.exec(updater);
+      if (updaterVersion?.[1] !== targetVersion) throw new Error('Prepared release tag updater version must match package and Flutter versions.');
+    }
+    return {version: targetVersion, tag, commit: target, build: Number(match[2]), publish: true, backfill: Boolean(backfill), prepared: Boolean(prepared),
+      notes: backfill ? `Rebuild assets from existing immutable tag ${tag}.` : `Package and publish prepared release tag ${tag}.`, files: {}};
   }
   const tags = git(['tag', '--merged', 'HEAD', '--list', 'v*'], cwd).split('\n')
     .filter(tag => /^v\d+\.\d+\.\d+$/.test(tag)).sort((a, b) => compareVersions(b.slice(1), a.slice(1)));
@@ -116,20 +129,21 @@ export function planRelease({cwd = root, version, backfill, date = new Date().to
 }
 
 export function run(args = process.argv.slice(2), cwd = root, env = process.env) {
-  let check = false, version, notesPath, backfill;
+  let check = false, version, notesPath, backfill, prepared;
   for (let i = 0; i < args.length; i++) {
     const flag = args[i];
     if (flag === '--check') { check = true; continue; }
-    if (!['--version', '--notes', '--backfill'].includes(flag) || !args[i + 1] || args[i + 1].startsWith('--')) throw new Error(`Unknown or incomplete argument: ${flag}`);
+    if (!['--version', '--notes', '--backfill', '--prepared'].includes(flag) || !args[i + 1] || args[i + 1].startsWith('--')) throw new Error(`Unknown or incomplete argument: ${flag}`);
     const value = args[++i];
     if (flag === '--version') version = value;
     else if (flag === '--notes') notesPath = value;
+    else if (flag === '--prepared') prepared = value;
     else backfill = value;
   }
-  if (!check && (!notesPath || backfill)) throw new Error('Use --check for previews/backfills, or --notes <file> to prepare release files.');
+  if (!check && (!notesPath || backfill || prepared)) throw new Error('Use --check for previews/backfills/prepared tags, or --notes <file> to prepare release files.');
   if (!check && git(['status', '--porcelain', '--untracked-files=no'], cwd)) throw new Error('Prepare releases from a clean tracked working tree.');
   if (notesPath && releaseFiles.some(file => resolve(cwd, file) === resolve(notesPath))) throw new Error('Notes must not overwrite release inputs.');
-  const plan = planRelease({cwd, version, backfill});
+  const plan = planRelease({cwd, version, backfill, prepared});
   if (!check && plan.publish) {
     for (const [file, value] of Object.entries(plan.files)) writeFileSync(resolve(cwd, file), value);
   }

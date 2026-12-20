@@ -115,9 +115,10 @@ describe("Manual release policy", () => {
     expect(workflow.jobs.prepare.needs).toContain("validate")
     expect(workflow.jobs["package-windows"].needs).toContain("prepare")
     const steps = workflow.jobs.prepare.steps.map(step => step.run ?? "").join("\n")
-    expect(steps).toContain("git push --atomic")
+    expect(steps).not.toContain("git push")
+    expect(JSON.stringify(workflow)).not.toContain("RELEASE_TOKEN")
     expect(steps).toContain("--draft --latest=false")
-    expect(steps).toContain('test "$(git rev-parse origin/main)" = "$EXPECTED_COMMIT"')
+    expect(workflow.jobs.plan.steps.find(step => step.id === "plan").run).toContain("--prepared")
   })
   it("isolates publish credentials and keeps prereleases and backfills out of Latest", async () => {
     const workflow = parse(await readFile(workflowPath, "utf8"))
