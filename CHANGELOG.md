@@ -62,6 +62,7 @@
 - Fail visibly when encrypted credentials are unavailable, reject declared secret writes without encrypted storage, and preserve unsupported or mismatched resource documents instead of overwriting them.
 
 ### Refactors
+- Split the OBS overlay widget implementations from `plugins/overlays/overlay/src/widgets.ts` into dedicated modules under `src/widgets/`.
 - Store persistent global variable runtime values in transactional SQLite via `PluginDataStore` instead of rewriting resource JSON files on every update, while preserving fallback reads of existing resource state.
 - Move shared toast feedback and name dialog widgets into `components/` so overlay editor plugins do not import `app/`, and enforce cycle-free Dart imports in CI.
 - Extract OBS workspace transform/input-settings dialogs and Twitch channel-point reward dialog into dedicated UI modules.
