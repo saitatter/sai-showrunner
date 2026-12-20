@@ -1,3 +1,4 @@
+import 'package:showrunner_flutter/persistence/chat_command_repository.dart';
 import 'dart:async';
 import 'dart:io';
 import 'package:flutter_test/flutter_test.dart';
@@ -274,7 +275,9 @@ void main() {
       );
       await manager.handle(message());
       expect(manager.countersFor('probe').accepted, 1);
-      final counters = await CommandRepository(root).loadCounters();
+      final counterReader = CommandRepository(root);
+      final counters = await counterReader.loadCounters();
+      await counterReader.close();
       expect(counters['probe']!.accepted, 0);
       expect(counters['probe']!.users, isEmpty);
       await manager.close();

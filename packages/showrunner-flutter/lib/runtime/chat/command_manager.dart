@@ -1,118 +1,14 @@
+import '../../persistence/chat_command_repository.dart';
+import '../../domain/chat/command_counters.dart';
 import 'dart:async';
-import 'dart:convert';
-import 'dart:io';
 
 import 'package:flutter/foundation.dart';
 
-import 'package:showrunner_flutter/persistence/filesystem/atomic_file.dart';
-import 'package:showrunner_flutter/persistence/filesystem/safe_path.dart';
 import 'package:showrunner_flutter/domain/chat/chat_command.dart';
 import 'package:showrunner_flutter/domain/chat/chat_message.dart';
 
 typedef CommandExecutor =
     Future<void> Function(ChatCommand command, Map<String, dynamic> context);
-
-final class CommandCounters {
-  CommandCounters({
-    this.accepted = 0,
-    this.dispatched = 0,
-    this.failed = 0,
-    Map<String, int> users = const {},
-  }) : users = Map.of(users);
-  int accepted, dispatched, failed;
-  final Map<String, int> users;
-  Map<String, dynamic> toJson() => {
-    'accepted': accepted,
-    'dispatched': dispatched,
-    'failed': failed,
-    'users': users,
-  };
-  factory CommandCounters.fromJson(Map<String, dynamic> data) {
-    final counters = CommandCounters(
-      accepted: data['accepted'] as int,
-      dispatched: data['dispatched'] as int,
-      failed: data['failed'] as int,
-      users: Map<String, int>.from(data['users'] as Map),
-    );
-    if ([
-      counters.accepted,
-      counters.dispatched,
-      counters.failed,
-      ...counters.users.values,
-    ].any((v) => v < 0)) {
-      throw const FormatException('Invalid command counters.');
-    }
-    return counters;
-  }
-}
-
-final class CommandRepository {
-  const CommandRepository(this.directory);
-  final Directory directory;
-
-  Future<List<ChatCommand>> load() async {
-    final file = await containedFile(directory, ['chat-commands.json']);
-    if (!await file.exists()) return [];
-    final data = jsonDecode(await file.readAsString());
-    if (data is! Map || data['version'] != 1 || data['commands'] is! List) {
-      throw const FormatException('Unsupported chat command document.');
-    }
-    return (data['commands'] as List)
-        .map((c) => ChatCommand.fromJson(Map<String, dynamic>.from(c as Map)))
-        .toList();
-  }
-
-  Future<void> save(List<ChatCommand> commands) async {
-    final file = await containedFile(directory, ['chat-commands.json']);
-    await withFileLock('${file.path}.transaction', () async {
-      await load(); // Reject unsupported documents changed while the workspace was open.
-      await writeAtomicText(
-        file,
-        jsonEncode({
-          'version': 1,
-          'commands': commands.map((c) => c.toJson()).toList(),
-        }),
-      );
-    });
-  }
-
-  Future<Map<String, CommandCounters>> loadCounters() async {
-    final file = await containedFile(directory, [
-      'state',
-      'chat-command-counters.json',
-    ]);
-    if (!await file.exists()) return {};
-    final data = jsonDecode(await file.readAsString());
-    if (data is! Map || data['version'] != 1 || data['counters'] is! Map) {
-      throw const FormatException('Unsupported command counter state.');
-    }
-    return (data['counters'] as Map).map(
-      (key, value) => MapEntry(
-        key as String,
-        CommandCounters.fromJson(Map<String, dynamic>.from(value as Map)),
-      ),
-    );
-  }
-
-  Future<void> saveCounters(Map<String, CommandCounters> counters) async {
-    final file = await containedFile(directory, [
-      'state',
-      'chat-command-counters.json',
-    ]);
-    await withFileLock('${file.path}.transaction', () async {
-      await loadCounters();
-      await writeAtomicText(
-        file,
-        jsonEncode({
-          'version': 1,
-          'counters': counters.map(
-            (key, value) => MapEntry(key, value.toJson()),
-          ),
-        }),
-      );
-    });
-  }
-}
 
 /// Owns matching/permissions/cooldown reservations and persistent counters.
 /// Definitions never contain execution callbacks or mutable runtime state.
@@ -211,7 +107,11 @@ final class ChatCommandManager extends ChangeNotifier {
             users: users,
           ),
         };
-        await repository.saveCounters(_persistedCounters(next));
+        await repository.counterStore.reset(
+          id,
+          usersOnly: true,
+          userIdentity: userIdentity,
+        );
         _counters = next;
         _emit('countersReset', command, {
           'userIdentity': userIdentity,
@@ -323,7 +223,7 @@ final class ChatCommandManager extends ChangeNotifier {
     _ensureReady();
     final command = commandById(id);
     final next = {..._counters, id: CommandCounters()};
-    await repository.saveCounters(_persistedCounters(next));
+    await repository.counterStore.reset(id);
     _counters = next;
     _emit('countersReset', command, {'usersOnly': false});
     notifyListeners();
@@ -424,8 +324,24 @@ final class ChatCommandManager extends ChangeNotifier {
         (n) => n + 1,
         ifAbsent: () => 1,
       );
+      var queued = false;
       try {
-        await repository.saveCounters(_persistedCounters(_counters));
+        final stored = await repository.counterStore.increment(
+          command.id,
+          accepted: 1,
+          userIdentity: message.userIdentity,
+          persistCounter: command.persistCounter,
+          persistUserCounter: command.persistUserCounter,
+        );
+        if (command.persistCounter) {
+          counters.accepted = stored.accepted;
+          counters.dispatched = stored.dispatched;
+          counters.failed = stored.failed;
+        }
+        if (command.persistUserCounter) {
+          counters.users[message.userIdentity] =
+              stored.users[message.userIdentity]!;
+        }
         final values = <String, dynamic>{
           ...message.context,
           'command': command.pattern,
@@ -440,6 +356,7 @@ final class ChatCommandManager extends ChangeNotifier {
         _emit('triggered', command, values);
         await execute(command, values);
         counters.dispatched++;
+        queued = true;
         lastDecision = '${command.name}: queued';
         error = null;
       } catch (failure) {
@@ -449,7 +366,13 @@ final class ChatCommandManager extends ChangeNotifier {
         error = failure;
       }
       try {
-        await repository.saveCounters(_persistedCounters(_counters));
+        await repository.counterStore.increment(
+          command.id,
+          dispatched: queued ? 1 : 0,
+          failed: queued ? 0 : 1,
+          persistCounter: command.persistCounter,
+          persistUserCounter: command.persistUserCounter,
+        );
       } catch (failure) {
         error = failure;
       }
@@ -476,6 +399,7 @@ final class ChatCommandManager extends ChangeNotifier {
   Future<void> close() async {
     _closed = true;
     await _tail;
+    await repository.close();
     dispose();
   }
 }

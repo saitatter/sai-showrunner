@@ -1,3 +1,4 @@
+import 'package:showrunner_flutter/persistence/chat_command_repository.dart';
 import '../../persistence/sqlite_viewer_data_repository.dart';
 import '../../runtime/automation_invocation_service.dart';
 import '../../runtime/graph_invocation.dart';
