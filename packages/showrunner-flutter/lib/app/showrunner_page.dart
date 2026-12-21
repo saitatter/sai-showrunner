@@ -570,6 +570,13 @@ class _ShowRunnerPageState extends State<ShowRunnerPage> with WindowListener {
         final width = (viewport.width * .82).clamp(900.0, 1280.0).toDouble();
         final height = (viewport.height * .82).clamp(620.0, 760.0).toDouble();
         return Dialog(
+          backgroundColor: const Color(0xff14161c),
+          surfaceTintColor: Colors.transparent,
+          clipBehavior: Clip.antiAlias,
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(18),
+            side: const BorderSide(color: Color(0xff343a4d)),
+          ),
           insetPadding: const EdgeInsets.all(24),
           child: SizedBox(
             width: width,

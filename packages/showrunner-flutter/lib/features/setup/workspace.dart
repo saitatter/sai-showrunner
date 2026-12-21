@@ -319,30 +319,39 @@ class _SetupWorkspaceState extends State<SetupWorkspace> {
   @override
   Widget build(BuildContext context) {
     if (_loading) return const Center(child: CircularProgressIndicator());
-    return ListView(
-      padding: const EdgeInsets.all(24),
-      children: [
-        Text(
-          'First-run setup',
-          style: Theme.of(context).textTheme.headlineSmall,
-        ),
-        const SizedBox(height: 8),
-        Text(
-          _isDone
-              ? 'Setup complete. You can manage integrations from Plugins.'
-              : 'Configure the providers ShowRunner uses for chat, automation, and OBS control.',
-        ),
-        const SizedBox(height: 24),
-        _StepIndicator(current: _stepIndex),
-        const SizedBox(height: 24),
-        if (_isDone)
-          _DoneStep(
-            onOpenPlugins: () => widget.onOpenPlugin('twitch'),
-            onCompleted: widget.onCompleted,
-          )
-        else
-          _buildProviderStep(context),
-      ],
+    return DecoratedBox(
+      decoration: const BoxDecoration(color: _SetupPalette.canvas),
+      child: ListView(
+        padding: const EdgeInsets.all(28),
+        children: [
+          Text(
+            'First-run setup',
+            style: Theme.of(context).textTheme.headlineSmall?.copyWith(
+              color: _SetupPalette.textPrimary,
+              fontWeight: FontWeight.w700,
+            ),
+          ),
+          const SizedBox(height: 6),
+          Text(
+            _isDone
+                ? 'Setup complete. You can manage integrations from Plugins.'
+                : 'Configure the providers ShowRunner uses for chat, automation, and OBS control.',
+            style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+              color: _SetupPalette.textSecondary,
+            ),
+          ),
+          const SizedBox(height: 24),
+          _StepIndicator(current: _stepIndex),
+          const SizedBox(height: 24),
+          if (_isDone)
+            _DoneStep(
+              onOpenPlugins: () => widget.onOpenPlugin('twitch'),
+              onCompleted: widget.onCompleted,
+            )
+          else
+            _buildProviderStep(context),
+        ],
+      ),
     );
   }
 
@@ -357,24 +366,61 @@ class _SetupWorkspaceState extends State<SetupWorkspace> {
         : _pluginId == 'twitch'
         ? 'Configure Twitch and sign in to the channel and bot accounts.'
         : 'Connect a YouTube channel in your browser to enable live chat, Super Chat, and memberships.';
-    return Card(
+    final accentColor = _pluginId == 'obs'
+        ? const Color(0xff60a5fa)
+        : _pluginId == 'twitch'
+        ? const Color(0xffa970ff)
+        : const Color(0xffff4d4f);
+    return Container(
+      decoration: BoxDecoration(
+        color: _SetupPalette.panel,
+        borderRadius: BorderRadius.circular(14),
+        border: Border.all(color: _SetupPalette.panelBorder),
+      ),
       child: Padding(
-        padding: const EdgeInsets.all(20),
+        padding: const EdgeInsets.all(22),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             Row(
               children: [
-                _providerIcon,
-                const SizedBox(width: 10),
-                Text(
-                  providerName,
-                  style: Theme.of(context).textTheme.titleLarge,
+                Container(
+                  width: 38,
+                  height: 38,
+                  decoration: BoxDecoration(
+                    color: accentColor.withValues(alpha: 0.16),
+                    borderRadius: BorderRadius.circular(10),
+                    border: Border.all(
+                      color: accentColor.withValues(alpha: 0.35),
+                    ),
+                  ),
+                  alignment: Alignment.center,
+                  child: _providerIcon,
+                ),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        providerName,
+                        style: Theme.of(context).textTheme.titleLarge?.copyWith(
+                          color: _SetupPalette.textPrimary,
+                          fontWeight: FontWeight.w700,
+                        ),
+                      ),
+                      const SizedBox(height: 2),
+                      Text(
+                        description,
+                        style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                          color: _SetupPalette.textSecondary,
+                        ),
+                      ),
+                    ],
+                  ),
                 ),
               ],
             ),
-            const SizedBox(height: 8),
-            Text(description),
             const SizedBox(height: 20),
             if (_pluginId == 'obs') ...[
               TextField(
@@ -440,32 +486,26 @@ class _SetupWorkspaceState extends State<SetupWorkspace> {
               Text(
                 'Sign in to both your channel account and your bot account. '
                 'If you do not use a separate bot, sign in the channel account twice.',
-                style: Theme.of(context).textTheme.bodyMedium,
+                style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                  color: _SetupPalette.textSecondary,
+                ),
               ),
-              const SizedBox(height: 12),
+              const SizedBox(height: 14),
               _buildTwitchAccounts(context),
               if (_twitchAccountError != null) ...[
-                const SizedBox(height: 8),
+                const SizedBox(height: 10),
                 Text(
                   'Twitch sign-in error: $_twitchAccountError',
                   style: TextStyle(color: Theme.of(context).colorScheme.error),
                 ),
               ],
-              const SizedBox(height: 12),
-              ListTile(
-                contentPadding: EdgeInsets.zero,
-                leading: Icon(
-                  _ready ? Icons.check_circle : Icons.info_outline,
-                  color: _ready ? Colors.green : null,
-                ),
-                title: Text(
-                  _ready
-                      ? 'Both accounts are connected'
-                      : 'Sign-in is still required',
-                ),
-                subtitle: const Text(
-                  'The sign-in buttons open Twitch in your browser.',
-                ),
+              const SizedBox(height: 16),
+              _SetupStatusBanner(
+                ready: _ready,
+                title: _ready
+                    ? 'Both accounts are connected'
+                    : 'Sign-in is still required',
+                subtitle: 'The sign-in buttons open Twitch in your browser.',
               ),
             ] else if (_pluginId == 'youtube') ...[
               if (youtubeBundledClientId.isEmpty)
@@ -526,24 +566,16 @@ class _SetupWorkspaceState extends State<SetupWorkspace> {
                   style: TextStyle(color: Theme.of(context).colorScheme.error),
                 ),
               ],
-              const SizedBox(height: 12),
-              ListTile(
-                contentPadding: EdgeInsets.zero,
-                leading: Icon(
-                  _youtubeReady ? Icons.check_circle : Icons.info_outline,
-                  color: _youtubeReady ? Colors.green : null,
-                ),
-                title: Text(
-                  _youtubeReady
-                      ? 'YouTube channel is connected'
-                      : 'Authorization is still required',
-                ),
-                subtitle: Text(
-                  _youtubeReady
-                      ? (_settings['youtube']?['channelName']?.toString() ??
-                            'Browser authorization completed.')
-                      : 'The Connect YouTube button opens Google in your browser.',
-                ),
+              const SizedBox(height: 14),
+              _SetupStatusBanner(
+                ready: _youtubeReady,
+                title: _youtubeReady
+                    ? 'YouTube channel is connected'
+                    : 'Authorization is still required',
+                subtitle: _youtubeReady
+                    ? (_settings['youtube']?['channelName']?.toString() ??
+                          'Browser authorization completed.')
+                    : 'The Connect YouTube button opens Google in your browser.',
               ),
             ],
             if (_error != null) ...[
@@ -553,11 +585,17 @@ class _SetupWorkspaceState extends State<SetupWorkspace> {
                 style: TextStyle(color: Theme.of(context).colorScheme.error),
               ),
             ],
-            const SizedBox(height: 20),
+            const SizedBox(height: 22),
             Row(
               children: [
                 if (_stepIndex > 0)
-                  TextButton(
+                  OutlinedButton(
+                    style: OutlinedButton.styleFrom(
+                      foregroundColor: _SetupPalette.textPrimary,
+                      side: const BorderSide(
+                        color: _SetupPalette.controlBorder,
+                      ),
+                    ),
                     onPressed: _saving
                         ? null
                         : () {
@@ -568,11 +606,19 @@ class _SetupWorkspaceState extends State<SetupWorkspace> {
                   ),
                 const Spacer(),
                 OutlinedButton(
+                  style: OutlinedButton.styleFrom(
+                    foregroundColor: _SetupPalette.textPrimary,
+                    side: const BorderSide(color: _SetupPalette.controlBorder),
+                  ),
                   onPressed: _saving ? null : _skip,
                   child: const Text('Skip'),
                 ),
-                const SizedBox(width: 8),
+                const SizedBox(width: 10),
                 FilledButton.icon(
+                  style: FilledButton.styleFrom(
+                    disabledBackgroundColor: _SetupPalette.disabledSurface,
+                    disabledForegroundColor: _SetupPalette.disabledText,
+                  ),
                   onPressed: _saving || !_ready ? null : _saveStep,
                   icon: _saving
                       ? const SizedBox(
@@ -637,25 +683,74 @@ class _SetupWorkspaceState extends State<SetupWorkspace> {
         config['accessToken']?.toString().isNotEmpty == true &&
         config['twitchId']?.toString().isNotEmpty == true;
     final busy = _twitchAccountBusy == accountId;
-    return Card(
+    final badgeColor = authenticated
+        ? _SetupPalette.success
+        : accountId == 'channel'
+        ? const Color(0xffa970ff)
+        : const Color(0xfffbbf24);
+    return Container(
+      decoration: BoxDecoration(
+        color: _SetupPalette.itemSurface,
+        borderRadius: BorderRadius.circular(12),
+        border: Border.all(
+          color: authenticated
+              ? _SetupPalette.success.withValues(alpha: 0.45)
+              : _SetupPalette.itemBorder,
+        ),
+      ),
       child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
         child: ListTile(
           contentPadding: EdgeInsets.zero,
-          leading: accountId == 'channel'
-              ? TwitchBrandIcon(
-                  color: authenticated ? Colors.green : const Color(0xff9146ff),
-                )
-              : Icon(icon, color: authenticated ? Colors.green : Colors.amber),
-          title: Text(title),
+          leading: Container(
+            width: 38,
+            height: 38,
+            decoration: BoxDecoration(
+              color: badgeColor.withValues(alpha: 0.16),
+              borderRadius: BorderRadius.circular(10),
+            ),
+            alignment: Alignment.center,
+            child: accountId == 'channel'
+                ? TwitchBrandIcon(color: badgeColor)
+                : Icon(icon, color: badgeColor),
+          ),
+          title: Text(
+            title,
+            style: const TextStyle(
+              color: _SetupPalette.textPrimary,
+              fontWeight: FontWeight.w600,
+            ),
+          ),
           subtitle: Text(
             authenticated
                 ? (config['name']?.toString().trim().isNotEmpty == true
                       ? config['name'].toString()
                       : 'Connected')
                 : description,
+            style: TextStyle(
+              color: authenticated
+                  ? _SetupPalette.success
+                  : _SetupPalette.textSecondary,
+            ),
           ),
           trailing: OutlinedButton.icon(
+            style: OutlinedButton.styleFrom(
+              foregroundColor: authenticated
+                  ? _SetupPalette.textPrimary
+                  : Theme.of(context).colorScheme.primary,
+              backgroundColor: authenticated
+                  ? Colors.transparent
+                  : Theme.of(
+                      context,
+                    ).colorScheme.primary.withValues(alpha: 0.1),
+              side: BorderSide(
+                color: authenticated
+                    ? _SetupPalette.controlBorder
+                    : Theme.of(
+                        context,
+                      ).colorScheme.primary.withValues(alpha: 0.55),
+              ),
+            ),
             onPressed: busy ? null : () => _signInTwitchAccount(accountId),
             icon: busy
                 ? const SizedBox(
@@ -663,7 +758,7 @@ class _SetupWorkspaceState extends State<SetupWorkspace> {
                     height: 16,
                     child: CircularProgressIndicator(strokeWidth: 2),
                   )
-                : const Icon(Icons.login),
+                : const Icon(Icons.login, size: 18),
             label: Text(authenticated ? 'Sign in again' : 'Sign in'),
           ),
         ),
@@ -679,41 +774,174 @@ class _SetupWorkspaceState extends State<SetupWorkspace> {
   };
 }
 
+abstract final class _SetupPalette {
+  static const canvas = Color(0xff14161c);
+  static const panel = Color(0xff1b1f29);
+  static const panelBorder = Color(0xff343a4d);
+  static const itemSurface = Color(0xff232836);
+  static const itemBorder = Color(0xff3c4358);
+  static const controlBorder = Color(0xff525b75);
+  static const trackInactive = Color(0xff474f66);
+  static const stepInactiveSurface = Color(0xff282d3d);
+  static const stepInactiveBorder = Color(0xff59627d);
+  static const disabledSurface = Color(0xff2a2f3d);
+  static const disabledText = Color(0xff8c95ad);
+  static const textPrimary = Color(0xfff4f6fb);
+  static const textSecondary = Color(0xffb5bdd2);
+  static const infoSurface = Color(0xff1f2536);
+  static const infoBorder = Color(0xff424c6b);
+  static const infoIcon = Color(0xff93c5fd);
+  static const success = Color(0xff34d399);
+  static const successSurface = Color(0xff142c24);
+}
+
+class _SetupStatusBanner extends StatelessWidget {
+  const _SetupStatusBanner({
+    required this.ready,
+    required this.title,
+    required this.subtitle,
+  });
+
+  final bool ready;
+  final String title;
+  final String subtitle;
+
+  @override
+  Widget build(BuildContext context) => Container(
+    padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+    decoration: BoxDecoration(
+      color: ready ? _SetupPalette.successSurface : _SetupPalette.infoSurface,
+      borderRadius: BorderRadius.circular(12),
+      border: Border.all(
+        color: ready
+            ? _SetupPalette.success.withValues(alpha: 0.45)
+            : _SetupPalette.infoBorder,
+      ),
+    ),
+    child: Row(
+      children: [
+        Icon(
+          ready ? Icons.check_circle : Icons.info_outline,
+          color: ready ? _SetupPalette.success : _SetupPalette.infoIcon,
+        ),
+        const SizedBox(width: 12),
+        Expanded(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                title,
+                style: TextStyle(
+                  color: ready
+                      ? _SetupPalette.success
+                      : _SetupPalette.textPrimary,
+                  fontWeight: FontWeight.w600,
+                ),
+              ),
+              const SizedBox(height: 2),
+              Text(
+                subtitle,
+                style: const TextStyle(
+                  color: _SetupPalette.textSecondary,
+                  fontSize: 13,
+                ),
+              ),
+            ],
+          ),
+        ),
+      ],
+    ),
+  );
+}
+
 class _StepIndicator extends StatelessWidget {
   const _StepIndicator({required this.current});
+
+  static const _labels = <String>['Twitch', 'YouTube', 'OBS Studio', 'Done'];
 
   final int current;
 
   @override
-  Widget build(BuildContext context) => Row(
-    children: [
-      for (var index = 0; index < 4; index++) ...[
-        CircleAvatar(
-          radius: 15,
-          backgroundColor: index <= current
-              ? Theme.of(context).colorScheme.primary
-              : Theme.of(context).colorScheme.surfaceContainerHighest,
-          foregroundColor: index <= current
-              ? Theme.of(context).colorScheme.onPrimary
-              : Theme.of(context).colorScheme.onSurface,
-          child: Text(
-            '${index + 1}',
-            style: const TextStyle(fontWeight: FontWeight.w700),
+  Widget build(BuildContext context) {
+    final primary = Theme.of(context).colorScheme.primary;
+    final onPrimary = Theme.of(context).colorScheme.onPrimary;
+    return Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        for (var index = 0; index < _labels.length; index++) ...[
+          Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Container(
+                width: 32,
+                height: 32,
+                decoration: BoxDecoration(
+                  shape: BoxShape.circle,
+                  color: index < current
+                      ? _SetupPalette.success
+                      : index == current
+                      ? primary
+                      : _SetupPalette.stepInactiveSurface,
+                  border: Border.all(
+                    color: index < current
+                        ? _SetupPalette.success
+                        : index == current
+                        ? primary
+                        : _SetupPalette.stepInactiveBorder,
+                    width: 1.5,
+                  ),
+                ),
+                alignment: Alignment.center,
+                child: index < current
+                    ? const Icon(
+                        Icons.check,
+                        size: 18,
+                        color: Color(0xff0b1f17),
+                      )
+                    : Text(
+                        '${index + 1}',
+                        style: TextStyle(
+                          fontWeight: FontWeight.w700,
+                          color: index == current
+                              ? onPrimary
+                              : _SetupPalette.textPrimary,
+                        ),
+                      ),
+              ),
+              const SizedBox(height: 6),
+              Text(
+                _labels[index],
+                style: TextStyle(
+                  fontSize: 12,
+                  fontWeight: index == current
+                      ? FontWeight.w700
+                      : FontWeight.w500,
+                  color: index <= current
+                      ? _SetupPalette.textPrimary
+                      : _SetupPalette.textSecondary,
+                ),
+              ),
+            ],
           ),
-        ),
-        if (index < 3)
-          Expanded(
-            child: Divider(
-              thickness: 2,
-              height: 2,
-              color: index < current
-                  ? Theme.of(context).colorScheme.primary
-                  : Theme.of(context).colorScheme.outlineVariant,
+          if (index < _labels.length - 1)
+            Expanded(
+              child: Padding(
+                padding: const EdgeInsets.only(top: 15, left: 8, right: 8),
+                child: Container(
+                  height: 3,
+                  decoration: BoxDecoration(
+                    color: index < current
+                        ? _SetupPalette.success
+                        : _SetupPalette.trackInactive,
+                    borderRadius: BorderRadius.circular(2),
+                  ),
+                ),
+              ),
             ),
-          ),
+        ],
       ],
-    ],
-  );
+    );
+  }
 }
 
 class _DoneStep extends StatelessWidget {
@@ -723,26 +951,46 @@ class _DoneStep extends StatelessWidget {
   final VoidCallback? onCompleted;
 
   @override
-  Widget build(BuildContext context) => Card(
+  Widget build(BuildContext context) => Container(
+    decoration: BoxDecoration(
+      color: _SetupPalette.panel,
+      borderRadius: BorderRadius.circular(14),
+      border: Border.all(color: _SetupPalette.panelBorder),
+    ),
     child: Padding(
-      padding: const EdgeInsets.all(24),
+      padding: const EdgeInsets.all(28),
       child: Column(
         children: [
-          const Icon(Icons.check_circle, color: Colors.green, size: 48),
+          const Icon(
+            Icons.check_circle,
+            color: _SetupPalette.success,
+            size: 52,
+          ),
           const SizedBox(height: 12),
-          Text('Setup complete', style: Theme.of(context).textTheme.titleLarge),
+          Text(
+            'Setup complete',
+            style: Theme.of(context).textTheme.titleLarge?.copyWith(
+              color: _SetupPalette.textPrimary,
+              fontWeight: FontWeight.w700,
+            ),
+          ),
           const SizedBox(height: 8),
           const Text(
             'Provider settings are saved. Open Plugins to authorize Twitch or YouTube and verify each connection.',
             textAlign: TextAlign.center,
+            style: TextStyle(color: _SetupPalette.textSecondary),
           ),
-          const SizedBox(height: 20),
+          const SizedBox(height: 22),
           Wrap(
             alignment: WrapAlignment.center,
             spacing: 12,
             runSpacing: 8,
             children: [
               OutlinedButton.icon(
+                style: OutlinedButton.styleFrom(
+                  foregroundColor: _SetupPalette.textPrimary,
+                  side: const BorderSide(color: _SetupPalette.controlBorder),
+                ),
                 onPressed: onOpenPlugins,
                 icon: const Icon(Icons.extension_outlined),
                 label: const Text('Open Plugins'),
