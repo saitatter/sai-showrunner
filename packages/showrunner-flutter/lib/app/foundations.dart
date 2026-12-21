@@ -47,7 +47,13 @@ ThemeData buildShowRunnerTheme() {
   const dialogSurface = Color(0xff181b22);
   const dialogBorder = Color(0xff32384a);
 
+  final pointerCursor = WidgetStateProperty.resolveWith<MouseCursor>((states) {
+    if (states.contains(WidgetState.disabled)) return SystemMouseCursors.basic;
+    return SystemMouseCursors.click;
+  });
+
   final secondaryButtonStyle = ButtonStyle(
+    mouseCursor: pointerCursor,
     backgroundColor: WidgetStateProperty.resolveWith((states) {
       if (states.contains(WidgetState.disabled)) return buttonDisabledBg;
       if (states.contains(WidgetState.pressed)) return buttonSecondaryPressedBg;
@@ -114,6 +120,7 @@ ThemeData buildShowRunnerTheme() {
     ),
     filledButtonTheme: FilledButtonThemeData(
       style: ButtonStyle(
+        mouseCursor: pointerCursor,
         backgroundColor: WidgetStateProperty.resolveWith((states) {
           if (states.contains(WidgetState.disabled)) return buttonDisabledBg;
           if (states.contains(WidgetState.pressed)) {
@@ -140,6 +147,7 @@ ThemeData buildShowRunnerTheme() {
     textButtonTheme: TextButtonThemeData(style: secondaryButtonStyle),
     iconButtonTheme: IconButtonThemeData(
       style: ButtonStyle(
+        mouseCursor: pointerCursor,
         backgroundColor: WidgetStateProperty.resolveWith((states) {
           if (states.contains(WidgetState.hovered)) {
             return const Color(0xff2e3446);

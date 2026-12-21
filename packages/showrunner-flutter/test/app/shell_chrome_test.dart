@@ -20,10 +20,10 @@ void main() {
 
     expect(find.text('File'), findsOneWidget);
     expect(find.text('Help'), findsOneWidget);
-    expect(find.text('Edit'), findsOneWidget);
-    expect(find.text('View'), findsOneWidget);
+    expect(find.text('Edit'), findsNothing);
+    expect(find.text('View'), findsNothing);
     expect(find.byType(ShowRunnerBrandMark), findsOneWidget);
-    expect(find.byIcon(Icons.keyboard_arrow_down), findsNWidgets(4));
+    expect(find.byIcon(Icons.keyboard_arrow_down), findsNWidgets(2));
   });
 
   testWidgets('renders project navigation as expandable groups', (

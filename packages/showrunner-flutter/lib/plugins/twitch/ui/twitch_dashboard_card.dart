@@ -436,21 +436,18 @@ class _TwitchDashboardCardState extends State<TwitchDashboardCard> {
           runSpacing: 6,
           children: [
             for (final tag in _tags)
-              InputChip(
-                label: Text(tag),
+              _TwitchTagChip(
+                label: tag,
                 onDeleted: () => setState(() => _tags.remove(tag)),
               ),
           ],
         ),
       ],
       const SizedBox(height: 8),
-      FilledButton(
-        style: FilledButton.styleFrom(
-          backgroundColor: Theme.of(context).colorScheme.surfaceContainerHigh,
-          foregroundColor: Theme.of(context).colorScheme.onSurfaceVariant,
-        ),
+      OutlinedButton.icon(
         onPressed: _addTag,
-        child: const Text('Add Tag'),
+        icon: const Icon(Icons.add, size: 16),
+        label: const Text('Add Tag'),
       ),
       const SizedBox(height: 8),
       Align(
@@ -484,5 +481,74 @@ class _TwitchDashboardCardState extends State<TwitchDashboardCard> {
         ),
       ),
     ],
+  );
+}
+
+class _TwitchTagChip extends StatefulWidget {
+  const _TwitchTagChip({required this.label, required this.onDeleted});
+
+  final String label;
+  final VoidCallback onDeleted;
+
+  @override
+  State<_TwitchTagChip> createState() => _TwitchTagChipState();
+}
+
+class _TwitchTagChipState extends State<_TwitchTagChip> {
+  bool _deleteHovered = false;
+
+  @override
+  Widget build(BuildContext context) => Container(
+    decoration: BoxDecoration(
+      color: const Color(0xff1e222e),
+      borderRadius: BorderRadius.circular(4),
+      border: Border.all(
+        color: _deleteHovered
+            ? const Color(0x88f87171)
+            : const Color(0xff383e52),
+      ),
+    ),
+    padding: const EdgeInsets.only(left: 10, right: 4, top: 4, bottom: 4),
+    child: Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Text(
+          widget.label,
+          style: const TextStyle(color: Color(0xffe4e8f2), fontSize: 13),
+        ),
+        const SizedBox(width: 6),
+        MouseRegion(
+          cursor: SystemMouseCursors.click,
+          onEnter: (_) => setState(() => _deleteHovered = true),
+          onExit: (_) => setState(() => _deleteHovered = false),
+          child: GestureDetector(
+            onTap: widget.onDeleted,
+            behavior: HitTestBehavior.opaque,
+            child: Tooltip(
+              message: 'Remove tag',
+              child: AnimatedContainer(
+                duration: const Duration(milliseconds: 100),
+                width: 20,
+                height: 20,
+                decoration: BoxDecoration(
+                  color: _deleteHovered
+                      ? const Color(0x38ef4444)
+                      : Colors.transparent,
+                  borderRadius: BorderRadius.circular(4),
+                ),
+                alignment: Alignment.center,
+                child: Icon(
+                  Icons.close,
+                  size: 14,
+                  color: _deleteHovered
+                      ? const Color(0xfff87171)
+                      : const Color(0xff9aa3ba),
+                ),
+              ),
+            ),
+          ),
+        ),
+      ],
+    ),
   );
 }
