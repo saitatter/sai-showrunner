@@ -128,23 +128,41 @@ void TrayPopupMenu::Show(HWND owner, std::vector<TrayPopupItem> items,
     work = monitor_info.rcWork;
   }
 
-  // Open upward above the taskbar when invoked near the bottom edge.
+  // Anchor cleanly relative to taskbar or tray overflow popup.
+  const int margin = Scale(6);
   int x = cursor.x;
   int y = cursor.y - height_;
-  if (y < work.top) {
+  if (cursor.y >= work.bottom) {
+    // Invoked from bottom taskbar: center horizontally above the tray icon.
+    x = cursor.x - width_ / 2;
+    y = work.bottom - height_ - margin;
+  } else if (cursor.y <= work.top) {
+    // Invoked from top taskbar: center horizontally below the tray icon.
+    x = cursor.x - width_ / 2;
+    y = work.top + margin;
+  } else if (cursor.x >= work.right) {
+    // Invoked from right taskbar: place flush to the left of the taskbar.
+    x = work.right - width_ - margin;
+    y = cursor.y - height_ / 2;
+  } else if (cursor.x <= work.left) {
+    // Invoked from left taskbar: place flush to the right of the taskbar.
+    x = work.left + margin;
+    y = cursor.y - height_ / 2;
+  } else if (y < work.top) {
     y = cursor.y;
   }
-  if (x + width_ > work.right) {
-    x = work.right - width_ - Scale(4);
+
+  if (x + width_ > work.right - margin) {
+    x = work.right - width_ - margin;
   }
-  if (x < work.left) {
-    x = work.left + Scale(4);
+  if (x < work.left + margin) {
+    x = work.left + margin;
   }
-  if (y + height_ > work.bottom) {
-    y = work.bottom - height_ - Scale(4);
+  if (y + height_ > work.bottom - margin) {
+    y = work.bottom - height_ - margin;
   }
-  if (y < work.top) {
-    y = work.top + Scale(4);
+  if (y < work.top + margin) {
+    y = work.top + margin;
   }
 
   hwnd_ = CreateWindowExW(
