@@ -244,6 +244,7 @@ class _ShowRunnerPageState extends State<ShowRunnerPage> with WindowListener {
       onCopy: (context) => _copyGraph(),
       onPaste: (context) => _pasteGraph(),
       onCut: (context) => _copyGraph(cut: true),
+      onDelete: () => _graphEditor.graph.deleteSelection(),
       onFrameSelection: _frameSelectionFromCommand,
       onFitGraph: () => _graphCanvasKey.currentState?.fitGraph(),
       onResetSample: () => _graphEditor.load(createSampleAutomation()),

@@ -38,6 +38,7 @@ final class AppCommandRegistrar {
     required this.onCopy,
     required this.onPaste,
     required this.onCut,
+    this.onDelete,
     required this.onFrameSelection,
     required this.onFitGraph,
     required this.onResetSample,
@@ -70,6 +71,7 @@ final class AppCommandRegistrar {
   final FutureOr<void> Function(BuildContext context) onCopy;
   final FutureOr<void> Function(BuildContext context) onPaste;
   final FutureOr<void> Function(BuildContext context) onCut;
+  final FutureOr<void> Function()? onDelete;
   final FutureOr<void> Function() onFrameSelection;
   final FutureOr<void> Function() onFitGraph;
   final FutureOr<void> Function() onResetSample;
@@ -221,6 +223,14 @@ final class AppCommandRegistrar {
         final buildContext = context.buildContext;
         if (buildContext != null) return onCut(buildContext);
       },
+    ),
+    AppCommand(
+      id: 'edit.delete',
+      label: 'Delete selected nodes',
+      icon: Icons.delete_outline,
+      shortcut: const SingleActivator(LogicalKeyboardKey.delete),
+      canExecute: (_) => _isGraphWorkspace && onDelete != null,
+      execute: (_) => onDelete?.call(),
     ),
     AppCommand(
       id: 'edit.frameSelection',
