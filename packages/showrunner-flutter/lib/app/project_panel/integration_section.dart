@@ -344,6 +344,7 @@ class _IntegrationShortcutGroupView extends StatelessWidget {
     crossAxisAlignment: CrossAxisAlignment.stretch,
     children: [
       InkWell(
+        mouseCursor: SystemMouseCursors.click,
         onTap: onToggle,
         hoverColor: ShowRunnerColors.highlight,
         child: SizedBox(
@@ -458,6 +459,7 @@ class _IntegrationCategoryHeader extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => InkWell(
+    mouseCursor: SystemMouseCursors.click,
     onTap: onTap,
     hoverColor: ShowRunnerColors.highlight,
     child: SizedBox(
@@ -513,6 +515,7 @@ class _IntegrationPluginRow extends StatelessWidget {
           ? ShowRunnerColors.highlight.withAlpha(70)
           : Colors.transparent,
       child: InkWell(
+        mouseCursor: SystemMouseCursors.click,
         onTap: () => onSelected(plugin.id.value),
         hoverColor: ShowRunnerColors.highlight,
         child: SizedBox(

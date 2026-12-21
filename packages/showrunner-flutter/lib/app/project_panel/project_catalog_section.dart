@@ -119,6 +119,7 @@ class _ProjectGroupBlock extends StatelessWidget {
     crossAxisAlignment: CrossAxisAlignment.stretch,
     children: [
       InkWell(
+        mouseCursor: SystemMouseCursors.click,
         onTap: () => onToggle(id),
         child: SizedBox(
           height: compact ? 25 : 32,
@@ -188,6 +189,7 @@ class _ProjectItemRow extends StatelessWidget {
     return Material(
       color: selected ? ShowRunnerColors.highlight : Colors.transparent,
       child: InkWell(
+        mouseCursor: SystemMouseCursors.click,
         onTap: onTap,
         onSecondaryTap: onRename == null && onDelete == null
             ? null

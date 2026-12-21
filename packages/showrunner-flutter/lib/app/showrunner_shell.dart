@@ -516,6 +516,7 @@ class _WorkspaceTab extends StatelessWidget {
               ? ShowRunnerColors.surfaceD
               : ShowRunnerColors.surfaceB,
           child: InkWell(
+            mouseCursor: SystemMouseCursors.click,
             onTap: () => onSelected(workspace),
             child: Container(
               decoration: BoxDecoration(

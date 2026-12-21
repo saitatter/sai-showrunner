@@ -118,6 +118,7 @@ ThemeData buildShowRunnerTheme() {
         side: const BorderSide(color: dialogBorder),
       ),
     ),
+    listTileTheme: ListTileThemeData(mouseCursor: pointerCursor),
     filledButtonTheme: FilledButtonThemeData(
       style: ButtonStyle(
         mouseCursor: pointerCursor,
