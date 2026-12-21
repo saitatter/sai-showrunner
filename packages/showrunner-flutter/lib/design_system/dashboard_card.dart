@@ -7,7 +7,7 @@ class DashboardScroll extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) =>
-      ListView(padding: const EdgeInsets.all(12), children: children);
+      ListView(padding: const EdgeInsets.all(14), children: children);
 }
 
 class DashboardCard extends StatelessWidget {
@@ -25,29 +25,38 @@ class DashboardCard extends StatelessWidget {
   final Widget? iconWidget;
 
   @override
-  Widget build(BuildContext context) => Card(
+  Widget build(BuildContext context) => Material(
+    color: const Color(0xff14161c),
+    shape: RoundedRectangleBorder(
+      borderRadius: BorderRadius.circular(4),
+      side: const BorderSide(color: Color(0xff242834)),
+    ),
     clipBehavior: Clip.antiAlias,
-    child: Padding(
-      padding: const EdgeInsets.all(10),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          Row(
+    child: Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Container(
+          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+          decoration: const BoxDecoration(
+            color: Color(0xff191c24),
+            border: Border(bottom: BorderSide(color: Color(0xff242834))),
+          ),
+          child: Row(
             children: [
-              iconWidget ?? Icon(icon, size: 18),
-              const SizedBox(width: 6),
+              iconWidget ?? Icon(icon, size: 17),
+              const SizedBox(width: 8),
               Text(
                 title,
                 style: Theme.of(context).textTheme.titleSmall?.copyWith(
-                  color: Theme.of(context).colorScheme.onSurfaceVariant,
+                  color: const Color(0xffdce1ee),
+                  fontWeight: FontWeight.w600,
                 ),
               ),
             ],
           ),
-          const SizedBox(height: 8),
-          child,
-        ],
-      ),
+        ),
+        Padding(padding: const EdgeInsets.all(12), child: child),
+      ],
     ),
   );
 }

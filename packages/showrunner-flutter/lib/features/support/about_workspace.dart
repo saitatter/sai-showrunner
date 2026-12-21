@@ -9,125 +9,116 @@ class AboutWorkspace extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final textTheme = Theme.of(context).textTheme;
-    return SingleChildScrollView(
-      padding: const EdgeInsets.all(28),
-      child: Center(
-        child: ConstrainedBox(
-          constraints: const BoxConstraints(maxWidth: 680),
+    return ListView(
+      padding: const EdgeInsets.symmetric(horizontal: 32, vertical: 28),
+      children: [
+        ConstrainedBox(
+          constraints: const BoxConstraints(maxWidth: 720),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              Container(
-                padding: const EdgeInsets.all(24),
-                decoration: BoxDecoration(
-                  color: const Color(0xff181b22),
-                  borderRadius: BorderRadius.circular(8),
-                  border: Border.all(color: const Color(0xff32384a)),
-                ),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Row(
-                      crossAxisAlignment: CrossAxisAlignment.center,
-                      children: [
-                        ClipRRect(
-                          borderRadius: BorderRadius.circular(12),
-                          child: Image.asset(
-                            'assets/app_icon.png',
-                            width: 60,
-                            height: 60,
-                            errorBuilder: (context, error, stackTrace) =>
-                                Container(
-                                  width: 60,
-                                  height: 60,
-                                  color: const Color(0xff252936),
-                                  alignment: Alignment.center,
-                                  child: const Icon(
-                                    Icons.live_tv_outlined,
-                                    size: 30,
-                                    color: Color(0xff8275f5),
-                                  ),
-                                ),
-                          ),
+              Row(
+                crossAxisAlignment: CrossAxisAlignment.center,
+                children: [
+                  ClipRRect(
+                    borderRadius: BorderRadius.circular(10),
+                    child: Image.asset(
+                      'assets/app_icon.png',
+                      width: 56,
+                      height: 56,
+                      errorBuilder: (context, error, stackTrace) => Container(
+                        width: 56,
+                        height: 56,
+                        color: const Color(0xff1e222e),
+                        alignment: Alignment.center,
+                        child: const Icon(
+                          Icons.live_tv_outlined,
+                          size: 28,
+                          color: Color(0xff8275f5),
                         ),
-                        const SizedBox(width: 16),
-                        Expanded(
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Row(
-                                children: [
-                                  Text(
-                                    'About ShowRunner',
-                                    style: textTheme.headlineSmall?.copyWith(
-                                      color: const Color(0xfff4f6fb),
-                                      fontWeight: FontWeight.w700,
-                                    ),
-                                  ),
-                                  const SizedBox(width: 10),
-                                  Container(
-                                    padding: const EdgeInsets.symmetric(
-                                      horizontal: 8,
-                                      vertical: 3,
-                                    ),
-                                    decoration: BoxDecoration(
-                                      color: const Color(0x286b5ce7),
-                                      borderRadius: BorderRadius.circular(4),
-                                      border: Border.all(
-                                        color: const Color(0x668275f5),
-                                      ),
-                                    ),
-                                    child: Text(
-                                      'v$showRunnerFlutterVersion',
-                                      style: const TextStyle(
-                                        color: Color(0xffc9c2ff),
-                                        fontSize: 12,
-                                        fontWeight: FontWeight.w600,
-                                      ),
-                                    ),
-                                  ),
-                                ],
+                      ),
+                    ),
+                  ),
+                  const SizedBox(width: 16),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Row(
+                          children: [
+                            Text(
+                              'About ShowRunner',
+                              style: textTheme.headlineSmall?.copyWith(
+                                color: const Color(0xfff4f6fb),
+                                fontWeight: FontWeight.w700,
                               ),
-                              const SizedBox(height: 6),
-                              const Text(
-                                'All-in-one live production workspace for streamers — visual automation graphs, unified Twitch/YouTube/Kick chat, OBS overlays & shaders, Stream Plans, and local SQLite storage.',
-                                style: TextStyle(
-                                  color: Color(0xffb5bdd2),
-                                  height: 1.45,
+                            ),
+                            const SizedBox(width: 10),
+                            Container(
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 8,
+                                vertical: 3,
+                              ),
+                              decoration: BoxDecoration(
+                                color: const Color(0x286b5ce7),
+                                borderRadius: BorderRadius.circular(4),
+                                border: Border.all(
+                                  color: const Color(0x668275f5),
                                 ),
                               ),
-                            ],
+                              child: Text(
+                                'v$showRunnerFlutterVersion',
+                                style: const TextStyle(
+                                  color: Color(0xffc9c2ff),
+                                  fontSize: 12,
+                                  fontWeight: FontWeight.w600,
+                                ),
+                              ),
+                            ),
+                          ],
+                        ),
+                        const SizedBox(height: 6),
+                        const Text(
+                          'All-in-one live production workspace for streamers — visual automation graphs, unified Twitch/YouTube/Kick chat, OBS overlays & shaders, Stream Plans, and local SQLite storage.',
+                          style: TextStyle(
+                            color: Color(0xffb5bdd2),
+                            height: 1.45,
                           ),
                         ),
                       ],
                     ),
-                    const SizedBox(height: 18),
-                    Container(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 12,
-                        vertical: 10,
-                      ),
-                      decoration: BoxDecoration(
-                        color: const Color(0xff1f2431),
-                        borderRadius: BorderRadius.circular(6),
-                        border: Border.all(color: const Color(0xff343b4f)),
-                      ),
-                      child: const Row(
+                  ),
+                ],
+              ),
+              const SizedBox(height: 24),
+              const Divider(height: 1),
+              const Padding(
+                padding: EdgeInsets.symmetric(vertical: 14),
+                child: Row(
+                  children: [
+                    Icon(
+                      Icons.gavel_outlined,
+                      size: 18,
+                      color: Color(0xff9aa8ff),
+                    ),
+                    SizedBox(width: 12),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          Icon(
-                            Icons.gavel_outlined,
-                            size: 18,
-                            color: Color(0xff9aa8ff),
-                          ),
-                          SizedBox(width: 10),
-                          Expanded(
-                            child: Text(
-                              'GNU Affero General Public License v3.0 (AGPL-3.0)',
-                              style: TextStyle(
-                                color: Color(0xffe4e8f2),
-                                fontWeight: FontWeight.w500,
-                              ),
+                          Text(
+                            'LICENSE',
+                            style: TextStyle(
+                              color: Color(0xff7f88a0),
+                              fontSize: 11,
+                              fontWeight: FontWeight.w700,
+                              letterSpacing: 0.8,
                             ),
+                          ),
+                          SizedBox(height: 2),
+                          Text(
+                            'GNU Affero General Public License v3.0 (AGPL-3.0)',
+                            style: TextStyle(color: Color(0xffe4e8f2)),
                           ),
                         ],
                       ),
@@ -135,66 +126,50 @@ class AboutWorkspace extends StatelessWidget {
                   ],
                 ),
               ),
-              const SizedBox(height: 14),
-              Container(
-                padding: const EdgeInsets.all(16),
-                decoration: BoxDecoration(
-                  color: const Color(0xff181b22),
-                  borderRadius: BorderRadius.circular(8),
-                  border: Border.all(color: const Color(0xff32384a)),
+              const Divider(height: 1),
+              const SizedBox(height: 20),
+              const Text(
+                'LINKS',
+                style: TextStyle(
+                  color: Color(0xff7f88a0),
+                  fontSize: 11,
+                  fontWeight: FontWeight.w700,
+                  letterSpacing: 0.8,
                 ),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    const Padding(
-                      padding: EdgeInsets.only(left: 4, bottom: 10),
-                      child: Text(
-                        'PROJECT LINKS',
-                        style: TextStyle(
-                          color: Color(0xff8e97b0),
-                          fontSize: 11,
-                          fontWeight: FontWeight.w700,
-                          letterSpacing: 0.8,
-                        ),
-                      ),
-                    ),
-                    _AboutLinkTile(
-                      icon: Icons.code_outlined,
-                      label: 'ShowRunner GitHub',
-                      subtitle: 'Source code, releases, and issue tracker',
-                      url: Uri.parse(
-                        'https://github.com/saitatter/sai-showrunner',
-                      ),
-                    ),
-                    const SizedBox(height: 8),
-                    _AboutLinkTile(
-                      icon: Icons.fork_right_outlined,
-                      label: 'Upstream Project',
-                      subtitle: 'Originally forked from CastMate',
-                      url: Uri.parse('https://github.com/LordTocs/CastMate'),
-                    ),
-                    const SizedBox(height: 8),
-                    _AboutLinkTile(
-                      icon: Icons.description_outlined,
-                      label: 'License',
-                      subtitle: 'Read the full GNU AGPL-3.0 license text',
-                      url: Uri.parse(
-                        'https://github.com/saitatter/sai-showrunner/blob/main/LICENSE.md',
-                      ),
-                    ),
-                  ],
+              ),
+              const SizedBox(height: 8),
+              _AboutLinkRow(
+                icon: Icons.code_outlined,
+                label: 'ShowRunner GitHub',
+                subtitle: 'Source code, releases, and issue tracker',
+                url: Uri.parse('https://github.com/saitatter/sai-showrunner'),
+              ),
+              const Divider(height: 1),
+              _AboutLinkRow(
+                icon: Icons.fork_right_outlined,
+                label: 'Upstream Project',
+                subtitle: 'Originally forked from CastMate',
+                url: Uri.parse('https://github.com/LordTocs/CastMate'),
+              ),
+              const Divider(height: 1),
+              _AboutLinkRow(
+                icon: Icons.description_outlined,
+                label: 'License',
+                subtitle: 'Read the full GNU AGPL-3.0 license text',
+                url: Uri.parse(
+                  'https://github.com/saitatter/sai-showrunner/blob/main/LICENSE.md',
                 ),
               ),
             ],
           ),
         ),
-      ),
+      ],
     );
   }
 }
 
-class _AboutLinkTile extends StatefulWidget {
-  const _AboutLinkTile({
+class _AboutLinkRow extends StatefulWidget {
+  const _AboutLinkRow({
     required this.icon,
     required this.label,
     required this.subtitle,
@@ -207,10 +182,10 @@ class _AboutLinkTile extends StatefulWidget {
   final Uri url;
 
   @override
-  State<_AboutLinkTile> createState() => _AboutLinkTileState();
+  State<_AboutLinkRow> createState() => _AboutLinkRowState();
 }
 
-class _AboutLinkTileState extends State<_AboutLinkTile> {
+class _AboutLinkRowState extends State<_AboutLinkRow> {
   bool _hovered = false;
 
   @override
@@ -222,19 +197,16 @@ class _AboutLinkTileState extends State<_AboutLinkTile> {
       onTap: () => openSupportExternalUrl(widget.url),
       child: AnimatedContainer(
         duration: const Duration(milliseconds: 100),
-        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 12),
         decoration: BoxDecoration(
-          color: _hovered ? const Color(0xff2c3244) : const Color(0xff212532),
-          borderRadius: BorderRadius.circular(6),
-          border: Border.all(
-            color: _hovered ? const Color(0xff606b8d) : const Color(0xff353c50),
-          ),
+          color: _hovered ? const Color(0xff1e222e) : Colors.transparent,
+          borderRadius: BorderRadius.circular(4),
         ),
         child: Row(
           children: [
             Icon(
               widget.icon,
-              size: 20,
+              size: 19,
               color: _hovered
                   ? const Color(0xffa99eff)
                   : const Color(0xff9aa3ba),
@@ -264,7 +236,7 @@ class _AboutLinkTileState extends State<_AboutLinkTile> {
             ),
             Icon(
               Icons.open_in_new,
-              size: 16,
+              size: 15,
               color: _hovered
                   ? const Color(0xfff4f6fb)
                   : const Color(0xff7f88a0),

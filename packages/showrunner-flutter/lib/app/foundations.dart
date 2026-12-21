@@ -27,7 +27,6 @@ ThemeData buildShowRunnerTheme() {
         outline: ShowRunnerColors.surfaceBorder,
         outlineVariant: ShowRunnerColors.surfaceBorder,
       );
-  final controlFill = ShowRunnerColors.surfaceC;
   final textTheme = _scaledTextTheme(
     ThemeData.dark(useMaterial3: true).textTheme,
   );
@@ -104,11 +103,26 @@ ThemeData buildShowRunnerTheme() {
       ),
     ),
     cardTheme: CardThemeData(
+      color: const Color(0xff14161c),
+      elevation: 0,
+      margin: EdgeInsets.zero,
       surfaceTintColor: Colors.transparent,
       shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(6),
-        side: const BorderSide(color: ShowRunnerColors.surfaceBorder),
+        borderRadius: BorderRadius.circular(4),
+        side: const BorderSide(color: Color(0xff242834)),
       ),
+    ),
+    dividerTheme: const DividerThemeData(
+      color: Color(0xff242834),
+      thickness: 1,
+      space: 1,
+    ),
+    chipTheme: ChipThemeData(
+      backgroundColor: const Color(0xff1d212c),
+      selectedColor: const Color(0x336b5ce7),
+      side: const BorderSide(color: Color(0xff32384a)),
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(4)),
+      labelStyle: const TextStyle(color: Color(0xffe4e8f2), fontSize: 13),
     ),
     popupMenuTheme: PopupMenuThemeData(
       color: dialogSurface,
@@ -164,15 +178,20 @@ ThemeData buildShowRunnerTheme() {
     ),
     inputDecorationTheme: InputDecorationTheme(
       filled: true,
-      fillColor: controlFill,
-      border: const OutlineInputBorder(
-        borderSide: BorderSide(color: ShowRunnerColors.surfaceBorder),
+      fillColor: const Color(0xff181b22),
+      isDense: true,
+      contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 11),
+      border: OutlineInputBorder(
+        borderRadius: BorderRadius.circular(4),
+        borderSide: const BorderSide(color: Color(0xff2c3140)),
       ),
-      enabledBorder: const OutlineInputBorder(
-        borderSide: BorderSide(color: ShowRunnerColors.surfaceBorder),
+      enabledBorder: OutlineInputBorder(
+        borderRadius: BorderRadius.circular(4),
+        borderSide: const BorderSide(color: Color(0xff2c3140)),
       ),
       focusedBorder: OutlineInputBorder(
-        borderSide: BorderSide(color: colorScheme.primary, width: 2),
+        borderRadius: BorderRadius.circular(4),
+        borderSide: const BorderSide(color: Color(0xff7c6df0), width: 1.5),
       ),
     ),
     navigationRailTheme: NavigationRailThemeData(

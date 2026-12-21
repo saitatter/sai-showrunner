@@ -8,6 +8,7 @@
 - Add a right-click context menu on top workspace tabs with `Close This`, `Close Others` and `Close All` actions.
 
 ### Fixes
+- Flatten Material `Card` elevation/margins across the desktop theme into hairline-bordered studio panes, give dashboard panels an integrated header strip, and use flat divider-separated rows on `About` for a cleaner, less card-heavy desktop look.
 - Show pointer hand cursors on interactive buttons, add a distinct red hover highlight on Twitch tag delete icons, simplify the top system bar by removing `Edit` and `View` dropdowns, and redesign the `About` workspace.
 - Make button hover/pressed states clearly distinct across primary, secondary and icon buttons, and route Home's `Setup OBS` and OBS card actions directly to the dedicated `Integrations → OBS` workspace instead of the raw `Resources` page.
 - Refine global desktop styling in `ThemeData`: replace large 28px dialog/card corners with crisp 6–8px studio corners, tone down primary filled buttons to a cohesive muted violet with white text, and give secondary/Cancel buttons a subtle dark surface fill and border.
