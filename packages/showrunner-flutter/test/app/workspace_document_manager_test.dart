@@ -41,6 +41,22 @@ void main() {
     expect(manager.closeOthers(), isFalse);
   });
 
+  test('closes others around an explicit tab and closes all to Home', () {
+    final manager = WorkspaceDocumentManager(
+      initial: [WorkspaceIds.graph, WorkspaceIds.profiles, WorkspaceIds.about],
+    );
+    manager.select(WorkspaceIds.graph);
+
+    expect(manager.closeOthers(WorkspaceIds.profiles), isTrue);
+    expect(manager.openWorkspaces, [WorkspaceIds.profiles]);
+    expect(manager.selectedWorkspace, WorkspaceIds.profiles);
+
+    expect(manager.closeAll(), isTrue);
+    expect(manager.openWorkspaces, [WorkspaceIds.home]);
+    expect(manager.selectedWorkspace, WorkspaceIds.home);
+    expect(manager.closeAll(), isFalse);
+  });
+
   test('reorders workspaces while preserving the active selection', () {
     final manager = WorkspaceDocumentManager(
       initial: [WorkspaceIds.graph, WorkspaceIds.profiles, WorkspaceIds.about],

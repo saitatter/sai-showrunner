@@ -27,28 +27,28 @@ extension _ShowrunnerDocumentCommands on _ShowRunnerPageState {
     unawaited(_persistNavigation());
   }
 
-  Future<void> _closeOtherTabs() async {
-    final selected = _workspaceDocuments.selectedWorkspace;
+  Future<void> _closeOtherTabs([WorkspaceId? keep]) async {
+    final target = keep ?? _workspaceDocuments.selectedWorkspace;
     if (!_workspaceDocuments.canCloseOthers) return;
-    if (selected != WorkspaceIds.graph &&
+    if (target != WorkspaceIds.graph &&
         _activeAutomationFile != null &&
         _graphEditor.isDirty &&
         !await _confirmAutomationClose()) {
       return;
     }
-    if (selected != WorkspaceIds.profiles &&
+    if (target != WorkspaceIds.profiles &&
         _workspaceDocuments.openWorkspaces.contains(WorkspaceIds.profiles) &&
         !await _profileWorkspaceController.confirmClose()) {
       return;
     }
     for (final workspace in _workspaceDocuments.openWorkspaces.where(
-      (item) => item != selected,
+      (item) => item != target,
     )) {
       final id = WorkspaceIds.overlayResourceId(workspace);
       if (id != null && !await _confirmOverlayClose(id)) return;
     }
     final otherStreamPlanIds = _workspaceDocuments.openWorkspaces
-        .where((workspace) => workspace != selected)
+        .where((workspace) => workspace != target)
         .map(WorkspaceIds.streamPlanResourceId)
         .whereType<String>()
         .where((id) => _streamPlanDocuments.dirty[id] == true)
@@ -56,11 +56,39 @@ extension _ShowrunnerDocumentCommands on _ShowRunnerPageState {
     for (final id in otherStreamPlanIds) {
       if (!await _confirmStreamPlanClose(id)) return;
     }
-    if (!_workspaceDocuments.closeOthers()) return;
-    _overlayDocuments.retainOnly(WorkspaceIds.overlayResourceId(selected));
-    _streamPlanDocuments.retainOnly(
-      WorkspaceIds.streamPlanResourceId(selected),
-    );
+    if (!_workspaceDocuments.closeOthers(target)) return;
+    _overlayDocuments.retainOnly(WorkspaceIds.overlayResourceId(target));
+    _streamPlanDocuments.retainOnly(WorkspaceIds.streamPlanResourceId(target));
+    _updatePageState(() {});
+    unawaited(_persistNavigation());
+  }
+
+  Future<void> _closeAllTabs() async {
+    if (_workspaceDocuments.openWorkspaces.contains(WorkspaceIds.graph) &&
+        _activeAutomationFile != null &&
+        _graphEditor.isDirty &&
+        !await _confirmAutomationClose()) {
+      return;
+    }
+    if (_workspaceDocuments.openWorkspaces.contains(WorkspaceIds.profiles) &&
+        !await _profileWorkspaceController.confirmClose()) {
+      return;
+    }
+    for (final workspace in _workspaceDocuments.openWorkspaces) {
+      final id = WorkspaceIds.overlayResourceId(workspace);
+      if (id != null && !await _confirmOverlayClose(id)) return;
+    }
+    final streamPlanIds = _workspaceDocuments.openWorkspaces
+        .map(WorkspaceIds.streamPlanResourceId)
+        .whereType<String>()
+        .where((id) => _streamPlanDocuments.dirty[id] == true)
+        .toList();
+    for (final id in streamPlanIds) {
+      if (!await _confirmStreamPlanClose(id)) return;
+    }
+    if (!_workspaceDocuments.closeAll()) return;
+    _overlayDocuments.retainOnly(null);
+    _streamPlanDocuments.retainOnly(null);
     _updatePageState(() {});
     unawaited(_persistNavigation());
   }

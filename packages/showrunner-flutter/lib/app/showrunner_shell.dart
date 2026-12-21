@@ -139,6 +139,8 @@ class ShowRunnerShell extends StatelessWidget {
                         streamPlanDirty: resources.streamPlanDirty,
                         onSelected: navigation.onTabSelected ?? (_) {},
                         onClosed: navigation.onTabClosed ?? (_) {},
+                        onCloseOthers: navigation.onCloseOtherTabs ?? (_) {},
+                        onCloseAll: navigation.onCloseAllTabs ?? () {},
                         onReordered: navigation.onTabReordered ?? (_, _) {},
                       ),
                       Expanded(
@@ -280,6 +282,8 @@ class _WorkspaceTabBar extends StatefulWidget {
     required this.streamPlanDirty,
     required this.onSelected,
     required this.onClosed,
+    required this.onCloseOthers,
+    required this.onCloseAll,
     required this.onReordered,
   });
 
@@ -294,6 +298,8 @@ class _WorkspaceTabBar extends StatefulWidget {
   final Map<String, bool> streamPlanDirty;
   final ValueChanged<WorkspaceId> onSelected;
   final FutureOr<void> Function(WorkspaceId) onClosed;
+  final FutureOr<void> Function(WorkspaceId) onCloseOthers;
+  final FutureOr<void> Function() onCloseAll;
   final void Function(int oldPosition, int newPosition) onReordered;
 
   @override
@@ -410,8 +416,14 @@ class _WorkspaceTabBarState extends State<_WorkspaceTabBar> {
                       (streamPlanId != null &&
                           (widget.streamPlanDirty[streamPlanId] ?? false)),
                   canClose: widget.tabs.length > 1,
+                  canCloseAll:
+                      widget.tabs.length > 1 ||
+                      (widget.tabs.length == 1 &&
+                          widget.tabs.first != WorkspaceIds.home),
                   onSelected: widget.onSelected,
                   onClosed: widget.onClosed,
+                  onCloseOthers: widget.onCloseOthers,
+                  onCloseAll: widget.onCloseAll,
                 ),
               );
             },
@@ -422,6 +434,8 @@ class _WorkspaceTabBarState extends State<_WorkspaceTabBar> {
   }
 }
 
+enum _WorkspaceTabMenuAction { closeThis, closeOthers, closeAll }
+
 class _WorkspaceTab extends StatelessWidget {
   const _WorkspaceTab({
     required this.workspace,
@@ -429,8 +443,11 @@ class _WorkspaceTab extends StatelessWidget {
     required this.selected,
     required this.dirty,
     required this.canClose,
+    required this.canCloseAll,
     required this.onSelected,
     required this.onClosed,
+    required this.onCloseOthers,
+    required this.onCloseAll,
   });
 
   final WorkspaceId workspace;
@@ -438,62 +455,112 @@ class _WorkspaceTab extends StatelessWidget {
   final bool selected;
   final bool dirty;
   final bool canClose;
+  final bool canCloseAll;
   final ValueChanged<WorkspaceId> onSelected;
   final FutureOr<void> Function(WorkspaceId) onClosed;
+  final FutureOr<void> Function(WorkspaceId) onCloseOthers;
+  final FutureOr<void> Function() onCloseAll;
+
+  Future<void> _showContextMenu(
+    BuildContext context,
+    Offset globalPosition,
+  ) async {
+    final overlay = Overlay.of(context).context.findRenderObject() as RenderBox;
+    final action = await showMenu<_WorkspaceTabMenuAction>(
+      context: context,
+      position: RelativeRect.fromRect(
+        Rect.fromLTWH(globalPosition.dx, globalPosition.dy, 0, 0),
+        Offset.zero & overlay.size,
+      ),
+      items: [
+        PopupMenuItem<_WorkspaceTabMenuAction>(
+          value: _WorkspaceTabMenuAction.closeThis,
+          enabled: canClose,
+          child: const Text('Close This'),
+        ),
+        PopupMenuItem<_WorkspaceTabMenuAction>(
+          value: _WorkspaceTabMenuAction.closeOthers,
+          enabled: canClose,
+          child: const Text('Close Others'),
+        ),
+        PopupMenuItem<_WorkspaceTabMenuAction>(
+          value: _WorkspaceTabMenuAction.closeAll,
+          enabled: canCloseAll,
+          child: const Text('Close All'),
+        ),
+      ],
+    );
+    switch (action) {
+      case _WorkspaceTabMenuAction.closeThis:
+        await onClosed(workspace);
+      case _WorkspaceTabMenuAction.closeOthers:
+        await onCloseOthers(workspace);
+      case _WorkspaceTabMenuAction.closeAll:
+        await onCloseAll();
+      case null:
+        break;
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
     final colorScheme = Theme.of(context).colorScheme;
     final borderColor = ShowRunnerColors.surfaceBorder;
-    return SizedBox(
-      height: ShowRunnerSpacing.controlHeight,
-      child: Material(
-        color: selected ? ShowRunnerColors.surfaceD : ShowRunnerColors.surfaceB,
-        child: InkWell(
-          onTap: () => onSelected(workspace),
-          child: Container(
-            decoration: BoxDecoration(
-              border: Border(
-                left: BorderSide(color: borderColor),
-                right: BorderSide(color: borderColor),
-                top: BorderSide(
-                  color: selected ? colorScheme.primary : borderColor,
-                  width: selected ? 2 : 1,
+    return GestureDetector(
+      onSecondaryTapUp: (details) =>
+          unawaited(_showContextMenu(context, details.globalPosition)),
+      child: SizedBox(
+        height: ShowRunnerSpacing.controlHeight,
+        child: Material(
+          color: selected
+              ? ShowRunnerColors.surfaceD
+              : ShowRunnerColors.surfaceB,
+          child: InkWell(
+            onTap: () => onSelected(workspace),
+            child: Container(
+              decoration: BoxDecoration(
+                border: Border(
+                  left: BorderSide(color: borderColor),
+                  right: BorderSide(color: borderColor),
+                  top: BorderSide(
+                    color: selected ? colorScheme.primary : borderColor,
+                    width: selected ? 2 : 1,
+                  ),
+                  bottom: selected
+                      ? BorderSide.none
+                      : BorderSide(color: borderColor, width: 2),
                 ),
-                bottom: selected
-                    ? BorderSide.none
-                    : BorderSide(color: borderColor, width: 2),
               ),
-            ),
-            padding: const EdgeInsets.only(left: 14, right: 4),
-            child: Row(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Icon(descriptor.icon, size: 17),
-                const SizedBox(width: 8),
-                Text(descriptor.title),
-                if (dirty) ...[
-                  const SizedBox(width: 7),
-                  Semantics(
-                    label: 'Unsaved changes',
-                    child: DecoratedBox(
-                      decoration: BoxDecoration(
-                        color: colorScheme.primary,
-                        shape: BoxShape.circle,
+              padding: const EdgeInsets.only(left: 14, right: 4),
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Icon(descriptor.icon, size: 17),
+                  const SizedBox(width: 8),
+                  Text(descriptor.title),
+                  if (dirty) ...[
+                    const SizedBox(width: 7),
+                    Semantics(
+                      label: 'Unsaved changes',
+                      child: DecoratedBox(
+                        decoration: BoxDecoration(
+                          color: colorScheme.primary,
+                          shape: BoxShape.circle,
+                        ),
+                        child: const SizedBox(width: 8, height: 8),
                       ),
-                      child: const SizedBox(width: 8, height: 8),
                     ),
-                  ),
+                  ],
+                  if (canClose)
+                    SrIconButton(
+                      tooltip: 'Close ${descriptor.title} tab',
+                      icon: const Icon(Icons.close, size: 16),
+                      visualDensity: VisualDensity.compact,
+                      onPressed: () => onClosed(workspace),
+                    ),
+                  if (!canClose) const SizedBox(width: 10),
                 ],
-                if (canClose)
-                  SrIconButton(
-                    tooltip: 'Close ${descriptor.title} tab',
-                    icon: const Icon(Icons.close, size: 16),
-                    visualDensity: VisualDensity.compact,
-                    onPressed: () => onClosed(workspace),
-                  ),
-                if (!canClose) const SizedBox(width: 10),
-              ],
+              ),
             ),
           ),
         ),

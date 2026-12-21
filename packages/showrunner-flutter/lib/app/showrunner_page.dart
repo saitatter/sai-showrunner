@@ -392,6 +392,8 @@ class _ShowRunnerPageState extends State<ShowRunnerPage> with WindowListener {
           onDestinationSelected: _openDestination,
           onTabSelected: _selectTab,
           onTabClosed: _closeTab,
+          onCloseOtherTabs: _closeOtherTabs,
+          onCloseAllTabs: _closeAllTabs,
           onTabReordered: _reorderTab,
           selectedPluginId: _navigation.selectedPluginId,
           onPluginSelected: (pluginId) =>

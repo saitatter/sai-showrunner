@@ -62,13 +62,27 @@ final class WorkspaceDocumentManager {
     return true;
   }
 
-  bool closeOthers() {
-    if (!canClose || !_openWorkspaces.contains(_selectedWorkspace)) {
+  bool closeOthers([WorkspaceId? keep]) {
+    final target = keep ?? _selectedWorkspace;
+    if (!canClose || !_openWorkspaces.contains(target)) {
       return false;
     }
     _openWorkspaces
       ..clear()
-      ..add(_selectedWorkspace);
+      ..add(target);
+    _selectedWorkspace = target;
+    return true;
+  }
+
+  /// Closes every open tab and returns to [fallback] so one workspace remains.
+  bool closeAll({WorkspaceId fallback = WorkspaceIds.home}) {
+    if (_openWorkspaces.length == 1 && _openWorkspaces.first == fallback) {
+      return false;
+    }
+    _openWorkspaces
+      ..clear()
+      ..add(fallback);
+    _selectedWorkspace = fallback;
     return true;
   }
 

@@ -3,6 +3,7 @@
 ## Unreleased
 
 ### Features
+- Add a right-click context menu on top workspace tabs with `Close This`, `Close Others` and `Close All` actions.
 
 ### Fixes
 - Use ShowRunner's own public Twitch OAuth Client ID registered for `http://localhost:17563/oauth/callback` instead of the legacy upstream CastMate Client ID, fixing `redirect_mismatch` errors during Twitch Channel and Bot sign-in.

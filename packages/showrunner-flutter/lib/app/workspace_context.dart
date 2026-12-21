@@ -103,6 +103,8 @@ final class WorkspaceNavigationState {
     required this.onDestinationSelected,
     this.onTabSelected,
     this.onTabClosed,
+    this.onCloseOtherTabs,
+    this.onCloseAllTabs,
     this.onTabReordered,
     this.selectedPluginId,
     this.onPluginSelected,
@@ -114,6 +116,8 @@ final class WorkspaceNavigationState {
   final ValueChanged<WorkspaceId> onDestinationSelected;
   final ValueChanged<WorkspaceId>? onTabSelected;
   final FutureOr<void> Function(WorkspaceId)? onTabClosed;
+  final FutureOr<void> Function(WorkspaceId)? onCloseOtherTabs;
+  final FutureOr<void> Function()? onCloseAllTabs;
   final void Function(int oldPosition, int newPosition)? onTabReordered;
   final String? selectedPluginId;
   final ValueChanged<String>? onPluginSelected;
