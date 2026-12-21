@@ -240,7 +240,6 @@ class _PluginPreferencesPanelState extends State<PluginPreferencesPanel> {
       return SwitchListTile(
         contentPadding: EdgeInsets.zero,
         title: Text(setting.displayName),
-        subtitle: Text(setting.id.value),
         value: value == true,
         onChanged: _savingPlugins.contains(plugin.id.value)
             ? null
@@ -250,7 +249,6 @@ class _PluginPreferencesPanelState extends State<PluginPreferencesPanel> {
     return PluginSettingTextField(
       definition: setting,
       controller: _controllers['${plugin.id.value}:${setting.id.value}']!,
-      showId: true,
       enabled: !_savingPlugins.contains(plugin.id.value),
     );
   }
