@@ -10,6 +10,7 @@
 #include <memory>
 #include <string>
 
+#include "tray_popup_menu.h"
 #include "win32_window.h"
 
 // A window that does nothing but host a Flutter view.
@@ -35,6 +36,9 @@ class FlutterWindow : public Win32Window {
   void HandleInputMethod(
       const flutter::MethodCall<flutter::EncodableValue>& call,
       std::unique_ptr<flutter::MethodResult<flutter::EncodableValue>> result);
+  void HandleTrayMenuMethod(
+      const flutter::MethodCall<flutter::EncodableValue>& call,
+      std::unique_ptr<flutter::MethodResult<flutter::EncodableValue>> result);
   bool EnsureInputWindow();
   bool SendKeyInput(int virtual_key_code, bool pressed);
   bool SendMouseInput(const std::string& button, bool pressed);
@@ -51,10 +55,13 @@ class FlutterWindow : public Win32Window {
 
   std::unique_ptr<flutter::MethodChannel<flutter::EncodableValue>>
       input_method_channel_;
+  std::unique_ptr<flutter::MethodChannel<flutter::EncodableValue>>
+      tray_menu_channel_;
   std::unique_ptr<flutter::EventChannel<flutter::EncodableValue>>
       input_event_channel_;
   std::unique_ptr<flutter::EventSink<flutter::EncodableValue>>
       input_event_sink_;
+  TrayPopupMenu tray_popup_menu_;
   HWND input_window_ = nullptr;
   bool key_states_[256] = {};
 };

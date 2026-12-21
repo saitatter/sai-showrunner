@@ -1,9 +1,11 @@
 import 'dart:async';
 import 'dart:io';
 
+import 'package:flutter/services.dart';
 import 'package:tray_manager/tray_manager.dart';
 import 'package:window_manager/window_manager.dart';
 
+import '../design_system/tokens/colors.dart';
 import 'workspace_registry.dart';
 
 /// Owns the Windows tray icon and keeps tray actions outside the page widget.
@@ -15,6 +17,10 @@ final class ShowRunnerTrayController with TrayListener {
     this.onOpenWorkspace,
     this.onOpenLogsFolder,
   });
+
+  static const MethodChannel _trayMenuChannel = MethodChannel(
+    'showrunner/tray_menu',
+  );
 
   final Future<void> Function() onShowRequested;
   final Future<void> Function() onExitRequested;
@@ -39,31 +45,59 @@ final class ShowRunnerTrayController with TrayListener {
     await trayManager.setIcon('assets/app_icon.ico');
     _hasIcon = true;
     await trayManager.setToolTip('ShowRunner');
-    await trayManager.setContextMenu(
-      Menu(
-        items: [
-          MenuItem(key: 'show', label: 'Show ShowRunner'),
-          MenuItem(key: 'hide', label: 'Hide to Tray'),
-          MenuItem.separator(),
-          if (onOpenWorkspace != null) ...[
-            MenuItem(key: 'open.chat', label: 'Open Chat'),
-            MenuItem(key: 'open.graph', label: 'Open Automations'),
-            MenuItem(key: 'open.profiles', label: 'Open Profiles'),
-            MenuItem(key: 'open.plugins', label: 'Open Integrations'),
-            MenuItem(key: 'open.diagnostics', label: 'Open Diagnostics'),
-            MenuItem.separator(),
-          ],
-          if (onOpenLogsFolder != null) ...[
-            MenuItem(key: 'open.logs', label: 'Open Logs Folder'),
-            MenuItem.separator(),
-          ],
-          MenuItem(key: 'exit', label: 'Quit ShowRunner'),
-        ],
-      ),
-    );
+    await trayManager.setContextMenu(Menu(items: _fallbackMenuItems()));
     if (!_disposed) trayManager.addListener(this);
     _initialized = true;
   }
+
+  List<MenuItem> _fallbackMenuItems() => [
+    MenuItem(key: 'show', label: 'Show ShowRunner'),
+    MenuItem(key: 'hide', label: 'Hide to Tray'),
+    MenuItem.separator(),
+    if (onOpenWorkspace != null) ...[
+      MenuItem(key: 'open.chat', label: 'Open Chat'),
+      MenuItem(key: 'open.graph', label: 'Open Automations'),
+      MenuItem(key: 'open.profiles', label: 'Open Profiles'),
+      MenuItem(key: 'open.plugins', label: 'Open Integrations'),
+      MenuItem(key: 'open.diagnostics', label: 'Open Diagnostics'),
+      MenuItem.separator(),
+    ],
+    if (onOpenLogsFolder != null) ...[
+      MenuItem(key: 'open.logs', label: 'Open Logs Folder'),
+      MenuItem.separator(),
+    ],
+    MenuItem(key: 'exit', label: 'Quit ShowRunner'),
+  ];
+
+  List<Map<String, Object>> _themedMenuPayload() => [
+    {'key': 'show', 'label': 'Show ShowRunner'},
+    {'key': 'hide', 'label': 'Hide to Tray'},
+    {'separator': true},
+    if (onOpenWorkspace != null) ...[
+      {'key': 'open.chat', 'label': 'Open Chat'},
+      {'key': 'open.graph', 'label': 'Open Automations'},
+      {'key': 'open.profiles', 'label': 'Open Profiles'},
+      {'key': 'open.plugins', 'label': 'Open Integrations'},
+      {'key': 'open.diagnostics', 'label': 'Open Diagnostics'},
+      {'separator': true},
+    ],
+    if (onOpenLogsFolder != null) ...[
+      {'key': 'open.logs', 'label': 'Open Logs Folder'},
+      {'separator': true},
+    ],
+    {'key': 'exit', 'label': 'Quit ShowRunner', 'destructive': true},
+  ];
+
+  Map<String, int> _themedMenuColors() => {
+    'background': ShowRunnerColors.surfaceOverlay.toARGB32(),
+    'border': ShowRunnerColors.surfaceBorder.toARGB32(),
+    'hover': ShowRunnerColors.surfaceHover.toARGB32(),
+    'text': ShowRunnerColors.text.toARGB32(),
+    'textHover': ShowRunnerColors.primary.toARGB32(),
+    'destructive': ShowRunnerColors.error.toARGB32(),
+    'destructiveHover': 0x26FF9A9A,
+    'separator': ShowRunnerColors.surfaceBorder.toARGB32(),
+  };
 
   Future<void> dispose() {
     _disposed = true;
@@ -75,6 +109,13 @@ final class ShowRunnerTrayController with TrayListener {
       await _starting;
     } catch (_) {
       /* Initialization errors remain with the initialize caller. */
+    }
+    try {
+      await _trayMenuChannel.invokeMethod<void>('dismiss');
+    } on MissingPluginException {
+      // Native themed popup is unavailable in mocked/non-Windows contexts.
+    } catch (_) {
+      // Ignore shutdown dismissal errors.
     }
     trayManager.removeListener(this);
     if (_hasIcon) await trayManager.destroy();
@@ -89,12 +130,33 @@ final class ShowRunnerTrayController with TrayListener {
 
   @override
   void onTrayIconRightMouseDown() {
-    unawaited(trayManager.popUpContextMenu());
+    unawaited(_openContextMenu());
+  }
+
+  Future<void> _openContextMenu() async {
+    if (_disposed) return;
+    try {
+      final selectedKey = await _trayMenuChannel.invokeMethod<String>('show', {
+        'items': _themedMenuPayload(),
+        'theme': _themedMenuColors(),
+      });
+      if (!_disposed && selectedKey != null) {
+        _dispatchAction(selectedKey);
+      }
+      return;
+    } on MissingPluginException {
+      await trayManager.popUpContextMenu();
+    }
   }
 
   @override
   void onTrayMenuItemClick(MenuItem menuItem) {
-    switch (menuItem.key) {
+    final key = menuItem.key;
+    if (key != null) _dispatchAction(key);
+  }
+
+  void _dispatchAction(String key) {
+    switch (key) {
       case 'show':
         unawaited(onShowRequested());
       case 'hide':

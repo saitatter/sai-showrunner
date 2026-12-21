@@ -15,7 +15,32 @@ namespace {
 
 constexpr char kInputMethodChannel[] = "showrunner/input";
 constexpr char kInputEventChannel[] = "showrunner/input/events";
+constexpr char kTrayMenuMethodChannel[] = "showrunner/tray_menu";
 constexpr wchar_t kInputWindowClassName[] = L"SHOWRUNNER_INPUT_EVENT_WINDOW";
+
+std::wstring Utf16FromUtf8(const std::string& utf8) {
+  if (utf8.empty()) return L"";
+  const int needed = MultiByteToWideChar(
+      CP_UTF8, 0, utf8.data(), static_cast<int>(utf8.size()), nullptr, 0);
+  if (needed <= 0) return L"";
+  std::wstring result(static_cast<size_t>(needed), L'\0');
+  MultiByteToWideChar(CP_UTF8, 0, utf8.data(), static_cast<int>(utf8.size()),
+                      result.data(), needed);
+  return result;
+}
+
+uint32_t ReadColorField(const flutter::EncodableMap& map, const char* name,
+                        uint32_t fallback) {
+  const auto it = map.find(flutter::EncodableValue(std::string(name)));
+  if (it == map.end()) return fallback;
+  if (const auto* v = std::get_if<int32_t>(&it->second)) {
+    return static_cast<uint32_t>(*v);
+  }
+  if (const auto* v = std::get_if<int64_t>(&it->second)) {
+    return static_cast<uint32_t>(*v);
+  }
+  return fallback;
+}
 
 int CALLBACK CollectFontFamily(const LOGFONTW* font, const TEXTMETRICW*,
                               DWORD, LPARAM families) {
@@ -129,6 +154,10 @@ bool FlutterWindow::OnCreate() {
 }
 
 void FlutterWindow::OnDestroy() {
+  tray_popup_menu_.Dismiss();
+  if (tray_menu_channel_) {
+    tray_menu_channel_->SetMethodCallHandler(nullptr);
+  }
   if (input_event_channel_) {
     input_event_channel_->SetStreamHandler(nullptr);
   }
@@ -184,6 +213,108 @@ void FlutterWindow::SetupInputChannels() {
       messenger, kInputEventChannel, codec);
   input_event_channel_->SetStreamHandler(
       std::make_unique<InputEventStreamHandler>(this));
+
+  tray_menu_channel_ = std::make_unique<
+      flutter::MethodChannel<flutter::EncodableValue>>(
+      messenger, kTrayMenuMethodChannel, codec);
+  tray_menu_channel_->SetMethodCallHandler(
+      [this](
+          const flutter::MethodCall<flutter::EncodableValue>& call,
+          std::unique_ptr<flutter::MethodResult<flutter::EncodableValue>>
+              result) { HandleTrayMenuMethod(call, std::move(result)); });
+}
+
+void FlutterWindow::HandleTrayMenuMethod(
+    const flutter::MethodCall<flutter::EncodableValue>& call,
+    std::unique_ptr<flutter::MethodResult<flutter::EncodableValue>> result) {
+  if (call.method_name() == "dismiss") {
+    tray_popup_menu_.Dismiss();
+    result->Success();
+    return;
+  }
+  if (call.method_name() != "show") {
+    result->NotImplemented();
+    return;
+  }
+
+  const auto* args = call.arguments();
+  if (args == nullptr ||
+      !std::holds_alternative<flutter::EncodableMap>(*args)) {
+    result->Error("invalid_args", "Expected tray menu arguments map.");
+    return;
+  }
+  const auto& map = std::get<flutter::EncodableMap>(*args);
+
+  TrayPopupTheme theme;
+  if (const auto theme_it =
+          map.find(flutter::EncodableValue(std::string("theme")));
+      theme_it != map.end() &&
+      std::holds_alternative<flutter::EncodableMap>(theme_it->second)) {
+    const auto& t = std::get<flutter::EncodableMap>(theme_it->second);
+    theme.background = ReadColorField(t, "background", theme.background);
+    theme.border = ReadColorField(t, "border", theme.border);
+    theme.hover = ReadColorField(t, "hover", theme.hover);
+    theme.text = ReadColorField(t, "text", theme.text);
+    theme.text_hover = ReadColorField(t, "textHover", theme.text_hover);
+    theme.destructive = ReadColorField(t, "destructive", theme.destructive);
+    theme.destructive_hover =
+        ReadColorField(t, "destructiveHover", theme.destructive_hover);
+    theme.separator = ReadColorField(t, "separator", theme.separator);
+  }
+
+  std::vector<TrayPopupItem> items;
+  if (const auto items_it =
+          map.find(flutter::EncodableValue(std::string("items")));
+      items_it != map.end() &&
+      std::holds_alternative<flutter::EncodableList>(items_it->second)) {
+    for (const auto& entry :
+         std::get<flutter::EncodableList>(items_it->second)) {
+      if (!std::holds_alternative<flutter::EncodableMap>(entry)) continue;
+      const auto& item_map = std::get<flutter::EncodableMap>(entry);
+      TrayPopupItem item;
+      if (const auto sep_it =
+              item_map.find(flutter::EncodableValue(std::string("separator")));
+          sep_it != item_map.end() &&
+          std::holds_alternative<bool>(sep_it->second) &&
+          std::get<bool>(sep_it->second)) {
+        item.is_separator = true;
+        items.push_back(std::move(item));
+        continue;
+      }
+      if (const auto key_it =
+              item_map.find(flutter::EncodableValue(std::string("key")));
+          key_it != item_map.end() &&
+          std::holds_alternative<std::string>(key_it->second)) {
+        item.key = std::get<std::string>(key_it->second);
+      }
+      if (const auto label_it =
+              item_map.find(flutter::EncodableValue(std::string("label")));
+          label_it != item_map.end() &&
+          std::holds_alternative<std::string>(label_it->second)) {
+        item.label = Utf16FromUtf8(std::get<std::string>(label_it->second));
+      }
+      if (const auto dest_it = item_map.find(
+              flutter::EncodableValue(std::string("destructive")));
+          dest_it != item_map.end() &&
+          std::holds_alternative<bool>(dest_it->second)) {
+        item.is_destructive = std::get<bool>(dest_it->second);
+      }
+      if (!item.key.empty() && !item.label.empty()) {
+        items.push_back(std::move(item));
+      }
+    }
+  }
+
+  auto shared_result = std::shared_ptr<
+      flutter::MethodResult<flutter::EncodableValue>>(std::move(result));
+  tray_popup_menu_.Show(
+      GetHandle(), std::move(items), theme,
+      [shared_result](const std::string& selected_key) {
+        shared_result->Success(flutter::EncodableValue(selected_key));
+      },
+      [shared_result]() {
+        shared_result->Success(flutter::EncodableValue());
+      });
 }
 
 void FlutterWindow::HandleInputMethod(
