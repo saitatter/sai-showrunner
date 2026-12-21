@@ -196,6 +196,8 @@ class _ShowRunnerPageState extends State<ShowRunnerPage> with WindowListener {
       final tray = ShowRunnerTrayController(
         onShowRequested: _showWindow,
         onExitRequested: () => _handleWindowClose(forceClose: true),
+        onOpenWorkspace: _openDestination,
+        onOpenLogsFolder: _openLogFolder,
       );
       _tray = tray;
       unawaited(

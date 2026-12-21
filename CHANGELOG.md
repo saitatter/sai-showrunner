@@ -3,6 +3,7 @@
 ## Unreleased
 
 ### Features
+- Add a full Windows system-tray right-click menu (`Show ShowRunner`, `Hide to Tray`, quick navigation to `Chat`, `Automations`, `Profiles`, `Integrations`, `Diagnostics`, `Open Logs Folder`, and `Quit ShowRunner`) and fix right-click popup handling.
 - Add a right-click context menu on top workspace tabs with `Close This`, `Close Others` and `Close All` actions.
 
 ### Fixes
