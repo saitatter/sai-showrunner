@@ -308,7 +308,6 @@ class _WorkspaceTabBar extends StatefulWidget {
 
 class _WorkspaceTabBarState extends State<_WorkspaceTabBar> {
   final _scrollController = ScrollController();
-  final _tabKeys = <WorkspaceId, GlobalKey>{};
 
   @override
   void didUpdateWidget(covariant _WorkspaceTabBar oldWidget) {
@@ -316,35 +315,23 @@ class _WorkspaceTabBarState extends State<_WorkspaceTabBar> {
     if (oldWidget.selectedWorkspace != widget.selectedWorkspace) {
       _scheduleSelectedTabIntoView();
     }
-    _tabKeys.removeWhere((id, _) => !widget.tabs.contains(id));
   }
 
   void _scheduleSelectedTabIntoView() {
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted || !_scrollController.hasClients) return;
-      final selectedKey = _tabKeys[widget.selectedWorkspace];
-      final selectedContext = selectedKey?.currentContext;
       final selectedPosition = widget.tabs.indexOf(widget.selectedWorkspace);
-      if (selectedPosition == widget.tabs.length - 1) {
-        _scrollController.animateTo(
-          _scrollController.position.maxScrollExtent,
-          duration: const Duration(milliseconds: 180),
-          curve: Curves.easeOut,
-        );
-      } else if (selectedPosition == 0) {
-        _scrollController.animateTo(
-          0,
-          duration: const Duration(milliseconds: 180),
-          curve: Curves.easeOut,
-        );
-      } else if (selectedContext != null) {
-        Scrollable.ensureVisible(
-          selectedContext,
-          alignment: .5,
-          duration: const Duration(milliseconds: 180),
-          curve: Curves.easeOut,
-        );
-      }
+      if (selectedPosition < 0) return;
+      final maxExtent = _scrollController.position.maxScrollExtent;
+      if (maxExtent <= 0) return;
+      final targetOffset = widget.tabs.length <= 1
+          ? 0.0
+          : (selectedPosition / (widget.tabs.length - 1)) * maxExtent;
+      _scrollController.animateTo(
+        targetOffset.clamp(0.0, maxExtent),
+        duration: const Duration(milliseconds: 180),
+        curve: Curves.easeOut,
+      );
     });
   }
 
@@ -399,7 +386,7 @@ class _WorkspaceTabBarState extends State<_WorkspaceTabBar> {
                     )
                   : workspaceDescriptorFor(tab);
               return ReorderableDragStartListener(
-                key: _tabKeys.putIfAbsent(tab, GlobalKey.new),
+                key: ValueKey<WorkspaceId>(tab),
                 index: position,
                 child: _WorkspaceTab(
                   workspace: tab,
@@ -490,16 +477,17 @@ class _WorkspaceTab extends StatelessWidget {
         ),
       ],
     );
-    switch (action) {
-      case _WorkspaceTabMenuAction.closeThis:
-        await onClosed(workspace);
-      case _WorkspaceTabMenuAction.closeOthers:
-        await onCloseOthers(workspace);
-      case _WorkspaceTabMenuAction.closeAll:
-        await onCloseAll();
-      case null:
-        break;
-    }
+    if (action == null) return;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      switch (action) {
+        case _WorkspaceTabMenuAction.closeThis:
+          unawaited(Future<void>.sync(() => onClosed(workspace)));
+        case _WorkspaceTabMenuAction.closeOthers:
+          unawaited(Future<void>.sync(() => onCloseOthers(workspace)));
+        case _WorkspaceTabMenuAction.closeAll:
+          unawaited(Future<void>.sync(onCloseAll));
+      }
+    });
   }
 
   @override
