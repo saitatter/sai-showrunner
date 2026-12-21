@@ -32,6 +32,16 @@ ThemeData buildShowRunnerTheme() {
     ThemeData.dark(useMaterial3: true).textTheme,
   );
 
+  const buttonPrimaryBg = Color(0xff6b5ce7);
+  const buttonPrimaryFg = Color(0xffffffff);
+  const buttonSecondaryBg = Color(0xff252936);
+  const buttonSecondaryBorder = Color(0xff3e4559);
+  const buttonSecondaryFg = Color(0xffe4e8f2);
+  const buttonDisabledBg = Color(0xff262a35);
+  const buttonDisabledFg = Color(0xff7d859c);
+  const dialogSurface = Color(0xff181b22);
+  const dialogBorder = Color(0xff32384a);
+
   return ThemeData(
     brightness: Brightness.dark,
     colorScheme: colorScheme,
@@ -43,21 +53,59 @@ ThemeData buildShowRunnerTheme() {
     splashFactory: NoSplash.splashFactory,
     splashColor: Colors.transparent,
     focusColor: colorScheme.primary.withValues(alpha: 0.24),
+    dialogTheme: DialogThemeData(
+      backgroundColor: dialogSurface,
+      surfaceTintColor: Colors.transparent,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(8),
+        side: const BorderSide(color: dialogBorder),
+      ),
+    ),
+    cardTheme: CardThemeData(
+      surfaceTintColor: Colors.transparent,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(6),
+        side: const BorderSide(color: ShowRunnerColors.surfaceBorder),
+      ),
+    ),
+    popupMenuTheme: PopupMenuThemeData(
+      color: dialogSurface,
+      surfaceTintColor: Colors.transparent,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(6),
+        side: const BorderSide(color: dialogBorder),
+      ),
+    ),
     filledButtonTheme: FilledButtonThemeData(
       style: FilledButton.styleFrom(
+        backgroundColor: buttonPrimaryBg,
+        foregroundColor: buttonPrimaryFg,
+        disabledBackgroundColor: buttonDisabledBg,
+        disabledForegroundColor: buttonDisabledFg,
         splashFactory: NoSplash.splashFactory,
+        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(4)),
       ),
     ),
     outlinedButtonTheme: OutlinedButtonThemeData(
       style: OutlinedButton.styleFrom(
+        backgroundColor: buttonSecondaryBg,
+        foregroundColor: buttonSecondaryFg,
+        disabledForegroundColor: buttonDisabledFg,
+        side: const BorderSide(color: buttonSecondaryBorder),
         splashFactory: NoSplash.splashFactory,
+        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(4)),
       ),
     ),
     textButtonTheme: TextButtonThemeData(
       style: TextButton.styleFrom(
+        backgroundColor: buttonSecondaryBg,
+        foregroundColor: buttonSecondaryFg,
+        disabledForegroundColor: buttonDisabledFg,
+        side: const BorderSide(color: buttonSecondaryBorder),
         splashFactory: NoSplash.splashFactory,
+        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(4)),
       ),
     ),

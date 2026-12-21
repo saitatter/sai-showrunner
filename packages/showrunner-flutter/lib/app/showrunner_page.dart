@@ -577,7 +577,7 @@ class _ShowRunnerPageState extends State<ShowRunnerPage> with WindowListener {
           surfaceTintColor: Colors.transparent,
           clipBehavior: Clip.antiAlias,
           shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(18),
+            borderRadius: BorderRadius.circular(8),
             side: const BorderSide(color: Color(0xff343a4d)),
           ),
           insetPadding: const EdgeInsets.all(24),

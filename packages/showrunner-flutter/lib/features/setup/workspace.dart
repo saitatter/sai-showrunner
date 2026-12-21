@@ -434,7 +434,7 @@ class _SetupWorkspaceState extends State<SetupWorkspace> {
     return Container(
       decoration: BoxDecoration(
         color: _SetupPalette.panel,
-        borderRadius: BorderRadius.circular(14),
+        borderRadius: BorderRadius.circular(6),
         border: Border.all(color: _SetupPalette.panelBorder),
       ),
       child: Padding(
@@ -770,7 +770,7 @@ class _SetupWorkspaceState extends State<SetupWorkspace> {
     return Container(
       decoration: BoxDecoration(
         color: _SetupPalette.itemSurface,
-        borderRadius: BorderRadius.circular(12),
+        borderRadius: BorderRadius.circular(6),
         border: Border.all(
           color: authenticated
               ? _SetupPalette.success.withValues(alpha: 0.45)
@@ -899,7 +899,7 @@ class _SetupStatusBanner extends StatelessWidget {
     padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
     decoration: BoxDecoration(
       color: ready ? _SetupPalette.successSurface : _SetupPalette.infoSurface,
-      borderRadius: BorderRadius.circular(12),
+      borderRadius: BorderRadius.circular(6),
       border: Border.all(
         color: ready
             ? _SetupPalette.success.withValues(alpha: 0.45)
@@ -1042,7 +1042,7 @@ class _DoneStep extends StatelessWidget {
   Widget build(BuildContext context) => Container(
     decoration: BoxDecoration(
       color: _SetupPalette.panel,
-      borderRadius: BorderRadius.circular(14),
+      borderRadius: BorderRadius.circular(6),
       border: Border.all(color: _SetupPalette.panelBorder),
     ),
     child: Padding(
