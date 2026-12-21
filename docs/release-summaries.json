@@ -15,7 +15,13 @@
     ]
   },
   "Unreleased": {
-    "summary": []
+    "summary": [
+      "Sign in to Twitch Channel and Bot accounts out of the box using ShowRunner's own public Twitch OAuth Client ID registered for http://localhost:17563/oauth/callback."
+    ],
+    "highlights": [
+      "Fixed Twitch Channel & Bot OAuth sign-in",
+      "ShowRunner public Twitch OAuth Client ID"
+    ]
   },
   "v1.0.0": {
     "summary": [

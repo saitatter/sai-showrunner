@@ -5,6 +5,7 @@
 ### Features
 
 ### Fixes
+- Use ShowRunner's own public Twitch OAuth Client ID registered for `http://localhost:17563/oauth/callback` instead of the legacy upstream CastMate Client ID, fixing `redirect_mismatch` errors during Twitch Channel and Bot sign-in.
 
 ### Refactors
 

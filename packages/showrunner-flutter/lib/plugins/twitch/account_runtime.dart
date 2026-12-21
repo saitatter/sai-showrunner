@@ -19,9 +19,10 @@ typedef TwitchAccountAuthorizer =
 typedef TwitchIdentityLoader =
     Future<JsonMap> Function(String accessToken, String clientId);
 
-/// Public Twitch application client used by the reference desktop app.
+/// Public ShowRunner Twitch application client ID (registered with
+/// `http://localhost:17563/oauth/callback`).
 /// Twitch's implicit flow does not require users to provide an app secret.
-const twitchPublicClientId = 'qnybd4aoxlom3u3wjbsstsp5yd2sdl';
+const twitchPublicClientId = 'g2l2srew0pu08cdk8zdu7lrw8abwbo';
 
 /// Signs in and persists one of the reference Twitch account resources.
 ///
