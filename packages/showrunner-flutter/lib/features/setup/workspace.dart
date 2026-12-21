@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import '../../persistence/document_revision.dart';
 import '../../schema/identifiers.dart';
 import '../../components/data_inputs/numeric_input_formatter.dart';
@@ -8,6 +10,7 @@ import '../../design_system/brand_icons.dart';
 import '../../schema/resource.dart';
 import '../../plugins/twitch/account_runtime.dart';
 import '../../plugins/youtube/auth_service.dart';
+import '../../services/oauth_token.dart';
 import '../../services/showrunner_data_service.dart';
 import 'obs_setup_persistence.dart';
 
@@ -50,12 +53,25 @@ class _SetupWorkspaceState extends State<SetupWorkspace> {
   Future<List<ResourceData?>>? _twitchAccountsFuture;
   bool _twitchAccountsReady = false;
   String? _twitchAccountBusy;
+  Completer<void>? _twitchAuthCancel;
   Object? _twitchAccountError;
   bool _youtubeAuthBusy = false;
+  Completer<void>? _youtubeAuthCancel;
   Object? _youtubeAuthError;
 
   String get _pluginId => _steps[_stepIndex];
   bool get _isDone => _pluginId == 'done';
+
+  void _cancelPendingOAuth() {
+    if (_twitchAuthCancel != null && !_twitchAuthCancel!.isCompleted) {
+      _twitchAuthCancel!.complete();
+    }
+    _twitchAuthCancel = null;
+    if (_youtubeAuthCancel != null && !_youtubeAuthCancel!.isCompleted) {
+      _youtubeAuthCancel!.complete();
+    }
+    _youtubeAuthCancel = null;
+  }
 
   @override
   void initState() {
@@ -65,6 +81,7 @@ class _SetupWorkspaceState extends State<SetupWorkspace> {
 
   @override
   void dispose() {
+    _cancelPendingOAuth();
     _clientIdController.dispose();
     _clientSecretController.dispose();
     _hostController.dispose();
@@ -168,6 +185,9 @@ class _SetupWorkspaceState extends State<SetupWorkspace> {
   }
 
   Future<void> _signInTwitchAccount(String accountId) async {
+    _cancelPendingOAuth();
+    final cancel = Completer<void>();
+    _twitchAuthCancel = cancel;
     setState(() {
       _twitchAccountBusy = accountId;
       _twitchAccountError = null;
@@ -184,16 +204,38 @@ class _SetupWorkspaceState extends State<SetupWorkspace> {
       _settings['twitch'] = current;
       await TwitchAccountAuthService(
         dataService: widget.dataService,
-      ).authorizeAccount(accountId);
+      ).authorizeAccount(accountId, cancel: cancel.future);
       _reloadTwitchAccounts();
+    } on OAuthAuthorizationCancelledException {
+      // User cancelled waiting for the browser callback.
     } catch (error) {
       if (mounted) setState(() => _twitchAccountError = error);
     } finally {
-      if (mounted) setState(() => _twitchAccountBusy = null);
+      if (identical(_twitchAuthCancel, cancel)) {
+        _twitchAuthCancel = null;
+      }
+      if (mounted && _twitchAccountBusy == accountId) {
+        setState(() => _twitchAccountBusy = null);
+      }
+    }
+  }
+
+  void _cancelTwitchSignIn() {
+    if (_twitchAuthCancel != null && !_twitchAuthCancel!.isCompleted) {
+      _twitchAuthCancel!.complete();
+    }
+    if (mounted) {
+      setState(() {
+        _twitchAccountBusy = null;
+        _twitchAccountError = null;
+      });
     }
   }
 
   Future<void> _connectYouTube() async {
+    _cancelPendingOAuth();
+    final cancel = Completer<void>();
+    _youtubeAuthCancel = cancel;
     setState(() {
       _youtubeAuthBusy = true;
       _youtubeAuthError = null;
@@ -210,13 +252,30 @@ class _SetupWorkspaceState extends State<SetupWorkspace> {
       _settingsRevisions['youtube'] = DocumentRevision.of(current);
       final connected = await YouTubeAuthService(
         dataService: widget.dataService,
-      ).connect();
+      ).connect(cancel: cancel.future);
       _settings['youtube'] = connected;
       _settingsRevisions['youtube'] = DocumentRevision.of(connected);
+    } on OAuthAuthorizationCancelledException {
+      // User cancelled waiting for the browser callback.
     } catch (error) {
       if (mounted) setState(() => _youtubeAuthError = error);
     } finally {
+      if (identical(_youtubeAuthCancel, cancel)) {
+        _youtubeAuthCancel = null;
+      }
       if (mounted) setState(() => _youtubeAuthBusy = false);
+    }
+  }
+
+  void _cancelYouTubeSignIn() {
+    if (_youtubeAuthCancel != null && !_youtubeAuthCancel!.isCompleted) {
+      _youtubeAuthCancel!.complete();
+    }
+    if (mounted) {
+      setState(() {
+        _youtubeAuthBusy = false;
+        _youtubeAuthError = null;
+      });
     }
   }
 
@@ -302,6 +361,7 @@ class _SetupWorkspaceState extends State<SetupWorkspace> {
 
   Future<void> _skip() async {
     if (_stepIndex >= _steps.length - 1) return;
+    _cancelPendingOAuth();
     setState(() => _stepIndex++);
     if (_isDone) {
       await _markComplete();
@@ -549,8 +609,26 @@ class _SetupWorkspaceState extends State<SetupWorkspace> {
                             child: CircularProgressIndicator(strokeWidth: 2),
                           )
                         : const Icon(Icons.login),
-                    label: const Text('Connect YouTube'),
+                    label: Text(
+                      _youtubeAuthBusy
+                          ? 'Waiting for browser...'
+                          : 'Connect YouTube',
+                    ),
                   ),
+                  if (_youtubeAuthBusy) ...[
+                    const SizedBox(width: 8),
+                    OutlinedButton.icon(
+                      style: OutlinedButton.styleFrom(
+                        foregroundColor: _SetupPalette.textPrimary,
+                        side: const BorderSide(
+                          color: _SetupPalette.controlBorder,
+                        ),
+                      ),
+                      onPressed: _cancelYouTubeSignIn,
+                      icon: const Icon(Icons.close, size: 16),
+                      label: const Text('Cancel'),
+                    ),
+                  ],
                   const SizedBox(width: 12),
                   if (_youtubeReady)
                     const Text(
@@ -599,6 +677,7 @@ class _SetupWorkspaceState extends State<SetupWorkspace> {
                     onPressed: _saving
                         ? null
                         : () {
+                            _cancelPendingOAuth();
                             setState(() => _stepIndex--);
                             _loadStep();
                           },
@@ -733,34 +812,43 @@ class _SetupWorkspaceState extends State<SetupWorkspace> {
                   : _SetupPalette.textSecondary,
             ),
           ),
-          trailing: OutlinedButton.icon(
-            style: OutlinedButton.styleFrom(
-              foregroundColor: authenticated
-                  ? _SetupPalette.textPrimary
-                  : Theme.of(context).colorScheme.primary,
-              backgroundColor: authenticated
-                  ? Colors.transparent
-                  : Theme.of(
-                      context,
-                    ).colorScheme.primary.withValues(alpha: 0.1),
-              side: BorderSide(
-                color: authenticated
-                    ? _SetupPalette.controlBorder
-                    : Theme.of(
-                        context,
-                      ).colorScheme.primary.withValues(alpha: 0.55),
-              ),
-            ),
-            onPressed: busy ? null : () => _signInTwitchAccount(accountId),
-            icon: busy
-                ? const SizedBox(
-                    width: 16,
-                    height: 16,
+          trailing: busy
+              ? OutlinedButton.icon(
+                  style: OutlinedButton.styleFrom(
+                    foregroundColor: _SetupPalette.textPrimary,
+                    backgroundColor: _SetupPalette.disabledSurface,
+                    side: const BorderSide(color: _SetupPalette.controlBorder),
+                  ),
+                  onPressed: _cancelTwitchSignIn,
+                  icon: const SizedBox(
+                    width: 14,
+                    height: 14,
                     child: CircularProgressIndicator(strokeWidth: 2),
-                  )
-                : const Icon(Icons.login, size: 18),
-            label: Text(authenticated ? 'Sign in again' : 'Sign in'),
-          ),
+                  ),
+                  label: const Text('Cancel'),
+                )
+              : OutlinedButton.icon(
+                  style: OutlinedButton.styleFrom(
+                    foregroundColor: authenticated
+                        ? _SetupPalette.textPrimary
+                        : Theme.of(context).colorScheme.primary,
+                    backgroundColor: authenticated
+                        ? Colors.transparent
+                        : Theme.of(
+                            context,
+                          ).colorScheme.primary.withValues(alpha: 0.1),
+                    side: BorderSide(
+                      color: authenticated
+                          ? _SetupPalette.controlBorder
+                          : Theme.of(
+                              context,
+                            ).colorScheme.primary.withValues(alpha: 0.55),
+                    ),
+                  ),
+                  onPressed: () => _signInTwitchAccount(accountId),
+                  icon: const Icon(Icons.login, size: 18),
+                  label: Text(authenticated ? 'Sign in again' : 'Sign in'),
+                ),
         ),
       ),
     );

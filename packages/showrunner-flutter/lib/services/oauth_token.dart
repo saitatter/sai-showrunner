@@ -91,6 +91,13 @@ final class OAuthCallbackResult {
   final String state;
 }
 
+final class OAuthAuthorizationCancelledException implements Exception {
+  const OAuthAuthorizationCancelledException();
+
+  @override
+  String toString() => 'OAuth authorization cancelled.';
+}
+
 final class OAuthAuthorizationFlow {
   const OAuthAuthorizationFlow({this.httpServerFactory = _bindLoopback});
 
@@ -106,11 +113,21 @@ final class OAuthAuthorizationFlow {
     String callbackPath = '/oauth/callback',
     String callbackHost = '127.0.0.1',
     Duration timeout = const Duration(minutes: 5),
+    Future<void>? cancel,
   }) async {
     if (!const {'127.0.0.1', 'localhost'}.contains(callbackHost)) {
       throw ArgumentError('OAuth callbackHost must be a loopback hostname.');
     }
     final server = await httpServerFactory();
+    var cancelled = false;
+    if (cancel != null) {
+      unawaited(
+        cancel.whenComplete(() {
+          cancelled = true;
+          unawaited(server.close(force: true));
+        }),
+      );
+    }
     final redirectUri = Uri(
       scheme: 'http',
       host: callbackHost,
@@ -124,6 +141,7 @@ final class OAuthAuthorizationFlow {
         request.state,
         callbackPath,
         timeout,
+        isCancelled: () => cancelled,
       );
       // Observe both futures immediately: cancelling the listener while the
       // browser opener is pending must not leak a callback error to the zone.
@@ -133,6 +151,7 @@ final class OAuthAuthorizationFlow {
           () => openAuthorizationUrl(request.authorizationUrl),
         ).then<OAuthCallbackResult?>((_) => null),
       ], eagerError: true);
+      if (cancelled) throw const OAuthAuthorizationCancelledException();
       final result = results.first!;
       return await tokenClient.exchangeCode(
         tokenEndpoint: tokenEndpoint,
@@ -151,8 +170,9 @@ final class OAuthAuthorizationFlow {
     HttpServer server,
     String expectedState,
     String callbackPath,
-    Duration timeout,
-  ) async {
+    Duration timeout, {
+    required bool Function() isCancelled,
+  }) async {
     try {
       await for (final request in server.timeout(timeout)) {
         if (request.uri.path != callbackPath) {
@@ -192,8 +212,10 @@ final class OAuthAuthorizationFlow {
         await response.close();
         return OAuthCallbackResult(code: code, state: expectedState);
       }
+      if (isCancelled()) throw const OAuthAuthorizationCancelledException();
       throw TimeoutException('OAuth authorization timed out.', timeout);
     } on TimeoutException {
+      if (isCancelled()) throw const OAuthAuthorizationCancelledException();
       rethrow;
     }
   }
@@ -219,8 +241,18 @@ final class OAuthImplicitAuthorizationFlow {
     required List<String> scopes,
     required Future<void> Function(Uri authorizationUrl) openAuthorizationUrl,
     Duration timeout = const Duration(minutes: 5),
+    Future<void>? cancel,
   }) async {
     final server = await httpServerFactory();
+    var cancelled = false;
+    if (cancel != null) {
+      unawaited(
+        cancel.whenComplete(() {
+          cancelled = true;
+          unawaited(server.close(force: true));
+        }),
+      );
+    }
     final redirectUri = Uri(
       scheme: 'http',
       host: Uri.parse(twitchOAuthRedirectUrl).host,
@@ -239,9 +271,14 @@ final class OAuthImplicitAuthorizationFlow {
       },
     );
     try {
-      final token = _readCallback(server, state, timeout);
-      await openAuthorizationUrl(authorizationUrl);
-      return await token;
+      final results = await Future.wait<OAuthTokenSet?>([
+        _readCallback(server, state, timeout, isCancelled: () => cancelled),
+        Future<void>.sync(
+          () => openAuthorizationUrl(authorizationUrl),
+        ).then<OAuthTokenSet?>((_) => null),
+      ], eagerError: true);
+      if (cancelled) throw const OAuthAuthorizationCancelledException();
+      return results.first!;
     } finally {
       await server.close(force: true);
     }
@@ -250,8 +287,9 @@ final class OAuthImplicitAuthorizationFlow {
   Future<OAuthTokenSet> _readCallback(
     HttpServer server,
     String expectedState,
-    Duration timeout,
-  ) async {
+    Duration timeout, {
+    required bool Function() isCancelled,
+  }) async {
     try {
       await for (final request in server.timeout(timeout)) {
         if (request.uri.path != '/oauth/callback') {
@@ -299,8 +337,10 @@ final class OAuthImplicitAuthorizationFlow {
               : DateTime.now().add(Duration(seconds: expiresIn)),
         );
       }
+      if (isCancelled()) throw const OAuthAuthorizationCancelledException();
       throw TimeoutException('OAuth authorization timed out.', timeout);
     } on TimeoutException {
+      if (isCancelled()) throw const OAuthAuthorizationCancelledException();
       rethrow;
     }
   }

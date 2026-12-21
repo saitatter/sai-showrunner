@@ -55,7 +55,7 @@ final class YouTubeAuthService {
   final Future<void> Function(Uri url)? openAuthorizationUrl;
   final YouTubeProfileLoader? loadProfile;
 
-  Future<JsonMap> connect() async {
+  Future<JsonMap> connect({Future<void>? cancel}) async {
     final settings = await dataService.loadPluginSettings('youtube');
     final configuredClientId = settings['clientId']?.toString().trim() ?? '';
     final clientId = configuredClientId.isEmpty
@@ -90,6 +90,7 @@ final class YouTubeAuthService {
       clientId: clientId,
       clientSecret: clientSecret.isEmpty ? null : clientSecret,
       callbackPath: '/oauth/youtube/callback',
+      cancel: cancel,
     );
     final next = <String, dynamic>{
       ...settings,

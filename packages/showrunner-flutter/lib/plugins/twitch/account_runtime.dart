@@ -41,7 +41,10 @@ final class TwitchAccountAuthService {
   final TwitchIdentityLoader? loadIdentity;
   final Future<void> Function(Uri url)? openAuthorizationUrl;
 
-  Future<ResourceData> authorizeAccount(String accountId) async {
+  Future<ResourceData> authorizeAccount(
+    String accountId, {
+    Future<void>? cancel,
+  }) async {
     final normalizedId = _accountId(accountId);
     final settings = await dataService.loadPluginSettings('twitch');
     final configuredClientId = settings['clientId']?.toString().trim() ?? '';
@@ -51,7 +54,11 @@ final class TwitchAccountAuthService {
     final clientSecret = settings['clientSecret']?.toString().trim() ?? '';
     final scopes = normalizedId == 'bot' ? _botScopes : _channelScopes;
     final token = authorize == null
-        ? await _authorizeWithBrowser(clientId: clientId, scopes: scopes)
+        ? await _authorizeWithBrowser(
+            clientId: clientId,
+            scopes: scopes,
+            cancel: cancel,
+          )
         : await authorize!(
             clientId: clientId,
             clientSecret: clientSecret,
@@ -106,11 +113,13 @@ final class TwitchAccountAuthService {
   Future<OAuthTokenSet> _authorizeWithBrowser({
     required String clientId,
     required List<String> scopes,
+    Future<void>? cancel,
   }) => OAuthImplicitAuthorizationFlow().authorize(
     authorizationEndpoint: 'https://id.twitch.tv/oauth2/authorize',
     clientId: clientId,
     scopes: scopes,
     openAuthorizationUrl: openAuthorizationUrl ?? openOAuthUrlInBrowser,
+    cancel: cancel,
   );
 }
 

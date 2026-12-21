@@ -6,6 +6,7 @@
 - Add a right-click context menu on top workspace tabs with `Close This`, `Close Others` and `Close All` actions.
 
 ### Fixes
+- Allow cancelling pending Twitch and YouTube browser OAuth sign-ins directly from First-run setup (and release loopback callback servers immediately on cancel, Back, Skip or dialog close) instead of waiting for the 5-minute timeout when the browser tab is closed.
 - Improve First-run setup wizard visual contrast with distinct dark-slate surface layers, clearly visible step progress track and labels (`Twitch`, `YouTube`, `OBS Studio`, `Done`), bordered account cards and styled status callouts.
 - Use ShowRunner's own public Twitch OAuth Client ID registered for `http://localhost:17563/oauth/callback` instead of the legacy upstream CastMate Client ID, fixing `redirect_mismatch` errors during Twitch Channel and Bot sign-in.
 
