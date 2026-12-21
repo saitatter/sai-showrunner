@@ -30,7 +30,8 @@ class _ObsDashboardSectionState extends State<ObsDashboardSection> {
   @override
   void didUpdateWidget(covariant ObsDashboardSection oldWidget) {
     super.didUpdateWidget(oldWidget);
-    if (oldWidget.host.dataService != widget.host.dataService) {
+    if (oldWidget.host.dataService != widget.host.dataService ||
+        oldWidget.host.refreshRevision != widget.host.refreshRevision) {
       _connectionsFuture = _load();
     }
   }

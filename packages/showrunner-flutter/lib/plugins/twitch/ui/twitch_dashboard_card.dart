@@ -35,13 +35,21 @@ class _TwitchDashboardSectionState extends State<TwitchDashboardSection> {
   @override
   void initState() {
     super.initState();
-    _settingsFuture = _loadSettings();
     _installChannel();
+    _settingsFuture = _loadSettings(autoRefresh: widget.settingsLoader == null);
   }
 
-  Future<Map<String, dynamic>> _loadSettings() =>
-      widget.settingsLoader?.call() ??
-      loadTwitchChannelSettings(widget.host.dataService);
+  Future<Map<String, dynamic>> _loadSettings({bool autoRefresh = false}) async {
+    final settings =
+        await (widget.settingsLoader?.call() ??
+            loadTwitchChannelSettings(widget.host.dataService));
+    if (autoRefresh &&
+        mounted &&
+        settings['accessToken']?.toString().trim().isNotEmpty == true) {
+      unawaited(_channel.refresh());
+    }
+    return settings;
+  }
 
   void _installChannel() {
     final service = TwitchChannelInfoService(
@@ -53,9 +61,14 @@ class _TwitchDashboardSectionState extends State<TwitchDashboardSection> {
   @override
   void didUpdateWidget(covariant TwitchDashboardSection oldWidget) {
     super.didUpdateWidget(oldWidget);
+    final refreshChanged =
+        oldWidget.host.refreshRevision != widget.host.refreshRevision;
     if (oldWidget.host.dataService != widget.host.dataService ||
-        oldWidget.settingsLoader != widget.settingsLoader) {
-      _settingsFuture = _loadSettings();
+        oldWidget.settingsLoader != widget.settingsLoader ||
+        refreshChanged) {
+      _settingsFuture = _loadSettings(
+        autoRefresh: refreshChanged || widget.settingsLoader == null,
+      );
     }
     if (oldWidget.host.dataService.userDirectory.absolute.path !=
         widget.host.dataService.userDirectory.absolute.path) {

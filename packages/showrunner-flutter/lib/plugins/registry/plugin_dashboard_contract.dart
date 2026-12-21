@@ -16,6 +16,7 @@ final class DartPluginDashboardContext {
     required this.registryFuture,
     required this.onOpenWorkspace,
     this.onOpenPlugin,
+    this.refreshRevision = 0,
   });
 
   final ShowRunnerDataService dataService;
@@ -23,6 +24,7 @@ final class DartPluginDashboardContext {
   final Future<DartPluginRegistry> registryFuture;
   final ValueChanged<WorkspaceId> onOpenWorkspace;
   final ValueChanged<String>? onOpenPlugin;
+  final int refreshRevision;
 
   void openPlugin(String pluginId) {
     final open = onOpenPlugin;

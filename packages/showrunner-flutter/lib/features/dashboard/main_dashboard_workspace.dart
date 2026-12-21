@@ -36,6 +36,8 @@ class MainDashboardWorkspace extends StatefulWidget {
     required this.onOpenWorkspace,
     this.onOpenPlugin,
     this.queuesLoader,
+    this.isActive = true,
+    this.catalogRevision = 0,
   });
 
   final ShowRunnerDataService dataService;
@@ -46,6 +48,8 @@ class MainDashboardWorkspace extends StatefulWidget {
   final ValueChanged<WorkspaceId> onOpenWorkspace;
   final ValueChanged<String>? onOpenPlugin;
   final Future<List<QueueCatalogEntry>> Function()? queuesLoader;
+  final bool isActive;
+  final int catalogRevision;
 
   @override
   State<MainDashboardWorkspace> createState() => _MainDashboardWorkspaceState();
@@ -60,6 +64,7 @@ final class _DashboardLoadResult {
 
 class _MainDashboardWorkspaceState extends State<MainDashboardWorkspace> {
   late Future<_DashboardLoadResult> _loadFuture;
+  int _refreshRevision = 0;
 
   @override
   void initState() {
@@ -86,7 +91,12 @@ class _MainDashboardWorkspaceState extends State<MainDashboardWorkspace> {
   @override
   void didUpdateWidget(MainDashboardWorkspace oldWidget) {
     super.didUpdateWidget(oldWidget);
-    if (oldWidget.dataService != widget.dataService ||
+    final becameActive = widget.isActive && !oldWidget.isActive;
+    final catalogChanged = widget.catalogRevision != oldWidget.catalogRevision;
+    if (becameActive || catalogChanged) {
+      _refreshRevision++;
+      _reload();
+    } else if (oldWidget.dataService != widget.dataService ||
         oldWidget.registryFuture != widget.registryFuture ||
         oldWidget.queuesLoader != widget.queuesLoader) {
       _reload();
@@ -119,6 +129,7 @@ class _MainDashboardWorkspaceState extends State<MainDashboardWorkspace> {
         registryFuture: widget.registryFuture,
         onOpenWorkspace: widget.onOpenWorkspace,
         onOpenPlugin: widget.onOpenPlugin,
+        refreshRevision: _refreshRevision,
       );
       final topWidgets = data.registry.dashboardWidgetsForSlot(
         DashboardCardSlot.top,

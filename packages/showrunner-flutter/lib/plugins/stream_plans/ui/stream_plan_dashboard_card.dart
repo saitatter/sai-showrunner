@@ -42,7 +42,8 @@ class _StreamPlanDashboardSectionState
   void didUpdateWidget(covariant StreamPlanDashboardSection oldWidget) {
     super.didUpdateWidget(oldWidget);
     if (oldWidget.host.dataService != widget.host.dataService ||
-        oldWidget.plansLoader != widget.plansLoader) {
+        oldWidget.plansLoader != widget.plansLoader ||
+        oldWidget.host.refreshRevision != widget.host.refreshRevision) {
       _plansFuture = _load();
     }
   }

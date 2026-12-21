@@ -17,4 +17,6 @@ Widget buildHomeWorkspace(BuildContext context, WorkspaceHostContext host) =>
         host.navigation.onPluginSelected?.call(pluginId);
         host.navigation.onDestinationSelected(WorkspaceIds.plugins);
       },
+      isActive: host.navigation.selectedWorkspace == WorkspaceIds.home,
+      catalogRevision: host.resources.projectCatalogRevision,
     );
