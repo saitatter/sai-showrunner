@@ -551,13 +551,27 @@ class _WorkspaceTab extends StatelessWidget {
                       ),
                     ),
                   ],
-                  if (canClose)
-                    SrIconButton(
-                      tooltip: 'Close ${descriptor.title} tab',
-                      icon: const Icon(Icons.close, size: 16),
-                      visualDensity: VisualDensity.compact,
-                      onPressed: () => onClosed(workspace),
+                  if (canClose) ...[
+                    const SizedBox(width: 6),
+                    Padding(
+                      padding: const EdgeInsets.only(right: 4),
+                      child: SizedBox(
+                        width: 22,
+                        height: 22,
+                        child: IconButton(
+                          tooltip: 'Close ${descriptor.title} tab',
+                          padding: EdgeInsets.zero,
+                          constraints: const BoxConstraints.tightFor(
+                            width: 22,
+                            height: 22,
+                          ),
+                          iconSize: 14,
+                          icon: const Icon(Icons.close),
+                          onPressed: () => onClosed(workspace),
+                        ),
+                      ),
                     ),
+                  ],
                   if (!canClose) const SizedBox(width: 10),
                 ],
               ),
