@@ -58,6 +58,19 @@ void registerCommonPluginUis(
     }
   }
 
+  final dashboardFactories =
+      <String, DartPluginDashboardContribution Function()>{
+        'obs': createObsDashboardContribution,
+        'twitch': createTwitchDashboardContribution,
+        'stream-plans': () =>
+            createStreamPlanDashboardContribution(runtime: streamPlans),
+      };
+  for (final entry in dashboardFactories.entries) {
+    if (registry.findPlugin(entry.key) != null) {
+      registry.registerDashboardWidget(entry.key, entry.value());
+    }
+  }
+
   for (final pluginId in const [
     'advss',
     'aitum',

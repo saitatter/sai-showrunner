@@ -2,16 +2,98 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 
-import '../../design_system/brand_icons.dart';
-import '../../plugins/registry/plugin_registry.dart';
-import '../../plugins/runtime/provider_event_workers.dart';
-import '../../plugins/twitch/channel_runtime.dart';
-import '../../schema/resource.dart';
-import '../../services/showrunner_data_service.dart';
-import '../../plugins/twitch/account_runtime.dart';
+import '../../../design_system/brand_icons.dart';
+import '../../../design_system/dashboard_card.dart';
+import '../../../design_system/workspace_notice.dart';
+import '../../../schema/resource.dart';
+import '../../../services/showrunner_data_service.dart';
+import '../../registry/plugin_dashboard_contract.dart';
+import '../../registry/plugin_registry.dart';
+import '../../runtime/provider_event_workers.dart';
+import '../account_runtime.dart';
+import '../channel_runtime.dart';
+import 'twitch_channel_view_controller.dart';
 
-import '../../design_system/workspace_notice.dart';
-import 'widgets.dart';
+class TwitchDashboardSection extends StatefulWidget {
+  const TwitchDashboardSection({
+    super.key,
+    required this.host,
+    this.settingsLoader,
+  });
+
+  final DartPluginDashboardContext host;
+  final Future<Map<String, dynamic>> Function()? settingsLoader;
+
+  @override
+  State<TwitchDashboardSection> createState() => _TwitchDashboardSectionState();
+}
+
+class _TwitchDashboardSectionState extends State<TwitchDashboardSection> {
+  late Future<Map<String, dynamic>> _settingsFuture;
+  late TwitchChannelViewController _channel;
+
+  @override
+  void initState() {
+    super.initState();
+    _settingsFuture = _loadSettings();
+    _installChannel();
+  }
+
+  Future<Map<String, dynamic>> _loadSettings() =>
+      widget.settingsLoader?.call() ??
+      loadTwitchChannelSettings(widget.host.dataService);
+
+  void _installChannel() {
+    final service = TwitchChannelInfoService(
+      dataService: widget.host.dataService,
+    );
+    _channel = TwitchChannelViewController(load: service.load);
+  }
+
+  @override
+  void didUpdateWidget(covariant TwitchDashboardSection oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.host.dataService != widget.host.dataService ||
+        oldWidget.settingsLoader != widget.settingsLoader) {
+      _settingsFuture = _loadSettings();
+    }
+    if (oldWidget.host.dataService.userDirectory.absolute.path !=
+        widget.host.dataService.userDirectory.absolute.path) {
+      _channel.dispose();
+      _installChannel();
+    }
+  }
+
+  @override
+  void dispose() {
+    _channel.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) => FutureBuilder<Map<String, dynamic>>(
+    future: _settingsFuture,
+    builder: (context, snapshot) {
+      final settings = snapshot.data ?? const <String, dynamic>{};
+      return ValueListenableBuilder<TwitchChannelView>(
+        valueListenable: _channel,
+        builder: (context, view, _) => TwitchDashboardCard(
+          key: ValueKey(widget.host.dataService.userDirectory.absolute.path),
+          settings: settings,
+          dataService: widget.host.dataService,
+          registryFuture: widget.host.registryFuture,
+          snapshot: view.snapshot,
+          error: view.failed
+              ? 'Channel details could not be refreshed. Check the connection and retry.'
+              : null,
+          loading: view.loading,
+          providerEvents: widget.host.providerEvents,
+          onRefresh: _channel.refresh,
+        ),
+      );
+    },
+  );
+}
 
 class TwitchDashboardCard extends StatefulWidget {
   const TwitchDashboardCard({

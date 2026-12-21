@@ -16,6 +16,7 @@
 - Use ShowRunner's own public Twitch OAuth Client ID registered for `http://localhost:17563/oauth/callback` instead of the legacy upstream CastMate Client ID, fixing `redirect_mismatch` errors during Twitch Channel and Bot sign-in.
 
 ### Refactors
+- Move provider dashboard cards (`ObsConnectionDashboardCard`, `TwitchDashboardCard`, `StreamPlanDashboardCard`) into their respective plugin UI modules (`lib/plugins/<provider>/ui/`) and contribute them through `FlutterPluginRegistry.registerDashboardWidget` so `MainDashboardWorkspace` stays completely plugin-agnostic.
 
 ### Docs
 

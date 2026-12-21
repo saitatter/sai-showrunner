@@ -2,14 +2,67 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 
-import '../../design_system/brand_icons.dart';
-import '../../design_system/tokens/tokens.dart';
-import '../../plugins/registry/plugin_registry.dart';
-import '../../plugins/stream_plans/manifest.dart';
-import '../../schema/resource.dart';
-import '../../schema/stream_plan.dart';
+import '../../../design_system/brand_icons.dart';
+import '../../../design_system/dashboard_card.dart';
+import '../../../design_system/tokens/tokens.dart';
+import '../../../schema/resource.dart';
+import '../../../schema/stream_plan.dart';
+import '../../registry/plugin_dashboard_contract.dart';
+import '../../registry/plugin_registry.dart';
+import '../manifest.dart';
 
-import 'widgets.dart';
+class StreamPlanDashboardSection extends StatefulWidget {
+  const StreamPlanDashboardSection({
+    super.key,
+    required this.host,
+    required this.runtime,
+    this.plansLoader,
+  });
+
+  final DartPluginDashboardContext host;
+  final DartStreamPlanRuntime? runtime;
+  final Future<List<ResourceData>> Function()? plansLoader;
+
+  @override
+  State<StreamPlanDashboardSection> createState() =>
+      _StreamPlanDashboardSectionState();
+}
+
+class _StreamPlanDashboardSectionState
+    extends State<StreamPlanDashboardSection> {
+  late Future<List<ResourceData>> _plansFuture;
+
+  @override
+  void initState() {
+    super.initState();
+    _plansFuture = _load();
+  }
+
+  @override
+  void didUpdateWidget(covariant StreamPlanDashboardSection oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.host.dataService != widget.host.dataService ||
+        oldWidget.plansLoader != widget.plansLoader) {
+      _plansFuture = _load();
+    }
+  }
+
+  Future<List<ResourceData>> _load() =>
+      widget.plansLoader?.call() ??
+      widget.host.dataService.storage
+          .resource(const ResourceTypeId('StreamPlan'))
+          .list();
+
+  @override
+  Widget build(BuildContext context) => FutureBuilder<List<ResourceData>>(
+    future: _plansFuture,
+    builder: (context, snapshot) => StreamPlanDashboardCard(
+      plans: snapshot.data ?? const <ResourceData>[],
+      runtime: widget.runtime,
+      registryFuture: widget.host.registryFuture,
+    ),
+  );
+}
 
 class StreamPlanDashboardCard extends StatefulWidget {
   const StreamPlanDashboardCard({

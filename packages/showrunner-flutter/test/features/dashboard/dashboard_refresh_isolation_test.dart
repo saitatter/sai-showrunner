@@ -1,9 +1,12 @@
 import 'dart:io';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:showrunner_flutter/features/dashboard/main_dashboard_workspace.dart';
 import 'package:showrunner_flutter/plugins/registry/plugin_registry.dart';
+import 'package:showrunner_flutter/plugins/registry/plugin_ui_registry.dart';
 import 'package:showrunner_flutter/plugins/runtime/provider_event_workers.dart';
+import 'package:showrunner_flutter/plugins/twitch/ui/plugin_ui.dart';
 import 'package:showrunner_flutter/runtime/action_queue.dart';
 import 'package:showrunner_flutter/services/plugin_event_hub.dart';
 import 'package:showrunner_flutter/services/showrunner_data_service.dart';
@@ -20,7 +23,24 @@ void main() {
       ))!;
       final data = ShowRunnerDataService(root), hub = DartPluginEventHub();
       final events = ProviderEventRuntime(dataService: data, eventHub: hub);
-      final registry = DartPluginRegistry(), queue = DartActionQueue();
+      final registry = DartPluginRegistry()
+        ..register(
+          const DartPluginManifest(
+            id: PluginId('twitch'),
+            name: 'Twitch',
+            version: '1.0',
+          ),
+        );
+      registry.registerDashboardWidget(
+        'twitch',
+        createTwitchDashboardContribution(
+          settingsLoader: () async => const {
+            'accessToken': 'fixture',
+            'broadcasterId': 'test',
+          },
+        ),
+      );
+      final queue = DartActionQueue();
       var builds = 0, loads = 0;
       final previous = debugOnRebuildDirtyWidget;
       debugOnRebuildDirtyWidget = (element, once) {
@@ -47,17 +67,9 @@ void main() {
               providerEvents: events,
               registryFuture: Future.value(registry),
               onOpenWorkspace: (_) {},
-              resourcesLoader: () async {
+              queuesLoader: () async {
                 loads++;
-                return const MainDashboardData(
-                  obsConnections: [],
-                  queues: [],
-                  streamPlans: [],
-                  twitchSettings: {
-                    'accessToken': 'fixture',
-                    'broadcasterId': 'test',
-                  },
-                );
+                return const <QueueCatalogEntry>[];
               },
             ),
           ),

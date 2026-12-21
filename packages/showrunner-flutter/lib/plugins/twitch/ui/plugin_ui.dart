@@ -1,4 +1,5 @@
 import '../../registry/plugin_ui.dart';
+import 'twitch_dashboard_card.dart';
 import 'twitch_workspace.dart';
 
 DartPluginUiContribution createTwitchPluginUi() =>
@@ -9,3 +10,13 @@ DartPluginUiContribution createTwitchPluginUi() =>
         dataService: host.dataService,
       ),
     );
+
+DartPluginDashboardContribution createTwitchDashboardContribution({
+  Future<Map<String, dynamic>> Function()? settingsLoader,
+}) => DartPluginDashboardContribution(
+  id: 'twitch.channel',
+  slot: DashboardCardSlot.main,
+  order: 10,
+  builder: (context, host) =>
+      TwitchDashboardSection(host: host, settingsLoader: settingsLoader),
+);

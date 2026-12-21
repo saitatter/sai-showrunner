@@ -2,11 +2,80 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 
-import '../../design_system/brand_icons.dart';
-import '../../plugins/registry/plugin_registry.dart';
-import '../../schema/resource.dart';
+import '../../../design_system/brand_icons.dart';
+import '../../../design_system/dashboard_card.dart';
+import '../../../design_system/workspace_notice.dart';
+import '../../../schema/resource.dart';
+import '../../registry/plugin_dashboard_contract.dart';
+import '../../registry/plugin_registry.dart';
 
-import 'widgets.dart';
+class ObsDashboardSection extends StatefulWidget {
+  const ObsDashboardSection({super.key, required this.host});
+
+  final DartPluginDashboardContext host;
+
+  @override
+  State<ObsDashboardSection> createState() => _ObsDashboardSectionState();
+}
+
+class _ObsDashboardSectionState extends State<ObsDashboardSection> {
+  late Future<List<ResourceData>> _connectionsFuture;
+
+  @override
+  void initState() {
+    super.initState();
+    _connectionsFuture = _load();
+  }
+
+  @override
+  void didUpdateWidget(covariant ObsDashboardSection oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.host.dataService != widget.host.dataService) {
+      _connectionsFuture = _load();
+    }
+  }
+
+  Future<List<ResourceData>> _load() => widget.host.dataService.storage
+      .resource(const ResourceTypeId('OBSConnection'))
+      .list();
+
+  @override
+  Widget build(BuildContext context) => FutureBuilder<List<ResourceData>>(
+    future: _connectionsFuture,
+    builder: (context, snapshot) {
+      final connections = snapshot.data ?? const <ResourceData>[];
+      if (connections.isEmpty) {
+        return DashboardCard(
+          iconWidget: const ObsBrandIcon(size: 18),
+          title: 'OBS',
+          child: WorkspaceNotice(
+            message:
+                "ShowRunner can control OBS, but you haven't set up the connection yet.",
+            icon: Icons.warning_amber,
+            color: const Color(0xffffb74d),
+            action: FilledButton(
+              onPressed: () => widget.host.openPlugin('obs'),
+              child: const Text('Setup OBS'),
+            ),
+          ),
+        );
+      }
+      return Wrap(
+        spacing: 8,
+        runSpacing: 8,
+        children: [
+          for (final connection in connections)
+            ObsConnectionDashboardCard(
+              connection: connection,
+              registryFuture: widget.host.registryFuture,
+              onOpenControls: () => widget.host.openPlugin('obs'),
+              onEdit: () => widget.host.openPlugin('obs'),
+            ),
+        ],
+      );
+    },
+  );
+}
 
 class ObsConnectionDashboardCard extends StatelessWidget {
   const ObsConnectionDashboardCard({

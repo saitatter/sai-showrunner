@@ -1,4 +1,5 @@
 import '../../registry/plugin_ui.dart';
+import 'obs_dashboard_card.dart';
 import 'obs_workspace.dart';
 
 DartPluginUiContribution createObsPluginUi() => DartFlutterPluginUiContribution(
@@ -7,3 +8,11 @@ DartPluginUiContribution createObsPluginUi() => DartFlutterPluginUiContribution(
     registryFuture: host.registryFuture,
   ),
 );
+
+DartPluginDashboardContribution createObsDashboardContribution() =>
+    DartPluginDashboardContribution(
+      id: 'obs.connections',
+      slot: DashboardCardSlot.top,
+      order: 10,
+      builder: (context, host) => ObsDashboardSection(host: host),
+    );

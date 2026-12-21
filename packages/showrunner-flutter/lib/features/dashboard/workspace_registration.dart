@@ -12,7 +12,6 @@ Widget buildHomeWorkspace(BuildContext context, WorkspaceHostContext host) =>
       queueManager: host.runtime.queueManager,
       providerEvents: host.runtime.providerEvents,
       registryFuture: host.runtime.pluginRegistryFuture,
-      streamPlanRuntime: host.runtime.streamPlanRuntime,
       onOpenWorkspace: host.navigation.onDestinationSelected,
       onOpenPlugin: (pluginId) {
         host.navigation.onPluginSelected?.call(pluginId);
