@@ -40,24 +40,30 @@ ThemeData buildShowRunnerTheme() {
     textTheme: textTheme,
     useMaterial3: true,
     visualDensity: VisualDensity.standard,
+    splashFactory: NoSplash.splashFactory,
+    splashColor: Colors.transparent,
     focusColor: colorScheme.primary.withValues(alpha: 0.24),
     filledButtonTheme: FilledButtonThemeData(
       style: FilledButton.styleFrom(
+        splashFactory: NoSplash.splashFactory,
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(4)),
       ),
     ),
     outlinedButtonTheme: OutlinedButtonThemeData(
       style: OutlinedButton.styleFrom(
+        splashFactory: NoSplash.splashFactory,
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(4)),
       ),
     ),
     textButtonTheme: TextButtonThemeData(
       style: TextButton.styleFrom(
+        splashFactory: NoSplash.splashFactory,
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(4)),
       ),
     ),
     iconButtonTheme: IconButtonThemeData(
       style: IconButton.styleFrom(
+        splashFactory: NoSplash.splashFactory,
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(4)),
       ),
     ),

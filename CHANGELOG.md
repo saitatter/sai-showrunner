@@ -7,6 +7,7 @@
 - Add a right-click context menu on top workspace tabs with `Close This`, `Close Others` and `Close All` actions.
 
 ### Fixes
+- Disable Material ink-splash ripple fill animations on desktop buttons, tabs and interactive surfaces (`NoSplash.splashFactory`) while preserving hover and focus feedback.
 - Register the `edit.delete` command in `AppCommandRegistrar` so opening the top `Edit` menu no longer throws `Command is not registered: edit.delete`.
 - Allow cancelling pending Twitch and YouTube browser OAuth sign-ins directly from First-run setup (and release loopback callback servers immediately on cancel, Back, Skip or dialog close) instead of waiting for the 5-minute timeout when the browser tab is closed.
 - Improve First-run setup wizard visual contrast with distinct dark-slate surface layers, clearly visible step progress track and labels (`Twitch`, `YouTube`, `OBS Studio`, `Done`), bordered account cards and styled status callouts.
