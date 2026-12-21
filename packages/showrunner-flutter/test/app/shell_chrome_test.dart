@@ -110,7 +110,9 @@ void main() {
     await tester.ensureVisible(find.text('Tools'));
     await tester.tap(find.text('Tools'));
     await tester.pump();
-    expect(find.text('Automation Editor'), findsOneWidget);
+    expect(find.text('Diagnostics'), findsOneWidget);
+    expect(find.text('Automation Editor'), findsNothing);
+    expect(find.text('Setup'), findsNothing);
 
     await tester.drag(find.byType(ListView), const Offset(0, 1000));
     await tester.pumpAndSettle();

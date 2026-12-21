@@ -334,18 +334,12 @@ class _ShowRunnerProjectPanelState extends State<ShowRunnerProjectPanel> {
             children: [
               for (final item in [
                 (
-                  'Automation Editor',
-                  Icons.account_tree_outlined,
-                  WorkspaceIds.graph,
-                ),
-                (
                   'Diagnostics',
                   Icons.monitor_heart_outlined,
                   WorkspaceIds.diagnostics,
                 ),
                 ('Logs', Icons.receipt_long_outlined, WorkspaceIds.logs),
                 ('Remote', Icons.public, WorkspaceIds.remote),
-                ('Setup', Icons.rocket_launch_outlined, WorkspaceIds.setup),
                 ('Settings', Icons.settings_outlined, WorkspaceIds.settings),
                 ('About', Icons.info_outline, WorkspaceIds.about),
               ])

@@ -1,6 +1,5 @@
 import 'dart:io';
 
-import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:showrunner_flutter/app/commands/app_command.dart';
@@ -12,16 +11,16 @@ import 'package:showrunner_flutter/app/workspace_registry.dart';
 import 'package:showrunner_flutter/features/settings/interface_preferences.dart';
 import 'package:showrunner_flutter/graph/controller/automation_editor_controller.dart';
 import 'package:showrunner_flutter/graph/domain/automation_document.dart';
-import 'package:showrunner_flutter/services/plugin_event_hub.dart';
 import 'package:showrunner_flutter/plugins/registry/plugin_registry.dart';
 import 'package:showrunner_flutter/plugins/runtime/provider_event_workers.dart';
 import 'package:showrunner_flutter/runtime/action_queue.dart';
 import 'package:showrunner_flutter/runtime/profile_runtime.dart';
+import 'package:showrunner_flutter/services/plugin_event_hub.dart';
 import 'package:showrunner_flutter/services/showrunner_data_service.dart';
 
 void main() {
   testWidgets(
-    'right-clicking a tab and choosing Close All does not trigger _dependents.isEmpty',
+    'ShowRunnerShell switches workspaces directly from the sidebar without a top tab bar',
     (tester) async {
       tester.view.physicalSize = const Size(1280, 800);
       tester.view.devicePixelRatio = 1.0;
@@ -29,16 +28,7 @@ void main() {
       addTearDown(tester.view.resetDevicePixelRatio);
 
       final dataService = ShowRunnerDataService(Directory.systemTemp);
-      final manager = WorkspaceDocumentManager(
-        initial: [
-          WorkspaceIds.chat,
-          WorkspaceIds.home,
-          WorkspaceIds.graph,
-          WorkspaceIds.diagnostics,
-          WorkspaceIds.chatCommands,
-        ],
-      );
-      manager.select(WorkspaceIds.chatCommands);
+      final manager = WorkspaceDocumentManager(initial: [WorkspaceIds.home]);
       final prefs = FlutterInterfacePreferences(dataService: dataService);
       addTearDown(prefs.dispose);
       final hub = DartPluginEventHub();
@@ -87,13 +77,10 @@ void main() {
               navigation: WorkspaceNavigationState(
                 selectedWorkspace: manager.selectedWorkspace,
                 openWorkspaces: manager.openWorkspaces,
-                onDestinationSelected: (id) => setState(() => manager.open(id)),
-                onTabSelected: (id) => setState(() => manager.select(id)),
-                onTabClosed: (id) => setState(() => manager.close(id)),
-                onCloseOtherTabs: (id) =>
-                    setState(() => manager.closeOthers(id)),
-                onCloseAllTabs: () => setState(() => manager.closeAll()),
-                onTabReordered: (o, n) => setState(() => manager.reorder(o, n)),
+                onDestinationSelected: (id) => setState(() {
+                  manager.open(id);
+                  manager.select(id);
+                }),
               ),
               resources: ResourceWorkspacePorts(),
               profiles: const ProfileWorkspacePorts(),
@@ -115,24 +102,20 @@ void main() {
       await tester.pump();
       await tester.pump(const Duration(milliseconds: 250));
 
-      final tabFinder = find.descendant(
-        of: find.byKey(const ValueKey('workspace-document-tabs')),
-        matching: find.text('Chat Commands'),
+      expect(
+        find.byKey(const ValueKey('workspace-document-tabs')),
+        findsNothing,
       );
-      await tester.tapAt(
-        tester.getCenter(tabFinder),
-        buttons: kSecondaryMouseButton,
-      );
-      await tester.pump();
-      await tester.pump(const Duration(milliseconds: 300));
 
-      await tester.tap(find.text('Close All'));
+      await tester.tap(find.text('Chat Commands'));
       await tester.pump();
-      await tester.pump(const Duration(milliseconds: 300));
-      await tester.pump(const Duration(milliseconds: 300));
+      await tester.pump(const Duration(milliseconds: 250));
+      expect(manager.selectedWorkspace, WorkspaceIds.chatCommands);
 
-      expect(manager.openWorkspaces, [WorkspaceIds.home]);
-      expect(manager.selectedWorkspace, WorkspaceIds.home);
+      await tester.tap(find.text('Queues'));
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 250));
+      expect(manager.selectedWorkspace, WorkspaceIds.queues);
       expect(tester.takeException(), isNull);
     },
   );

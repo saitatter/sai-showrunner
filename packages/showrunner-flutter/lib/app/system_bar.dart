@@ -60,8 +60,6 @@ class ShowRunnerSystemBar extends StatelessWidget {
                 _commandMenuItem('file.saveAll', commandContext, commands),
                 _showRunnerMenuDivider,
                 _commandMenuItem('file.settings', commandContext, commands),
-                _commandMenuItem('file.close', commandContext, commands),
-                _commandMenuItem('file.closeOthers', commandContext, commands),
                 _showRunnerMenuDivider,
                 _commandMenuItem('file.exit', commandContext, commands),
               ],

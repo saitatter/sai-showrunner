@@ -6,8 +6,8 @@
 - Redesign the Chat Command editor dialog into a compact 2-column desktop layout (core fields + tabbed `Options`/`Cooldowns`/`Sources` on the left, `Permissions` with dual-list `Available`/`Allowed` role rules and `Users & Groups` on the right) to eliminate long vertical scrolling.
 - Redesign `Settings` into a flat 2-column desktop layout with a left category/plugin navigation rail (one entry per plugin with settings) and a divider-separated detail pane instead of stacked cards.
 - Auto-refresh Home dashboard widgets (OBS connections, Twitch channel status, Stream Plans and Action Queues) when returning to the Home tab or when project resources change.
-- Add a full Windows system-tray right-click menu (`Show ShowRunner`, `Hide to Tray`, quick navigation to `Chat`, `Automations`, `Profiles`, `Integrations`, `Diagnostics`, `Open Logs Folder`, and `Quit ShowRunner`) rendered as a borderless dark-themed popup matching ShowRunner's design tokens, with keyboard navigation and `tray_manager` fallback.
-- Add a right-click context menu on top workspace tabs with `Close This`, `Close Others` and `Close All` actions, using `ValueKey` tab items and post-frame close dispatch to avoid `_dependents.isEmpty` assertion errors when tabs shift indices.
+- Add a full Windows system-tray right-click menu (`Show ShowRunner`, `Hide to Tray`, quick navigation to `Chat`, `Automations`, `Profiles`, `Integrations`, `Diagnostics`, `Open Logs Folder`, and `Quit ShowRunner`) rendered as a borderless dark-themed popup matching ShowRunner's design tokens, anchored cleanly above the taskbar tray icon with keyboard navigation and `tray_manager` fallback.
+- Simplify top-level navigation to direct Streamer.bot-style sidebar switching by removing the redundant top workspace tab bar and removing duplicate `Automation Editor` and `Setup` entries from the `Tools` sidebar group.
 
 ### Fixes
 - Flatten Material `Card` elevation/margins across the desktop theme into hairline-bordered studio panes, give dashboard panels an integrated header strip, and use flat divider-separated rows on `About` for a cleaner, less card-heavy desktop look.
