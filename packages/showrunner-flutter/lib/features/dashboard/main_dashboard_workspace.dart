@@ -37,6 +37,7 @@ class MainDashboardWorkspace extends StatefulWidget {
     this.streamPlanRuntime,
     this.queueManager,
     required this.onOpenWorkspace,
+    this.onOpenPlugin,
     this.resourcesLoader,
   });
 
@@ -47,6 +48,7 @@ class MainDashboardWorkspace extends StatefulWidget {
   final Future<DartPluginRegistry> registryFuture;
   final DartStreamPlanRuntime? streamPlanRuntime;
   final ValueChanged<WorkspaceId> onOpenWorkspace;
+  final ValueChanged<String>? onOpenPlugin;
   final Future<MainDashboardData> Function()? resourcesLoader;
 
   @override
@@ -161,6 +163,15 @@ class _MainDashboardWorkspaceState extends State<MainDashboardWorkspace> {
     },
   );
 
+  void _openObsPlugin() {
+    final openPlugin = widget.onOpenPlugin;
+    if (openPlugin != null) {
+      openPlugin('obs');
+    } else {
+      widget.onOpenWorkspace(WorkspaceIds.plugins);
+    }
+  }
+
   Widget _buildObsSection(List<ResourceData> connections) {
     if (connections.isEmpty) {
       return DashboardCard(
@@ -172,7 +183,7 @@ class _MainDashboardWorkspaceState extends State<MainDashboardWorkspace> {
           icon: Icons.warning_amber,
           color: const Color(0xffffb74d),
           action: FilledButton(
-            onPressed: () => widget.onOpenWorkspace(WorkspaceIds.resources),
+            onPressed: _openObsPlugin,
             child: const Text('Setup OBS'),
           ),
         ),
@@ -186,8 +197,8 @@ class _MainDashboardWorkspaceState extends State<MainDashboardWorkspace> {
           ObsConnectionDashboardCard(
             connection: connection,
             registryFuture: widget.registryFuture,
-            onOpenControls: () => widget.onOpenWorkspace(WorkspaceIds.plugins),
-            onEdit: () => widget.onOpenWorkspace(WorkspaceIds.resources),
+            onOpenControls: _openObsPlugin,
+            onEdit: _openObsPlugin,
           ),
       ],
     );

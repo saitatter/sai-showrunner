@@ -33,14 +33,50 @@ ThemeData buildShowRunnerTheme() {
   );
 
   const buttonPrimaryBg = Color(0xff6b5ce7);
+  const buttonPrimaryHoverBg = Color(0xff8275f5);
+  const buttonPrimaryPressedBg = Color(0xff594ad6);
   const buttonPrimaryFg = Color(0xffffffff);
   const buttonSecondaryBg = Color(0xff252936);
+  const buttonSecondaryHoverBg = Color(0xff353c50);
+  const buttonSecondaryPressedBg = Color(0xff2d3344);
   const buttonSecondaryBorder = Color(0xff3e4559);
+  const buttonSecondaryHoverBorder = Color(0xff677294);
   const buttonSecondaryFg = Color(0xffe4e8f2);
   const buttonDisabledBg = Color(0xff262a35);
   const buttonDisabledFg = Color(0xff7d859c);
   const dialogSurface = Color(0xff181b22);
   const dialogBorder = Color(0xff32384a);
+
+  final secondaryButtonStyle = ButtonStyle(
+    backgroundColor: WidgetStateProperty.resolveWith((states) {
+      if (states.contains(WidgetState.disabled)) return buttonDisabledBg;
+      if (states.contains(WidgetState.pressed)) return buttonSecondaryPressedBg;
+      if (states.contains(WidgetState.hovered)) return buttonSecondaryHoverBg;
+      return buttonSecondaryBg;
+    }),
+    foregroundColor: WidgetStateProperty.resolveWith((states) {
+      if (states.contains(WidgetState.disabled)) return buttonDisabledFg;
+      if (states.contains(WidgetState.hovered)) return Colors.white;
+      return buttonSecondaryFg;
+    }),
+    side: WidgetStateProperty.resolveWith((states) {
+      if (states.contains(WidgetState.disabled)) {
+        return const BorderSide(color: Color(0xff303545));
+      }
+      if (states.contains(WidgetState.hovered)) {
+        return const BorderSide(color: buttonSecondaryHoverBorder);
+      }
+      return const BorderSide(color: buttonSecondaryBorder);
+    }),
+    overlayColor: const WidgetStatePropertyAll(Colors.transparent),
+    splashFactory: NoSplash.splashFactory,
+    padding: const WidgetStatePropertyAll(
+      EdgeInsets.symmetric(horizontal: 16, vertical: 10),
+    ),
+    shape: WidgetStatePropertyAll(
+      RoundedRectangleBorder(borderRadius: BorderRadius.circular(4)),
+    ),
+  );
 
   return ThemeData(
     brightness: Brightness.dark,
@@ -77,42 +113,44 @@ ThemeData buildShowRunnerTheme() {
       ),
     ),
     filledButtonTheme: FilledButtonThemeData(
-      style: FilledButton.styleFrom(
-        backgroundColor: buttonPrimaryBg,
-        foregroundColor: buttonPrimaryFg,
-        disabledBackgroundColor: buttonDisabledBg,
-        disabledForegroundColor: buttonDisabledFg,
+      style: ButtonStyle(
+        backgroundColor: WidgetStateProperty.resolveWith((states) {
+          if (states.contains(WidgetState.disabled)) return buttonDisabledBg;
+          if (states.contains(WidgetState.pressed)) {
+            return buttonPrimaryPressedBg;
+          }
+          if (states.contains(WidgetState.hovered)) return buttonPrimaryHoverBg;
+          return buttonPrimaryBg;
+        }),
+        foregroundColor: WidgetStateProperty.resolveWith((states) {
+          if (states.contains(WidgetState.disabled)) return buttonDisabledFg;
+          return buttonPrimaryFg;
+        }),
+        overlayColor: const WidgetStatePropertyAll(Colors.transparent),
         splashFactory: NoSplash.splashFactory,
-        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(4)),
+        padding: const WidgetStatePropertyAll(
+          EdgeInsets.symmetric(horizontal: 16, vertical: 10),
+        ),
+        shape: WidgetStatePropertyAll(
+          RoundedRectangleBorder(borderRadius: BorderRadius.circular(4)),
+        ),
       ),
     ),
-    outlinedButtonTheme: OutlinedButtonThemeData(
-      style: OutlinedButton.styleFrom(
-        backgroundColor: buttonSecondaryBg,
-        foregroundColor: buttonSecondaryFg,
-        disabledForegroundColor: buttonDisabledFg,
-        side: const BorderSide(color: buttonSecondaryBorder),
-        splashFactory: NoSplash.splashFactory,
-        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(4)),
-      ),
-    ),
-    textButtonTheme: TextButtonThemeData(
-      style: TextButton.styleFrom(
-        backgroundColor: buttonSecondaryBg,
-        foregroundColor: buttonSecondaryFg,
-        disabledForegroundColor: buttonDisabledFg,
-        side: const BorderSide(color: buttonSecondaryBorder),
-        splashFactory: NoSplash.splashFactory,
-        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(4)),
-      ),
-    ),
+    outlinedButtonTheme: OutlinedButtonThemeData(style: secondaryButtonStyle),
+    textButtonTheme: TextButtonThemeData(style: secondaryButtonStyle),
     iconButtonTheme: IconButtonThemeData(
-      style: IconButton.styleFrom(
+      style: ButtonStyle(
+        backgroundColor: WidgetStateProperty.resolveWith((states) {
+          if (states.contains(WidgetState.hovered)) {
+            return const Color(0xff2e3446);
+          }
+          return Colors.transparent;
+        }),
+        overlayColor: const WidgetStatePropertyAll(Colors.transparent),
         splashFactory: NoSplash.splashFactory,
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(4)),
+        shape: WidgetStatePropertyAll(
+          RoundedRectangleBorder(borderRadius: BorderRadius.circular(4)),
+        ),
       ),
     ),
     inputDecorationTheme: InputDecorationTheme(

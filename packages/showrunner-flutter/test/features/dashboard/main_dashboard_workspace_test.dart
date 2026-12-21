@@ -106,6 +106,6 @@ void main() {
     expect(find.text('Save'), findsOneWidget);
 
     await tester.tap(find.text('Setup OBS'));
-    expect(destinations, [WorkspaceIds.resources]);
+    expect(destinations, [WorkspaceIds.plugins]);
   });
 }

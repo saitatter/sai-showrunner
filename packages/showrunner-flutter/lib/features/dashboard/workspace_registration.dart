@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'main_dashboard_workspace.dart';
 
 import '../../app/workspace_context.dart';
+import '../../app/workspace_registry.dart';
 
 Widget buildHomeWorkspace(BuildContext context, WorkspaceHostContext host) =>
     MainDashboardWorkspace(
@@ -13,4 +14,8 @@ Widget buildHomeWorkspace(BuildContext context, WorkspaceHostContext host) =>
       registryFuture: host.runtime.pluginRegistryFuture,
       streamPlanRuntime: host.runtime.streamPlanRuntime,
       onOpenWorkspace: host.navigation.onDestinationSelected,
+      onOpenPlugin: (pluginId) {
+        host.navigation.onPluginSelected?.call(pluginId);
+        host.navigation.onDestinationSelected(WorkspaceIds.plugins);
+      },
     );
