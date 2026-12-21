@@ -12,10 +12,12 @@ class PluginPreferencesPanel extends StatefulWidget {
     required this.dataService,
     required this.registryFuture,
     required this.filter,
+    this.selectedPluginId,
   });
   final ShowRunnerDataService dataService;
   final Future<DartPluginRegistry> registryFuture;
   final String filter;
+  final String? selectedPluginId;
   @override
   State<PluginPreferencesPanel> createState() => _PluginPreferencesPanelState();
 }
@@ -181,6 +183,10 @@ class _PluginPreferencesPanelState extends State<PluginPreferencesPanel> {
   ) {
     final sections = <Widget>[];
     for (final plugin in registry.plugins) {
+      if (widget.selectedPluginId != null &&
+          plugin.id.value != widget.selectedPluginId) {
+        continue;
+      }
       final settings = plugin.settings.where((setting) {
         return filter.isEmpty ||
             '${plugin.name} ${setting.displayName} ${setting.id.value}'
@@ -188,41 +194,60 @@ class _PluginPreferencesPanelState extends State<PluginPreferencesPanel> {
                 .contains(filter);
       }).toList();
       if (settings.isEmpty) continue;
+      if (sections.isNotEmpty) {
+        sections.add(
+          const Padding(
+            padding: EdgeInsets.symmetric(vertical: 20),
+            child: Divider(height: 1),
+          ),
+        );
+      }
       sections.add(
-        Card(
-          margin: const EdgeInsets.only(bottom: 12),
-          child: Padding(
-            padding: const EdgeInsets.all(12),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
+        Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Row(
               children: [
-                ListTile(
-                  contentPadding: EdgeInsets.zero,
-                  leading: const Icon(Icons.extension_outlined),
-                  title: Text(plugin.name),
-                  subtitle: Text('${settings.length} settings'),
+                Text(
+                  plugin.name,
+                  style: Theme.of(context).textTheme.titleMedium?.copyWith(
+                    color: const Color(0xfff4f6fb),
+                    fontWeight: FontWeight.w600,
+                  ),
                 ),
-                for (final setting in settings)
-                  _buildPluginSetting(context, plugin, setting),
-                Align(
-                  alignment: Alignment.centerRight,
-                  child: FilledButton.icon(
-                    onPressed: _savingPlugins.contains(plugin.id.value)
-                        ? null
-                        : () => _savePlugin(plugin),
-                    icon: _savingPlugins.contains(plugin.id.value)
-                        ? const SizedBox(
-                            width: 16,
-                            height: 16,
-                            child: CircularProgressIndicator(strokeWidth: 2),
-                          )
-                        : const Icon(Icons.save),
-                    label: const Text('Save plugin settings'),
+                const SizedBox(width: 8),
+                Text(
+                  '${settings.length} ${settings.length == 1 ? 'setting' : 'settings'}',
+                  style: const TextStyle(
+                    color: Color(0xff7f88a0),
+                    fontSize: 12,
                   ),
                 ),
               ],
             ),
-          ),
+            const SizedBox(height: 10),
+            const Divider(height: 1),
+            const SizedBox(height: 12),
+            for (final setting in settings)
+              _buildPluginSetting(context, plugin, setting),
+            const SizedBox(height: 8),
+            Align(
+              alignment: Alignment.centerRight,
+              child: FilledButton.icon(
+                onPressed: _savingPlugins.contains(plugin.id.value)
+                    ? null
+                    : () => _savePlugin(plugin),
+                icon: _savingPlugins.contains(plugin.id.value)
+                    ? const SizedBox(
+                        width: 16,
+                        height: 16,
+                        child: CircularProgressIndicator(strokeWidth: 2),
+                      )
+                    : const Icon(Icons.save, size: 16),
+                label: const Text('Save plugin settings'),
+              ),
+            ),
+          ],
         ),
       );
     }

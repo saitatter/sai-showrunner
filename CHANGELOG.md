@@ -3,6 +3,7 @@
 ## Unreleased
 
 ### Features
+- Redesign `Settings` into a flat 2-column desktop layout with a left category/plugin navigation rail (one entry per plugin with settings) and a divider-separated detail pane instead of stacked cards.
 - Auto-refresh Home dashboard widgets (OBS connections, Twitch channel status, Stream Plans and Action Queues) when returning to the Home tab or when project resources change.
 - Add a full Windows system-tray right-click menu (`Show ShowRunner`, `Hide to Tray`, quick navigation to `Chat`, `Automations`, `Profiles`, `Integrations`, `Diagnostics`, `Open Logs Folder`, and `Quit ShowRunner`) and fix right-click popup handling.
 - Add a right-click context menu on top workspace tabs with `Close This`, `Close Others` and `Close All` actions.
