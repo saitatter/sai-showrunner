@@ -11,6 +11,8 @@
 - Add `Settings > Backup & sharing`: complete project backups (including connections, groups, viewer data, quotes, variable values and counters) restored safely on the next start with replaced files kept, plus export and import of automations whose commands stay disabled until reviewed.
 
 ### Fixes
+- Restyle switches with the app's violet accent and a constant-size thumb.
+- Replace drop-downs and popup menus with compact ones that have no blank space above or below their entries.
 - Flatten Material `Card` elevation/margins across the desktop theme into hairline-bordered studio panes, give dashboard panels an integrated header strip, and use flat divider-separated rows on `About` for a cleaner, less card-heavy desktop look.
 - Show pointer hand cursors on interactive buttons, add a distinct red hover highlight on Twitch tag delete icons, simplify the top system bar by removing `Edit` and `View` dropdowns, and redesign the `About` workspace.
 - Make button hover/pressed states clearly distinct across primary, secondary and icon buttons, and route Home's `Setup OBS` and OBS card actions directly to the dedicated `Integrations → OBS` workspace instead of the raw `Resources` page.

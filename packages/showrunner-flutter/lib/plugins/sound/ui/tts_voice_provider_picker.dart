@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../../../design_system/controls/controls.dart';
 
 final class TtsVoiceProviderOption {
   const TtsVoiceProviderOption({required this.id, required this.label});
@@ -47,7 +48,7 @@ final class TtsVoiceProviderPicker extends StatelessWidget {
           label: ttsVoiceProviderLabel(current),
         ),
     ];
-    return DropdownButtonFormField<String>(
+    return SrDropdownField<String>(
       initialValue: current.isEmpty ? null : current,
       decoration: const InputDecoration(labelText: 'Voice provider'),
       items: [

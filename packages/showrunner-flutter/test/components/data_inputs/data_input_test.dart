@@ -5,6 +5,7 @@ import 'package:showrunner_flutter/components/data_inputs/overlay_style_inputs.d
 import 'package:showrunner_flutter/design_system/brand_icons.dart';
 import 'package:showrunner_flutter/plugins/overlays/generated_widget_catalog.dart';
 import 'package:showrunner_flutter/schema/identifiers.dart';
+import 'package:showrunner_flutter/design_system/controls/controls.dart';
 
 void main() {
   testWidgets('shadow picker survives repeated popup dismissal and resizing', (
@@ -133,7 +134,7 @@ void main() {
     );
 
     await tester.tap(find.byType(Switch));
-    await tester.tap(find.byType(DropdownButtonFormField<String>));
+    await tester.tap(find.byType(SrDropdownField<String>));
     await tester.pumpAndSettle();
     await tester.tap(find.text('two').last);
     expect(booleanValue, true);

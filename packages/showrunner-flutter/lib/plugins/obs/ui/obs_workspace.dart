@@ -10,6 +10,7 @@ import '../../../services/showrunner_data_service.dart';
 import '../../../runtime/expression.dart';
 import '../catalog_runtime.dart';
 import 'obs_workspace_dialogs.dart';
+import '../../../design_system/controls/controls.dart';
 
 export 'obs_workspace_dialogs.dart' show obsInputSettingsSchemaForKind;
 
@@ -281,7 +282,7 @@ class _ObsWorkspaceState extends State<ObsWorkspace> {
         else if (catalog.scenes.isEmpty)
           const Text('OBS returned no scenes.')
         else ...[
-          DropdownButtonFormField<String>(
+          SrDropdownField<String>(
             initialValue: scene,
             decoration: const InputDecoration(labelText: 'Scene'),
             items: [

@@ -10,6 +10,7 @@ import '../../../schema/stream_plan.dart';
 import '../../registry/plugin_dashboard_contract.dart';
 import '../../registry/plugin_registry.dart';
 import '../manifest.dart';
+import '../../../design_system/controls/controls.dart';
 
 class StreamPlanDashboardSection extends StatefulWidget {
   const StreamPlanDashboardSection({
@@ -207,7 +208,7 @@ class _StreamPlanDashboardCardState extends State<StreamPlanDashboardCard> {
             Row(
               children: [
                 Expanded(
-                  child: DropdownButton<String>(
+                  child: SrDropdown<String>(
                     isExpanded: true,
                     value: selected?.id,
                     hint: const Text('Select a plan'),

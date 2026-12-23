@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
 import '../keyboard.dart';
+import '../../../design_system/controls/controls.dart';
 
 final class KeyboardKeyInput extends StatefulWidget {
   const KeyboardKeyInput({
@@ -45,7 +46,7 @@ class _KeyboardKeyInputState extends State<KeyboardKeyInput> {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Expanded(
-          child: DropdownButtonFormField<String>(
+          child: SrDropdownField<String>(
             initialValue: supportedKeyboardKeyNames.contains(widget.value)
                 ? widget.value
                 : null,

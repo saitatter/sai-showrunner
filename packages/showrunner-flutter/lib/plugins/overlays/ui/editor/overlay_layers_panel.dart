@@ -243,10 +243,12 @@ class OverlayLayersPanel extends StatelessWidget {
                                     },
                                     itemBuilder: (context) => [
                                       const PopupMenuItem(
+                                        height: 32,
                                         value: 'rename',
                                         child: Text('Rename'),
                                       ),
                                       PopupMenuItem(
+                                        height: 32,
                                         value: 'up',
                                         enabled: index > 0,
                                         child: const Row(
@@ -262,6 +264,7 @@ class OverlayLayersPanel extends StatelessWidget {
                                         ),
                                       ),
                                       PopupMenuItem(
+                                        height: 32,
                                         value: 'down',
                                         enabled:
                                             index < editor.widgets.length - 1,
@@ -279,6 +282,7 @@ class OverlayLayersPanel extends StatelessWidget {
                                       ),
                                       const PopupMenuDivider(),
                                       const PopupMenuItem(
+                                        height: 32,
                                         value: 'delete',
                                         child: Text('Delete'),
                                       ),

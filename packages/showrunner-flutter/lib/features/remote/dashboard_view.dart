@@ -6,6 +6,7 @@ import '../resources/options.dart';
 import '../../schema/resource.dart';
 import '../../services/showrunner_data_service.dart';
 import '../../plugins/remote/satellite.dart';
+import '../../design_system/controls/controls.dart';
 
 class RemoteDashboardView extends StatelessWidget {
   const RemoteDashboardView({
@@ -741,7 +742,7 @@ class _RemoteSlotEditorState extends State<_RemoteSlotEditor> {
             ),
             Expanded(
               flex: 3,
-              child: DropdownButtonFormField<String>(
+              child: SrDropdownField<String>(
                 initialValue: selected,
                 decoration: const InputDecoration(labelText: 'Local resource'),
                 items: [

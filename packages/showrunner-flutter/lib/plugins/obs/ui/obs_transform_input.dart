@@ -2,6 +2,7 @@ import '../../../components/data_inputs/numeric_input_formatter.dart';
 import 'package:flutter/material.dart';
 
 import '../transform.dart';
+import '../../../design_system/controls/controls.dart';
 
 final class ObsTransformInput extends StatefulWidget {
   const ObsTransformInput({
@@ -170,7 +171,7 @@ class _ObsTransformInputState extends State<ObsTransformInput> {
     final value = _readPath(path);
     return Padding(
       padding: const EdgeInsets.only(top: 8),
-      child: DropdownButtonFormField<Object>(
+      child: SrDropdownField<Object>(
         initialValue: options.any((option) => option.value == value)
             ? value
             : null,

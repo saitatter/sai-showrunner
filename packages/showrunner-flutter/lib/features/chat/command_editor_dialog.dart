@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:showrunner_flutter/design_system/tokens/colors.dart';
 import 'package:showrunner_flutter/domain/chat/command.dart';
 import 'package:showrunner_flutter/domain/chat/message.dart';
+import '../../design_system/controls/controls.dart';
 
 class CommandEditorDialog extends StatefulWidget {
   const CommandEditorDialog({super.key, this.command, required this.files});
@@ -198,7 +199,7 @@ class CommandEditorDialogState extends State<CommandEditorDialog> {
     List<T> values,
     ValueChanged<T> onChanged, {
     String Function(T)? format,
-  }) => DropdownButtonFormField<T>(
+  }) => SrDropdownField<T>(
     initialValue: value,
     isDense: true,
     isExpanded: true,
@@ -725,7 +726,7 @@ class CommandEditorDialogState extends State<CommandEditorDialog> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                DropdownButtonFormField<String>(
+                SrDropdownField<String>(
                   initialValue: widget.files.contains(_file) ? _file : null,
                   isDense: true,
                   isExpanded: true,
