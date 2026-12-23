@@ -40,6 +40,7 @@
 - Remove leftover workspace tab-bar code, rebuild only the last visible workspace at startup, and record tray, shutdown and profile failures in the application log.
 - Split the setup page, Twitch contracts and Twitch workspace into focused files.
 - Remove the legacy TypeScript schema and Twitch packages and unused overlay helpers, shrinking the OBS overlay script from 425 KB to 127 KB.
+- Remove unused Dart barrel files and the unbound queue-history adapter.
 
 ### Docs
 

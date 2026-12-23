@@ -20,7 +20,6 @@ enum PersistenceCodec {
   runtimeMap,
   profile,
   queueConfig,
-  queueState,
   viewerDatabaseV1,
   commandCountersDatabaseV1,
   pluginDataDatabaseV1,
@@ -85,17 +84,6 @@ final List<PersistedDocumentContract> persistedDocumentContracts =
         format: PersistenceFormat.yaml,
         codec: PersistenceCodec.queueConfig,
         authority: PersistenceAuthority.authoring,
-      ),
-      // QueueRepository is an explicitly supplied file adapter; the application
-      // currently does not bind a fixed queue-history path at host composition.
-      const PersistedDocumentContract(
-        id: 'queue-history',
-        owner: PluginId('ShowRunner'),
-        pathPattern: '{explicit QueueRepository file}',
-        format: PersistenceFormat.json,
-        codec: PersistenceCodec.queueState,
-        authority: PersistenceAuthority.durableRuntime,
-        runtimeOnlyFields: {'cancellationToken', 'runningFuture'},
       ),
       for (final resource in builtInResourceSpecs)
         PersistedDocumentContract(

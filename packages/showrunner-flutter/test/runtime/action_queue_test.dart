@@ -1,10 +1,9 @@
 import 'dart:async';
-import 'dart:io';
+import 'dart:convert';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:showrunner_flutter/runtime/action_queue.dart';
 import 'package:showrunner_flutter/runtime/cancellation.dart';
-import 'package:showrunner_flutter/persistence/queue_repository.dart';
 import 'package:showrunner_flutter/domain/errors/showrunner_error.dart';
 import 'package:showrunner_flutter/schema/identifiers.dart';
 
@@ -161,20 +160,15 @@ void main() {
     await queue.dispose();
   });
 
-  test('persists and restores pending queue work', () async {
-    final directory = await Directory.systemTemp.createTemp(
-      'showrunner-queue-',
-    );
-    final file = File('${directory.path}/queue.json');
+  test('serializes and restores pending queue work', () async {
     final source = DartActionQueue(historyLimit: 3);
     source.enqueue({'type': 'graph'}, {'value': 42});
-    await QueueRepository(file).save(source);
+    final stored = jsonEncode(source.toJson());
 
     final restored = DartActionQueue(historyLimit: 3);
-    await QueueRepository(file).load(restored);
+    restored.restore(jsonDecode(stored) as Map<String, dynamic>);
 
     expect(restored.pending.single.source, {'type': 'graph'});
     expect(restored.pending.single.contextState, {'value': 42});
-    await directory.delete(recursive: true);
   });
 }

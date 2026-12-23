@@ -7,7 +7,6 @@ void main() {
     const contractFiles = [
       'lib/schema/data_input.dart',
       'lib/plugins/registry/plugin_contract.dart',
-      'lib/plugins/registry/plugin_ui_contract.dart',
     ];
 
     for (final path in contractFiles) {
