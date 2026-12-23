@@ -45,8 +45,8 @@ Existing live-test limits are recorded in `docs/testing/`.
 | Elgato ecosystem | Elgato manifest exposes light/device actions | No native Stream Deck integration/plugin, Wave Link or Camera Hub integration identified. Current Elgato support is not the complete ecosystem. | P1/P2 |
 | Deck/dashboard controls | `plugins/dashboards/ui/dashboard_widget_config.dart` registers label and remote button; Satellite sends state updates | Remote dashboards already exist. Missing richer slider/toggle/chart controls and dedicated actions for modifying item title/icon/value/state/pages, compared with Decks. | P2 |
 | Quotes and credits | Built-in `quotes` plugin persisted in SQLite (`PluginDataStore`) with `addQuote`/`getQuote`/`randomQuote`/`deleteQuote`/`listQuotes` and `quoteAdded` trigger | Dedicated stream credits recorder remains a follow-up. | P2 |
-| Reusable share packages | `AutomationBundleService` provides versioned export, conflict preview and atomic import for automations and chat commands | UI wizard integration for bundle import/export remains a follow-up. | P1 |
-| Configuration backups | `ProjectBackupService` creates checksum-verified gzip project snapshots excluding OS-bound secrets, alongside updater executable rollback | Automatic startup snapshot scheduling and UI controls remain a follow-up. | P1 |
+| Reusable share packages | `AutomationBundleService` provides versioned export, conflict preview and atomic import for automations and chat commands | Available in `Settings > Backup & sharing`; imported commands stay disabled until reviewed. | P1 |
+| Configuration backups | `Settings > Backup & sharing` creates checksum-verified project snapshots including SQLite stores and excluding OS-bound secrets, media and logs; restores apply on the next start | Automatic snapshot scheduling remains a follow-up. | P1 |
 | Custom scripting/extensions | Graph expressions, pure data nodes (`math`/`stringOp`/`listOp`), PowerShell, process launching, typed built-in Dart plugins and ADR-003 versioned wire protocol (`ExternalPluginManifest`, `ExternalPluginProxyModule` with scoped storage RPCs) | OS process supervisor and third-party SDK examples remain post-parity. | P2 |
 | Additional streaming/VTuber apps | OBS and Aitum/ADVSS integrations exist | No native Meld Studio, Streamlabs Desktop, PolyPop, VTube Studio, Crowd Control or T.I.T.S. integration identified. | P2/P3 by demand |
 | Public automation API breadth | HTTP endpoints and remote/overlay protocols exist | Not missing networking as a whole. No equivalent general documented automation HTTP/WebSocket/UDP API and arbitrary client/server configuration surface identified. | P2 |
@@ -179,7 +179,7 @@ authenticated emote catalogs were not tested against Streamer.bot accounts.
 3. Add rich emotes, command menus and configurable chat actions; keep Kick separate.
 4. Validate the new Twitch lifecycle/moderation nodes with explicitly authorized
    live scenarios, then add the highest-value donation providers.
-5. Add shareable automation packages and full configuration backup/restore.
+5. Add scheduled project backups.
 6. Expand remote dashboards and add Stream Deck, then MIDI/voice and niche apps.
 
 Our strongest differentiated surface is integrated graph/overlay/shader authoring,

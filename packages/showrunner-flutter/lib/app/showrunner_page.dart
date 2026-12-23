@@ -202,8 +202,12 @@ class _ShowRunnerPageState extends State<ShowRunnerPage> with WindowListener {
       _tray = tray;
       unawaited(
         tray.initialize().catchError((error, stackTrace) {
-          stderr.writeln('ShowRunner tray initialization failed: $error');
-          stderr.writeln(stackTrace);
+          ShowRunnerLogger.instance.error(
+            'tray',
+            'System tray initialization failed',
+            error: error,
+            stackTrace: stackTrace,
+          );
         }),
       );
     }
@@ -295,8 +299,12 @@ class _ShowRunnerPageState extends State<ShowRunnerPage> with WindowListener {
     final shutdown = _shutdownFuture ??= _lifecycle.shutdown();
     unawaited(
       shutdown.catchError((error, stackTrace) {
-        stderr.writeln('ShowRunner shutdown failed: $error');
-        stderr.writeln(stackTrace);
+        ShowRunnerLogger.instance.error(
+          'lifecycle',
+          'ShowRunner shutdown failed',
+          error: error,
+          stackTrace: stackTrace,
+        );
       }),
     );
     super.dispose();
@@ -413,11 +421,6 @@ class _ShowRunnerPageState extends State<ShowRunnerPage> with WindowListener {
           selectedWorkspace: _workspaceDocuments.selectedWorkspace,
           openWorkspaces: _workspaceDocuments.openWorkspaces,
           onDestinationSelected: _openDestination,
-          onTabSelected: _selectTab,
-          onTabClosed: _closeTab,
-          onCloseOtherTabs: _closeOtherTabs,
-          onCloseAllTabs: _closeAllTabs,
-          onTabReordered: _reorderTab,
           selectedPluginId: _navigation.selectedPluginId,
           onPluginSelected: (pluginId) =>
               setState(() => _navigation.selectedPluginId = pluginId),
@@ -482,8 +485,12 @@ class _ShowRunnerPageState extends State<ShowRunnerPage> with WindowListener {
     try {
       await (await _profileManagerFuture).refresh();
     } catch (error, stackTrace) {
-      stderr.writeln('Profile lifecycle refresh failed: $error');
-      stderr.writeln(stackTrace);
+      ShowRunnerLogger.instance.error(
+        'profiles',
+        'Profile refresh failed',
+        error: error,
+        stackTrace: stackTrace,
+      );
     }
   }
 
@@ -557,18 +564,6 @@ class _ShowRunnerPageState extends State<ShowRunnerPage> with WindowListener {
       'Saved ${resource.name}',
       severity: ShowRunnerFeedbackSeverity.success,
     );
-    unawaited(_persistNavigation());
-  }
-
-  void _selectTab(WorkspaceId workspace) {
-    if (!_workspaceDocuments.select(workspace)) return;
-    setState(() {});
-    unawaited(_persistNavigation());
-  }
-
-  void _reorderTab(int oldPosition, int newPosition) {
-    if (!_workspaceDocuments.reorder(oldPosition, newPosition)) return;
-    setState(() {});
     unawaited(_persistNavigation());
   }
 

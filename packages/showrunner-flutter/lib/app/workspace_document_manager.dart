@@ -3,7 +3,7 @@ import 'workspace_registry.dart';
 /// Owns the open workspace documents and the active document.
 ///
 /// Workspace IDs are persisted as stable strings, so reordering the registry
-/// cannot silently route an existing tab to another page.
+/// cannot silently route an open workspace to another page.
 final class WorkspaceDocumentManager {
   WorkspaceDocumentManager({
     Iterable<WorkspaceId> initial = const [WorkspaceIds.graph],
@@ -71,32 +71,6 @@ final class WorkspaceDocumentManager {
       ..clear()
       ..add(target);
     _selectedWorkspace = target;
-    return true;
-  }
-
-  /// Closes every open tab and returns to [fallback] so one workspace remains.
-  bool closeAll({WorkspaceId fallback = WorkspaceIds.home}) {
-    if (_openWorkspaces.length == 1 && _openWorkspaces.first == fallback) {
-      return false;
-    }
-    _openWorkspaces
-      ..clear()
-      ..add(fallback);
-    _selectedWorkspace = fallback;
-    return true;
-  }
-
-  /// Reorders an open document by its final tab position.
-  bool reorder(int oldPosition, int newPosition) {
-    if (oldPosition < 0 || oldPosition >= _openWorkspaces.length) {
-      return false;
-    }
-    if (newPosition < 0 || newPosition >= _openWorkspaces.length) {
-      return false;
-    }
-    if (oldPosition == newPosition) return false;
-    final document = _openWorkspaces.removeAt(oldPosition);
-    _openWorkspaces.insert(newPosition, document);
     return true;
   }
 

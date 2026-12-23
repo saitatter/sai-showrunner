@@ -63,36 +63,6 @@ extension _ShowrunnerDocumentCommands on _ShowRunnerPageState {
     unawaited(_persistNavigation());
   }
 
-  Future<void> _closeAllTabs() async {
-    if (_workspaceDocuments.openWorkspaces.contains(WorkspaceIds.graph) &&
-        _activeAutomationFile != null &&
-        _graphEditor.isDirty &&
-        !await _confirmAutomationClose()) {
-      return;
-    }
-    if (_workspaceDocuments.openWorkspaces.contains(WorkspaceIds.profiles) &&
-        !await _profileWorkspaceController.confirmClose()) {
-      return;
-    }
-    for (final workspace in _workspaceDocuments.openWorkspaces) {
-      final id = WorkspaceIds.overlayResourceId(workspace);
-      if (id != null && !await _confirmOverlayClose(id)) return;
-    }
-    final streamPlanIds = _workspaceDocuments.openWorkspaces
-        .map(WorkspaceIds.streamPlanResourceId)
-        .whereType<String>()
-        .where((id) => _streamPlanDocuments.dirty[id] == true)
-        .toList();
-    for (final id in streamPlanIds) {
-      if (!await _confirmStreamPlanClose(id)) return;
-    }
-    if (!_workspaceDocuments.closeAll()) return;
-    _overlayDocuments.retainOnly(null);
-    _streamPlanDocuments.retainOnly(null);
-    _updatePageState(() {});
-    unawaited(_persistNavigation());
-  }
-
   Future<bool> _guardDocumentClose(Future<bool> Function() operation) async {
     try {
       return await operation();

@@ -1,3 +1,4 @@
+import '../services/structured_logger.dart';
 import '../graph/domain/automation_document.dart';
 import '../graph/definitions/showrunner_graph_types.dart';
 import 'dart:async';
@@ -111,8 +112,12 @@ final class DartProfileLifecycleManager {
     try {
       await operation;
     } on Object catch (error, stackTrace) {
-      stderr.writeln('Profile lifecycle refresh failed: $error');
-      stderr.writeln(stackTrace);
+      ShowRunnerLogger.instance.error(
+        'profiles',
+        'Profile refresh failed',
+        error: error,
+        stackTrace: stackTrace,
+      );
     } finally {
       if (identical(_refreshFuture, operation)) _refreshFuture = null;
     }
@@ -215,8 +220,12 @@ final class DartProfileLifecycleManager {
       } on Object catch (error, stackTrace) {
         // A malformed or unavailable profile must not take down the global
         // lifecycle listener or prevent other profiles from reconciling.
-        stderr.writeln('Profile "$profileId" reconciliation failed: $error');
-        stderr.writeln(stackTrace);
+        ShowRunnerLogger.instance.error(
+          'profiles',
+          'Profile "$profileId" could not be activated',
+          error: error,
+          stackTrace: stackTrace,
+        );
       }
     }
   }

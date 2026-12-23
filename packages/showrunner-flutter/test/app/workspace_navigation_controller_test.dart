@@ -52,7 +52,7 @@ void main() {
     release.complete();
     await restore;
     expect(controller.documents.openWorkspaces, [
-      WorkspaceIds.home,
+      // Only the last visible workspace is rebuilt at startup.
       WorkspaceIds.graph,
       WorkspaceIds.chat,
       WorkspaceIds.resources,
