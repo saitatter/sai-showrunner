@@ -4,6 +4,7 @@ import 'dart:ui' as ui;
 
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:integration_test/integration_test.dart';
 import 'package:showrunner_flutter/services/showrunner_data_service.dart';
@@ -133,12 +134,7 @@ void main() {
     await tester.enterText(planNameField, 'Updated Parity Plan');
     await _pumpApplication(tester);
     expect(find.text('Updated Parity Plan'), findsAtLeastNWidgets(1));
-    await tester.tap(
-      find.ancestor(
-        of: find.byTooltip('Close Updated Parity Plan tab'),
-        matching: find.byType(IconButton),
-      ),
-    );
+    await _closeWorkspace(tester);
     await _pumpApplication(tester);
     expect(
       find.text('Save changes to Updated Parity Plan before closing?'),
@@ -171,12 +167,7 @@ void main() {
     );
     await tester.enterText(text, 'Updated overlay label');
     await _pumpApplication(tester);
-    await tester.tap(
-      find.ancestor(
-        of: find.byTooltip('Close Parity Overlay tab'),
-        matching: find.byType(IconButton),
-      ),
-    );
+    await _closeWorkspace(tester);
     await _pumpApplication(tester);
     expect(
       find.text('Save changes to Parity Overlay before closing?'),
@@ -194,6 +185,12 @@ void main() {
       'Updated overlay label',
     );
   });
+}
+
+Future<void> _closeWorkspace(WidgetTester tester) async {
+  await tester.sendKeyDownEvent(LogicalKeyboardKey.controlLeft);
+  await tester.sendKeyEvent(LogicalKeyboardKey.keyW);
+  await tester.sendKeyUpEvent(LogicalKeyboardKey.controlLeft);
 }
 
 Future<void> _seedParityResources(Directory directory) async {

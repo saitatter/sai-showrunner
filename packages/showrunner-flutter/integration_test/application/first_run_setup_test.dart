@@ -33,7 +33,8 @@ void main() {
     await _pumpSetup(tester);
 
     expect(find.text('First-run setup'), findsOneWidget);
-    expect(find.text('Twitch'), findsOneWidget);
+    // The step indicator and the active step both name the provider.
+    expect(find.text('Twitch'), findsNWidgets(2));
 
     // A clean first run can be completed without credentials. Provider
     // authorization remains available from Plugins after the initial setup.
