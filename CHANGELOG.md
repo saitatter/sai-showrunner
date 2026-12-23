@@ -33,6 +33,7 @@
 - Send the correct `$type` field in Bluesky posts.
 - Make `File > Exit`, `Install and Restart` and update rollback actually exit instead of hiding to the tray, and cancel the pending update when the restart is cancelled.
 - Update portable copies without touching their user data, keep the Windows uninstaller and installed version entry intact, relaunch after a failed update and show why it failed.
+- Attribute quotes without an author to the viewer who triggered them.
 
 ### Refactors
 - Move provider dashboard cards (`ObsConnectionDashboardCard`, `TwitchDashboardCard`, `StreamPlanDashboardCard`) into their respective plugin UI modules (`lib/plugins/<provider>/ui/`) and contribute them through `FlutterPluginRegistry.registerDashboardWidget` so `MainDashboardWorkspace` stays completely plugin-agnostic.

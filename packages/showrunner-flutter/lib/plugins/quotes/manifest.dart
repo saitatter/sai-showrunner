@@ -75,6 +75,7 @@ DartPluginManifest createQuotesPlugin({
               'Quote text is required.',
             );
           }
+          final author = '${config['author'] ?? ''}'.trim();
           final nextId = (await storage.increment(
             'lastId',
             1,
@@ -83,9 +84,10 @@ DartPluginManifest createQuotesPlugin({
           final quote = <String, dynamic>{
             'id': nextId,
             'text': text,
-            'author':
-                '${config['author'] ?? context.contextState['user'] ?? ''}'
-                    .trim(),
+            // The editor stores an untouched field as an empty string.
+            'author': author.isNotEmpty
+                ? author
+                : '${context.contextState['viewerName'] ?? ''}'.trim(),
             'game': '${config['game'] ?? ''}'.trim(),
             'createdAt': DateTime.now().toUtc().toIso8601String(),
           };
