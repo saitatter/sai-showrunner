@@ -100,10 +100,12 @@ final class YouTubeLiveChatWorker {
           if (_pageToken == null && publishedAt?.isBefore(_createdAt) == true) {
             continue;
           }
-          // A tombstone reuses the ID of the message it removes.
-          final seenKey = '$eventId:$providerId';
-          if (providerId?.isNotEmpty == true &&
-              _seenMessages.contains(seenKey)) {
+          final payload = flattenYouTubeEvent(data, eventType: type);
+          // A deletion refers to the ID of the message it removes, and can be
+          // reported both as a moderation event and as a tombstone.
+          final messageId = '${payload['messageId']}';
+          final seenKey = '$eventId:$messageId';
+          if (messageId.isNotEmpty && _seenMessages.contains(seenKey)) {
             continue;
           }
           eventHub.emitProviderEvent(
@@ -113,10 +115,10 @@ final class YouTubeLiveChatWorker {
               providerEventId: providerId,
               channelId: liveChatId,
               occurredAt: publishedAt ?? _now().toUtc(),
-              payload: flattenYouTubeEvent(data, eventType: type),
+              payload: payload,
             ),
           );
-          if (providerId?.isNotEmpty == true) {
+          if (messageId.isNotEmpty) {
             _seenMessages.add(seenKey);
             if (_seenMessages.length > 4096) {
               _seenMessages.remove(_seenMessages.first);
