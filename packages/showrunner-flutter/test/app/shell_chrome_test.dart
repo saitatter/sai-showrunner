@@ -75,15 +75,18 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    expect(find.text('ShowRunner'), findsOneWidget);
+    expect(find.text('Home'), findsOneWidget);
     expect(find.text('Automations'), findsOneWidget);
     expect(find.text('Integrations'), findsOneWidget);
     expect(find.text('Stream Plans'), findsOneWidget);
+    expect(find.text('Overlays'), findsOneWidget);
     expect(find.text('Variables'), findsOneWidget);
     expect(find.text('Viewer Variables'), findsOneWidget);
     await tester.tap(find.text('Viewer Variables'));
     expect(selectedWorkspace, WorkspaceIds.viewerVariables);
 
+    await tester.ensureVisible(find.text('Integrations'));
+    await tester.pumpAndSettle();
     await tester.tap(find.text('Integrations'));
     await tester.pumpAndSettle();
     expect(find.text('OBS'), findsNWidgets(2));
@@ -105,8 +108,6 @@ void main() {
 
     await tester.drag(find.byType(ListView), const Offset(0, -1000));
     await tester.pumpAndSettle();
-    expect(find.text('Overlays'), findsOneWidget);
-
     await tester.ensureVisible(find.text('Tools'));
     await tester.tap(find.text('Tools'));
     await tester.pump();
@@ -156,6 +157,8 @@ void main() {
       ),
     );
     await tester.pumpAndSettle();
+    await tester.ensureVisible(find.text('Integrations'));
+    await tester.pumpAndSettle();
     await tester.tap(find.text('Integrations'));
     await tester.pumpAndSettle();
 
@@ -194,6 +197,8 @@ void main() {
         ),
       ),
     );
+    await tester.pumpAndSettle();
+    await tester.ensureVisible(find.text('Integrations'));
     await tester.pumpAndSettle();
     await tester.tap(find.text('Integrations'));
     await tester.pumpAndSettle();

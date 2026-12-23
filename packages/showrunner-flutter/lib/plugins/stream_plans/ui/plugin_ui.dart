@@ -22,6 +22,7 @@ DartPluginDashboardContribution createStreamPlanDashboardContribution({
   Future<List<ResourceData>> Function()? plansLoader,
 }) => DartPluginDashboardContribution(
   id: 'stream-plans.active',
+  title: 'Stream Plan',
   slot: DashboardCardSlot.main,
   order: 20,
   builder: (context, host) => StreamPlanDashboardSection(

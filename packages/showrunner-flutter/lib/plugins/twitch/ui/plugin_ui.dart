@@ -15,6 +15,7 @@ DartPluginDashboardContribution createTwitchDashboardContribution({
   Future<Map<String, dynamic>> Function()? settingsLoader,
 }) => DartPluginDashboardContribution(
   id: 'twitch.channel',
+  title: 'Twitch',
   slot: DashboardCardSlot.main,
   order: 10,
   builder: (context, host) =>

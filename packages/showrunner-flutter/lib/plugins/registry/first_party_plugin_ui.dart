@@ -62,6 +62,7 @@ void registerCommonPluginUis(
       <String, DartPluginDashboardContribution Function()>{
         'obs': createObsDashboardContribution,
         'twitch': createTwitchDashboardContribution,
+        'youtube': createYouTubeDashboardContribution,
         'stream-plans': () =>
             createStreamPlanDashboardContribution(runtime: streamPlans),
       };
