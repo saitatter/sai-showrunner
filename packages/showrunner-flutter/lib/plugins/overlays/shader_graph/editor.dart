@@ -3,7 +3,7 @@ import 'shader_find_dialog.dart';
 import 'inspector.dart';
 import 'shader_compile_panel.dart';
 import 'shader_node_palette.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:sai_nodes_core/sai_nodes_core.dart';
 import 'package:sai_nodes/sai_nodes.dart'
     show

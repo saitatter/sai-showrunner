@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:sai_nodes/sai_nodes.dart' show GraphEditorTheme;
 import 'package:sai_nodes_core/sai_nodes_core.dart';
 import '../../features/plugins/plugin_icon_tile.dart';

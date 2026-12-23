@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:showrunner_flutter/domain/chat/message.dart';
 import 'package:showrunner_flutter/domain/chat/preferences.dart';
 import 'package:showrunner_flutter/runtime/chat/unified_chat_runtime.dart';

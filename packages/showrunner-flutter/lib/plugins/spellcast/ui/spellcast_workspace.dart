@@ -1,7 +1,7 @@
 import 'package:showrunner_flutter/schema/identifiers.dart';
 import 'dart:async';
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../../../persistence/resource_repository.dart';
 import '../../../schema/json.dart';

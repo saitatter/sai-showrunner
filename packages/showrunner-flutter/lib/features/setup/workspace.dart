@@ -4,7 +4,7 @@ import '../../persistence/document_revision.dart';
 import '../../schema/identifiers.dart';
 import '../../components/data_inputs/numeric_input_formatter.dart';
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../../design_system/brand_icons.dart';
 import '../../schema/resource.dart';

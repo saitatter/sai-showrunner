@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:sai_nodes/sai_nodes.dart' show ConnectionRouting;
 import '../../design_system/tokens/tokens.dart';
 import '../controller/automation_editor_controller.dart';

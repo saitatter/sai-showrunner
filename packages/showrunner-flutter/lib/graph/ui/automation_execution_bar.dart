@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import '../execution/showrunner_execution_visual_adapter.dart';
 import '../../design_system/controls/controls.dart';
 

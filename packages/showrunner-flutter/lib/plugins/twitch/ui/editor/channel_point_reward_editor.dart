@@ -1,6 +1,6 @@
 import 'package:showrunner_flutter/components/data_inputs/numeric_input_formatter.dart';
 import 'dart:async';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import 'package:showrunner_flutter/schema/resource.dart';
 import 'package:showrunner_flutter/features/resources/color_field.dart';

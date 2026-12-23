@@ -8,7 +8,7 @@ import '../../plugins/youtube/auth_service.dart';
 import '../../persistence/document_revision.dart';
 import 'dart:async';
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../../app/commands/app_command.dart';
 import '../../app/workspace_registry.dart';

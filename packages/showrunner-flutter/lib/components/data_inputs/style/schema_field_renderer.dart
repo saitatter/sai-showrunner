@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import '../../../schema/data_input.dart';
 import '../../../features/resources/color_field.dart';
 import '../numeric_input_formatter.dart';

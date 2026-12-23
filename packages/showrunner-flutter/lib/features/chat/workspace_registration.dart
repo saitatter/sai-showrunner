@@ -1,7 +1,7 @@
 import 'workspace.dart';
 import 'commands_workspace.dart';
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../../app/workspace_context.dart';
 

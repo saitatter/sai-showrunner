@@ -1,5 +1,5 @@
 import 'dashboard_editor_values.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 class DashboardResourceSlotDialog extends StatefulWidget {
   const DashboardResourceSlotDialog({super.key});

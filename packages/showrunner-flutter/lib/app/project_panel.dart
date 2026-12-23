@@ -3,7 +3,7 @@ import '../services/structured_logger.dart';
 import '../graph/domain/automation_document.dart';
 import 'dart:async';
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../design_system/brand_icons.dart';
 import '../design_system/controls/sr_controls.dart';

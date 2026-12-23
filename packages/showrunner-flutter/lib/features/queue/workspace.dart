@@ -2,7 +2,7 @@ import '../../persistence/document_revision.dart';
 import '../../components/data_inputs/numeric_input_formatter.dart';
 import 'dart:async';
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../../persistence/queue_config_repository.dart';
 import '../../app/feedback.dart';

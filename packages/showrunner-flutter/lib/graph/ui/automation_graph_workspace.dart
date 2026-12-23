@@ -4,7 +4,7 @@ import 'automation_node_picker.dart';
 import 'automation_execution_bar.dart';
 import 'dart:async';
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:sai_nodes/sai_nodes.dart'
     show

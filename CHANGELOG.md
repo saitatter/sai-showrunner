@@ -47,6 +47,7 @@
 - Attribute quotes without an author to the viewer who triggered them.
 
 ### Refactors
+- Use the standalone `material_ui` package, because Flutter 3.50 deprecates the bundled Material library.
 - Move provider dashboard cards (`ObsConnectionDashboardCard`, `TwitchDashboardCard`, `StreamPlanDashboardCard`) into their respective plugin UI modules (`lib/plugins/<provider>/ui/`) and contribute them through `FlutterPluginRegistry.registerDashboardWidget` so `MainDashboardWorkspace` stays completely plugin-agnostic.
 - Remove leftover workspace tab-bar code, rebuild only the last visible workspace at startup, and record tray, shutdown and profile failures in the application log.
 - Split the setup page, Twitch contracts and Twitch workspace into focused files.

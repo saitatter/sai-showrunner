@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import '../../../../design_system/editor_layout_policy.dart';
 import 'overlay_editor_sidebar.dart';
 

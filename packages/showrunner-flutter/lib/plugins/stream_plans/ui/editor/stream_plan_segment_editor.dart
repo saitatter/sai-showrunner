@@ -1,5 +1,5 @@
 import 'dart:async';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import 'package:showrunner_flutter/graph/controller/automation_editor_controller.dart';
 import 'package:showrunner_flutter/graph/domain/automation_document.dart';

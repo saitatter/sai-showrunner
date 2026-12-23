@@ -1,7 +1,7 @@
 import 'workspace_context.dart';
 import 'dart:async';
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import 'commands/app_command.dart';
 import 'feedback.dart';

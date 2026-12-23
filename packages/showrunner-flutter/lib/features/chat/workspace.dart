@@ -1,5 +1,5 @@
 import 'package:showrunner_flutter/domain/chat/action.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import '../../plugins/runtime/provider_event_workers.dart';
 import 'package:showrunner_flutter/domain/chat/message.dart';

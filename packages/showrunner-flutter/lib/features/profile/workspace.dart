@@ -3,7 +3,7 @@ import '../../graph/domain/automation_document.dart';
 import 'dart:async';
 import 'dart:convert';
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../../components/data_inputs/data_input.dart';
 import '../../app/name_dialog.dart';

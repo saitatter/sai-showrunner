@@ -1,5 +1,5 @@
 import '../../../components/data_inputs/numeric_input_formatter.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../transform.dart';
 import '../../../design_system/controls/controls.dart';

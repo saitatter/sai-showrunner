@@ -1,6 +1,6 @@
 import '../../schema/resource_codec.dart';
 import '../../runtime/expression.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import '../../components/data_inputs/resource_schema.dart';
 import '../../plugins/registry/plugin_registry.dart';
 import '../../schema/resource.dart';

@@ -1,6 +1,6 @@
 import 'dart:io';
 import 'package:showrunner_flutter/schema/identifiers.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:showrunner_flutter/features/resources/workspace.dart';
 import 'package:showrunner_flutter/features/resources/editor_registry.dart';

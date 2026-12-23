@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import '../../persistence/filesystem/file_transaction.dart';
 import '../../persistence/secret_storage_exception.dart';
 

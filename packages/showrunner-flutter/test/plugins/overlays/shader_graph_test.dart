@@ -2,7 +2,7 @@ import 'dart:convert';
 import 'dart:io';
 import 'package:sai_nodes_core/sai_nodes_core.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import 'package:showrunner_flutter/plugins/overlays/shader_graph/compiler.dart';
 import 'package:showrunner_flutter/plugins/overlays/shader_graph/editor.dart';

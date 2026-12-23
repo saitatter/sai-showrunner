@@ -1,7 +1,7 @@
 import '../../graph/domain/automation_document.dart';
 import 'dart:async';
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../../persistence/automation_repository.dart';
 import '../../graph/domain/automation_validation.dart';

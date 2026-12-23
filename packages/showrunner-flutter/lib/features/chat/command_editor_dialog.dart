@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:showrunner_flutter/design_system/tokens/colors.dart';
 import 'package:showrunner_flutter/domain/chat/command.dart';
 import 'package:showrunner_flutter/domain/chat/message.dart';

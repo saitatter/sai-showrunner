@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Shared empty/error/disabled presentation; callers supply safe user-facing text.
 class WorkspaceNotice extends StatelessWidget {
