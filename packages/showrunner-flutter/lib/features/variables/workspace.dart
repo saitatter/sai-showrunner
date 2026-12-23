@@ -2,7 +2,7 @@ import 'dart:async';
 import '../../persistence/viewer_data_repository.dart';
 import '../../persistence/sqlite_viewer_data_repository.dart';
 import '../../services/structured_logger.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import '../../services/showrunner_data_service.dart';
 import '../../services/plugin_event_hub.dart';
 import '../../plugins/variables/runtime.dart';

@@ -1,5 +1,5 @@
 import 'package:showrunner_flutter/domain/chat/action.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:showrunner_flutter/domain/chat/message.dart';
 
 class ChatModerationDialog extends StatefulWidget {

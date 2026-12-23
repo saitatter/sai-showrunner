@@ -4,7 +4,7 @@ import 'dart:async';
 import 'package:showrunner_flutter/runtime/chat/unified_chat_runtime.dart';
 import '../features/chat/dock_service.dart';
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import 'commands/app_command.dart';
 import '../graph/controller/automation_document_sessions.dart';

@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import '../../graph/controller/automation_editor_controller.dart';
 import '../../graph/ui/inline_automation_graph.dart';
 import '../../plugins/registry/plugin_registry.dart';

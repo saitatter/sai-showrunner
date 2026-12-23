@@ -1,7 +1,7 @@
 import 'twitch_chat_activity.dart';
 import 'dart:async';
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'twitch_reward_dialog.dart';
 
 import '../../registry/plugin_registry.dart';

@@ -1,6 +1,6 @@
 import 'dart:async';
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../../../design_system/brand_icons.dart';
 import '../../../design_system/dashboard_card.dart';

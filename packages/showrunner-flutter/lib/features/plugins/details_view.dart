@@ -1,7 +1,7 @@
 import 'diagnostic_preview.dart';
 import 'dart:async';
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../../app/feedback.dart';
 import '../../plugins/registry/plugin_registry.dart';

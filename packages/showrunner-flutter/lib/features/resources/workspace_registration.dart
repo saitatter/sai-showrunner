@@ -1,5 +1,5 @@
 import 'editor_availability.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import 'editor_registry.dart';
 import 'options.dart';

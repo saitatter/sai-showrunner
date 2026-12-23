@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Owns presentation-only split position; authoring and selection stay upstream.
 class OverlayEditorSidebar extends StatefulWidget {

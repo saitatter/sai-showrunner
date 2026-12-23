@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:showrunner_flutter/plugins/heartrate/ble/fake_transport.dart';
 import 'package:showrunner_flutter/plugins/heartrate/services/heart_rate_service.dart';

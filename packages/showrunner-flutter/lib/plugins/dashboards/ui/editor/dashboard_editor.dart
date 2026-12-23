@@ -2,7 +2,7 @@ import 'dashboard_editor_values.dart';
 import 'dashboard_resource_slot_dialog.dart';
 import 'dashboard_widget_dialog.dart';
 import 'dart:async';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import 'package:showrunner_flutter/schema/json.dart';
 import 'package:showrunner_flutter/schema/resource.dart';

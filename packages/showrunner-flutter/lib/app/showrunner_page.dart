@@ -13,7 +13,7 @@ import 'dart:async';
 import 'dart:io';
 import '../services/structured_logger.dart';
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:window_manager/window_manager.dart';
 
 import 'feedback.dart';

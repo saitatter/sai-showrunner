@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import '../../plugins/registry/plugin_registry.dart';
 import '../../services/showrunner_data_service.dart';
 import '../../persistence/document_revision.dart';

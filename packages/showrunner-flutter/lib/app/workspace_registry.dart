@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Stable identity for a top-level ShowRunner workspace.
 extension type const WorkspaceId(String value) {}

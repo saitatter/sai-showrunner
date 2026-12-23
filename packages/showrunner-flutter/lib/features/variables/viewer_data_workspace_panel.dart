@@ -3,7 +3,7 @@ import 'values.dart';
 import '../../persistence/document_revision.dart';
 import 'dart:async';
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../../app/feedback.dart';
 import '../../persistence/viewer_data_repository.dart';

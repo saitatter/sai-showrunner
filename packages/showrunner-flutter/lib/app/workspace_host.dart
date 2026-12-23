@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'workspace_context.dart';
 import 'workspace_registry.dart';
 import '../features/chat/workspace_registration.dart' as features_chat;

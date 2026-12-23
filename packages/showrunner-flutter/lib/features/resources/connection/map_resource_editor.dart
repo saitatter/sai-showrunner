@@ -1,5 +1,5 @@
 import 'dart:async';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import 'package:showrunner_flutter/schema/resource.dart';
 import 'package:showrunner_flutter/components/data_inputs/data_input.dart';

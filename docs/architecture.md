@@ -9,7 +9,13 @@ would remove overlay functionality, not complete a desktop migration.
 `sai_nodes_core` owns immutable graph entities, definitions, resolution and geometry.
 `sai_nodes` provides the Flutter canvas. ShowRunner supplies domain definitions,
 resource adapters, compiler/runtime behavior and editor UI. Both dependencies are
-pinned to the published 1.0.0 packages in pubspec.yaml and pubspec.lock.
+pinned to the published 1.1.0 packages in pubspec.yaml and pubspec.lock.
+
+Material widgets come from `material_ui`; `package:flutter/material.dart` is deprecated
+from Flutter 3.50. The two libraries have separate `Theme` and `Material` types, so a
+dependency widget that still uses the bundled library does not see the app theme.
+`window_manager` and `flutter_webrtc` still do; ShowRunner uses only their
+`DragToMoveArea` and media APIs, which need neither.
 
 ## Authoring and execution
 

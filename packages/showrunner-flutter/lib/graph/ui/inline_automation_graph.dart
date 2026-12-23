@@ -3,7 +3,7 @@ import '../../runtime/automation_invocation_service.dart';
 import '../../runtime/graph_invocation.dart';
 import '../../runtime/cancellation.dart';
 import 'dart:async';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import '../../components/data_inputs/resource_schema.dart';
 import '../../plugins/registry/plugin_registry.dart';
 import '../controller/automation_editor_controller.dart';

@@ -1,7 +1,7 @@
 import '../../components/data_inputs/numeric_input_formatter.dart';
 import 'dart:math' as math;
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// CSS hexadecimal colors use RGBA ordering when an alpha channel is present.
 Color? parseCssColor(String value) {

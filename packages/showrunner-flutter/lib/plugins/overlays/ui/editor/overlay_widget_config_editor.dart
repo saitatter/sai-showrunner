@@ -1,5 +1,5 @@
 import 'dart:convert';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import 'package:showrunner_flutter/schema/json.dart';
 import 'package:showrunner_flutter/features/resources/overlay/document.dart';
