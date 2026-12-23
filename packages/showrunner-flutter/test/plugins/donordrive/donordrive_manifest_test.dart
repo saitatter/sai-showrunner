@@ -5,6 +5,20 @@ import 'package:showrunner_flutter/plugins/registry/plugin_registry.dart';
 import 'package:showrunner_flutter/services/plugin_event_hub.dart';
 
 void main() {
+  test('an unreachable campaign does not fail startup', () async {
+    final hub = DartPluginEventHub();
+    addTearDown(hub.dispose);
+    final runtime = DonorDriveRuntime(
+      transport: DonorDriveTransport((_, _) async => throw StateError('down')),
+      eventHub: hub,
+      apiBase: 'https://example.test/api',
+      participantId: '123',
+    );
+    await runtime.start();
+    await Future<void>.delayed(Duration.zero);
+    runtime.stop();
+  });
+
   test(
     'polls donations and emits donation, incentive, and milestone events',
     () async {

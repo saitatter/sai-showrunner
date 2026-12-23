@@ -175,14 +175,14 @@ void main() {
   );
 
   test(
-    'failed plugin start releases the HTTP listener before reporting failure',
+    'a failed plugin releases its resources while others keep running',
     () async {
       final root = await Directory.systemTemp.createTemp(
         'services-failed-start-',
       );
       final failure = StateError('Injected startup failure');
       HttpServer? listener;
-      var port = 0;
+      var port = 0, failureStops = 0;
       final registry = DartPluginRegistry()
         ..register(
           const DartPluginManifest(id: PluginId('listener'), name: 'Listener'),
@@ -197,14 +197,21 @@ void main() {
         ..register(
           const DartPluginManifest(id: PluginId('failure'), name: 'Failure'),
           onStart: () async => throw failure,
+          onStop: () async => failureStops++,
         );
       final services = ShowRunnerServices.create(
         dataService: ShowRunnerDataService(root),
         onVariableChanged: (_, _) {},
         ownedRegistryFactory: () async => registry,
       );
-      await expectLater(services.start(), throwsA(same(failure)));
+      await services.start();
+      expect(services.lifecycleState, ApplicationRuntimeState.running);
+      expect(registry.failedPlugins.single.id, const PluginId('failure'));
+      expect(registry.lifecycleError(const PluginId('failure')), same(failure));
+      expect(failureStops, 1);
+      expect(listener, isNotNull);
       await services.shutdown();
+      expect(failureStops, 1);
       final probe = await ServerSocket.bind(InternetAddress.loopbackIPv4, port);
       await probe.close();
       await root.delete(recursive: true);

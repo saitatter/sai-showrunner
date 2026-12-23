@@ -2,6 +2,7 @@ import 'package:flutter/foundation.dart';
 
 import '../../domain/errors/showrunner_error.dart';
 import '../../runtime/expression.dart';
+import '../../services/structured_logger.dart';
 import 'plugin_contract.dart';
 import 'plugin_host_context.dart';
 import 'plugin_module.dart';
@@ -401,6 +402,16 @@ final class DartPluginRegistry extends ChangeNotifier {
         message: 'Plugin is unavailable.',
       );
     }
+    final startupError = _lifecycleErrors[pluginId];
+    if (startupError != null) {
+      return DartPluginHealth(
+        status: DartPluginHealthStatus.error,
+        message:
+            'This integration could not start. Fix its configuration and '
+            'restart ShowRunner; details are in the logs.',
+        error: startupError,
+      );
+    }
     DartPluginHealth health;
     try {
       health = await pluginModule.checkHealth().timeout(
@@ -460,10 +471,38 @@ final class DartPluginRegistry extends ChangeNotifier {
       } catch (error) {
         _lifecycleErrors[module.manifest.id] = error;
         _setLifecycle(module.manifest.id, PluginLifecycleState.failed);
-        rethrow;
+        await _releaseFailedModule(module, error);
       }
     }
   }
+
+  /// One unavailable integration must not stop unrelated ones. Its partially
+  /// opened resources are released once and the failure stays in diagnostics.
+  Future<void> _releaseFailedModule(
+    DartPluginModule module,
+    Object error,
+  ) async {
+    final id = module.manifest.id;
+    ShowRunnerLogger.instance.error(
+      'plugins',
+      'Integration ${id.value} could not start',
+      error: error,
+    );
+    if (!_stopped.add(id)) return;
+    try {
+      await module.stop();
+    } catch (cleanupError) {
+      ShowRunnerLogger.instance.error(
+        'plugins',
+        'Integration ${id.value} cleanup failed',
+        error: cleanupError,
+      );
+    }
+  }
+
+  /// Integrations that failed to initialize or start in this host.
+  Iterable<DartPluginManifest> get failedPlugins =>
+      plugins.where((plugin) => _lifecycleErrors.containsKey(plugin.id));
 
   Future<void> _startInternal() async {
     if (_closeFuture != null) {
@@ -477,7 +516,12 @@ final class DartPluginRegistry extends ChangeNotifier {
         _setLifecycle(module.manifest.id, PluginLifecycleState.disabled);
         continue;
       }
-      await _startModule(module);
+      if (_lifecycleErrors.containsKey(module.manifest.id)) continue;
+      try {
+        await _startModule(module);
+      } catch (error) {
+        await _releaseFailedModule(module, error);
+      }
     }
   }
 

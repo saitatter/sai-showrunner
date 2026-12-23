@@ -255,7 +255,11 @@ class _QueueDiagnostics extends StatelessWidget {
   );
 }
 
-typedef _HealthRow = ({DartPluginManifest plugin, DartPluginHealth? health});
+typedef _HealthRow = ({
+  DartPluginManifest plugin,
+  DartPluginHealth? health,
+  bool startFailed,
+});
 
 class _PluginHealthDiagnostics extends StatefulWidget {
   const _PluginHealthDiagnostics({required this.registryFuture});
@@ -295,7 +299,13 @@ class _PluginHealthDiagnosticsState extends State<_PluginHealthDiagnostics> {
             } on Object {
               /* Safe unavailable state below. */
             }
-            return (plugin: plugin, health: health);
+            return (
+              plugin: plugin,
+              health: health,
+              startFailed: registry.failedPlugins.any(
+                (failed) => failed.id == plugin.id,
+              ),
+            );
           }(),
       ]),
     );
@@ -345,6 +355,8 @@ class _PluginHealthDiagnosticsState extends State<_PluginHealthDiagnostics> {
                       ? 'Health check failed. Check the provider connection.'
                       : row.health!.isHealthy
                       ? 'Ready'
+                      : row.startFailed
+                      ? row.health!.message!
                       : row.health!.status.name,
                 ),
               ),

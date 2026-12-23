@@ -22,6 +22,7 @@
 - Release `timer`, `repeat` and `cron` triggers immediately when a profile stops, so they no longer block profile changes or closing ShowRunner, and react to timer changes without polling variables.
 - Accept Sunday as `7` in cron weekday ranges such as `5-7`, and run on either day field when both day-of-month and day-of-week are restricted, as standard cron does.
 - Keep variable updates made while definitions reload instead of replacing them with older stored values.
+- Keep ShowRunner running when one integration cannot start (for example an occupied HTTP port or an offline DonorDrive campaign); the failure is announced and listed in Diagnostics.
 
 ### Refactors
 - Move provider dashboard cards (`ObsConnectionDashboardCard`, `TwitchDashboardCard`, `StreamPlanDashboardCard`) into their respective plugin UI modules (`lib/plugins/<provider>/ui/`) and contribute them through `FlutterPluginRegistry.registerDashboardWidget` so `MainDashboardWorkspace` stays completely plugin-agnostic.

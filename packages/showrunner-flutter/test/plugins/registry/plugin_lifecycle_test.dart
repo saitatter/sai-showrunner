@@ -126,6 +126,32 @@ void main() {
     },
   );
 
+  test('a failed integration does not stop unrelated ones', () async {
+    const later = PluginId('later');
+    final failure = StateError('port in use');
+    var stops = 0, laterStarted = false;
+    final registry = DartPluginRegistry()
+      ..register(
+        const DartPluginManifest(id: _id, name: 'Sample'),
+        onStart: () async => throw failure,
+        onStop: () async => stops++,
+      )
+      ..register(
+        const DartPluginManifest(id: later, name: 'Later'),
+        onStart: () async => laterStarted = true,
+      );
+    await registry.start();
+    expect(laterStarted, isTrue);
+    expect(registry.lifecycleOf(later), PluginLifecycleState.running);
+    expect(registry.lifecycleOf(_id), PluginLifecycleState.failed);
+    expect(registry.failedPlugins.map((plugin) => plugin.id), [_id]);
+    final health = await registry.checkHealthDetailsId(_id);
+    expect(health.status, DartPluginHealthStatus.error);
+    expect(health.message, isNot(contains('port in use')));
+    await registry.close();
+    expect(stops, 1);
+  });
+
   test('rollback failure preserves both errors for diagnostics', () async {
     final startError = StateError('Start failed'),
         diskError = StateError('Rollback failed');
