@@ -8,6 +8,7 @@ import 'package:integration_test/integration_test.dart';
 import 'package:showrunner_flutter/domain/chat/message.dart';
 import 'package:showrunner_flutter/features/chat/workspace.dart';
 import 'package:showrunner_flutter/features/chat/commands_workspace.dart';
+import 'package:showrunner_flutter/features/chat/command_editor_dialog.dart';
 import 'package:showrunner_flutter/graph/domain/automation_factories.dart';
 import 'package:showrunner_flutter/persistence/automation_repository.dart';
 import 'package:showrunner_flutter/services/showrunner_data_service.dart';
@@ -47,7 +48,7 @@ void main() {
                 .loaded,
       );
       await tester.tap(find.widgetWithText(FilledButton, 'New command'));
-      await _wait(tester, () => tester.any(find.byType(AlertDialog)));
+      await _wait(tester, () => tester.any(find.byType(CommandEditorDialog)));
       await tester.enterText(_field('Name'), 'Hello command');
       await tester.ensureVisible(_field('Aliases (comma separated)'));
       await tester.enterText(_field('Aliases (comma separated)'), '!hi');
@@ -60,7 +61,7 @@ void main() {
         () =>
             manager.commands.length == 1 &&
             tester.any(find.text('Hello command')) &&
-            !tester.any(find.byType(AlertDialog)),
+            !tester.any(find.byType(CommandEditorDialog)),
       );
       expect(manager.commands.single.aliases, ['!hi']);
       await _capture(tester, 'chat-commands.png');
@@ -72,7 +73,7 @@ void main() {
         tester,
         () =>
             manager.commands.single.name == 'Edited command' &&
-            !tester.any(find.byType(AlertDialog)),
+            !tester.any(find.byType(CommandEditorDialog)),
       );
       await tester.ensureVisible(find.text('Chat').first);
       await tester.tap(find.text('Chat').first);
