@@ -1,5 +1,6 @@
 import 'dart:async';
 import 'dart:convert';
+import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:showrunner_flutter/services/plugin_event_hub.dart';
@@ -256,6 +257,40 @@ void main() {
     await hub.dispose();
   });
 
+  test('an offline start keeps retrying past the former limit', () async {
+    final hub = DartPluginEventHub();
+    var attempts = 0;
+    final worker = TwitchEventSubWorker(
+      accessToken: 'token',
+      clientId: 'client',
+      broadcasterId: 'broadcaster',
+      eventHub: hub,
+      subscriptionTypes: const [],
+      reconnectDelay: Duration.zero,
+      request: (_, _, _, _) async => {},
+      socketFactory: (_) async {
+        if (++attempts <= 8) throw const SocketException('offline');
+        final socket = _FakeEventSubSocket();
+        scheduleMicrotask(
+          () => socket.add(
+            jsonEncode({
+              'payload': {
+                'session': {'id': 'session'},
+              },
+            }),
+          ),
+        );
+        return socket;
+      },
+    );
+    await worker.start(retryConnection: true);
+    expect(worker.isReconnecting, isTrue);
+    await _waitFor(() => worker.isRunning);
+    expect(attempts, 9);
+    await worker.stop();
+    await hub.dispose();
+  });
+
   test(
     'silent connections reconnect when the keepalive deadline passes',
     () async {
@@ -271,6 +306,7 @@ void main() {
         eventHub: hub,
         subscriptionTypes: const [],
         reconnectDelay: Duration.zero,
+        keepaliveGrace: Duration.zero,
         onStatusChanged: () {
           final error = worker.lastError;
           if (worker.isReconnecting && error is TimeoutException) {

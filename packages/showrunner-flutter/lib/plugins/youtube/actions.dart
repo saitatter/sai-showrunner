@@ -170,8 +170,52 @@ const _membershipEventSchema = DartDataInputSchema(
       key: 'memberMonth',
       kind: DartDataInputKind.number,
     ),
+    DartDataInputSchema(
+      label: 'Gifted Memberships',
+      key: 'giftCount',
+      kind: DartDataInputKind.number,
+    ),
   ],
 );
+
+final _messageDeletedEventSchema = _youtubeObject('YouTube deleted message', [
+  DartDataInputSchema(
+    label: 'Message ID',
+    key: 'messageId',
+    kind: DartDataInputKind.text,
+    required: true,
+  ),
+  DartDataInputSchema(
+    label: 'Viewer ID',
+    key: 'viewerId',
+    kind: DartDataInputKind.text,
+  ),
+]);
+
+final _userBannedEventSchema = _youtubeObject('YouTube banned viewer', [
+  DartDataInputSchema(
+    label: 'Viewer ID',
+    key: 'viewerId',
+    kind: DartDataInputKind.text,
+    required: true,
+  ),
+  DartDataInputSchema(
+    label: 'Viewer name',
+    key: 'viewerName',
+    kind: DartDataInputKind.text,
+    required: true,
+  ),
+  DartDataInputSchema(
+    label: 'Ban type',
+    key: 'banType',
+    kind: DartDataInputKind.text,
+  ),
+  DartDataInputSchema(
+    label: 'Duration (seconds)',
+    key: 'banDurationSeconds',
+    kind: DartDataInputKind.number,
+  ),
+]);
 
 final _deleteMessageSchema = _youtubeObject('YouTube chat message', [
   DartDataInputSchema(
@@ -500,6 +544,7 @@ DartPluginManifest createYouTubePlugin(
       displayName: 'Message Deleted',
       listen: () =>
           eventHub?.stream('youtubeMessageDeleted') ?? const Stream.empty(),
+      eventSchema: _messageDeletedEventSchema,
       eventEncoder: (event) => event,
     ),
     TriggerSpec<YouTubeEmptyConfig, RuntimeMap>(
@@ -508,6 +553,7 @@ DartPluginManifest createYouTubePlugin(
       displayName: 'User Banned',
       listen: () =>
           eventHub?.stream('youtubeUserBanned') ?? const Stream.empty(),
+      eventSchema: _userBannedEventSchema,
       eventEncoder: (event) => event,
     ),
   ],

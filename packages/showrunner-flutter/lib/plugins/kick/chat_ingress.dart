@@ -8,7 +8,13 @@ List<StreamSubscription<Map<String, dynamic>>> subscribeKickChat(
 ) {
   final eventHub = sink.eventHub;
   final subscriptions = <StreamSubscription<Map<String, dynamic>>>[];
-  for (final type in ['kickUserBanned', 'kickUserTimedOut']) {
+  for (final type in [
+    'kickUserBanned',
+    'kickUserTimedOut',
+    'kickChannelFollowed',
+    'kickChannelSubscribed',
+    'kickChannelGiftedSub',
+  ]) {
     subscriptions.add(
       eventHub
           .stream(type)

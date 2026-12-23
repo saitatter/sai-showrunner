@@ -13,9 +13,21 @@ RuntimeMap flattenYouTubeEvent(Map<String, dynamic> item, {String? eventType}) {
   final superSticker = snippet['superStickerDetails'] is Map
       ? Map<String, dynamic>.from(snippet['superStickerDetails'] as Map)
       : const <String, dynamic>{};
-  final membership = snippet['newSponsorDetails'] is Map
-      ? Map<String, dynamic>.from(snippet['newSponsorDetails'] as Map)
+  RuntimeMap details(String key) => snippet[key] is Map
+      ? Map<String, dynamic>.from(snippet[key] as Map)
       : const <String, dynamic>{};
+  final membership = {
+    ...details('newSponsorDetails'),
+    ...details('memberMilestoneChatDetails'),
+    ...details('giftMembershipReceivedDetails'),
+  };
+  final gifting = details('membershipGiftingDetails');
+  final ban = details('userBannedDetails');
+  final banned = ban['bannedUserDetails'] is Map
+      ? Map<String, dynamic>.from(ban['bannedUserDetails'] as Map)
+      : author;
+  final levelName =
+      membership['memberLevelName'] ?? gifting['giftMembershipsLevelName'];
   final textDetails = snippet['textMessageDetails'] is Map
       ? Map<String, dynamic>.from(snippet['textMessageDetails'] as Map)
       : const <String, dynamic>{};
@@ -23,14 +35,15 @@ RuntimeMap flattenYouTubeEvent(Map<String, dynamic> item, {String? eventType}) {
       textDetails['messageText'] ??
       superChat['userComment'] ??
       superSticker['userComment'] ??
-      membership['memberLevelName'] ??
+      membership['userComment'] ??
+      levelName ??
       '';
   final normalized = <String, dynamic>{
-    'viewerId': author['channelId'] ?? '',
-    'viewerName': author['displayName'] ?? '',
+    'viewerId': banned['channelId'] ?? snippet['authorChannelId'] ?? '',
+    'viewerName': banned['displayName'] ?? '',
     'message': message,
     'messageId': item['id'] ?? '',
-    'avatarUrl': author['profileImageUrl'] ?? '',
+    'avatarUrl': banned['profileImageUrl'] ?? '',
     'isModerator': author['isChatModerator'] == true,
     'isMember': author['isChatSponsor'] == true,
     'isOwner': author['isChatOwner'] == true,
@@ -44,17 +57,32 @@ RuntimeMap flattenYouTubeEvent(Map<String, dynamic> item, {String? eventType}) {
   addIfPresent('amountMicros', superSticker['amountMicros']);
   addIfPresent('currency', superSticker['currency']);
   addIfPresent('eventType', eventType);
-  addIfPresent('memberLevelName', membership['memberLevelName']);
+  addIfPresent('memberLevelName', levelName);
+  addIfPresent('giftCount', gifting['giftMembershipsCount']);
+  addIfPresent('gifterId', membership['gifterChannelId']);
+  addIfPresent('banType', ban['banType']);
+  addIfPresent(
+    'banDurationSeconds',
+    num.tryParse('${ban['banDurationSeconds']}'),
+  );
   addIfPresent('memberMonth', membership['memberMonth']);
 
   return {...item, ...normalized};
 }
 
-String youTubeDomainEventType(String? type) {
+/// Null marks provider bookkeeping that has no trigger, such as polls and
+/// members-only mode changes. It must not surface as an empty chat message.
+String? youTubeDomainEventType(String? type) {
   return switch (type) {
+    'textMessageEvent' => 'chatMessage',
     'superChatEvent' => 'superChat',
     'superStickerEvent' => 'superSticker',
-    'memberMilestoneChatEvent' || 'newSponsorEvent' => 'membership',
-    _ => 'chatMessage',
+    'memberMilestoneChatEvent' ||
+    'newSponsorEvent' ||
+    'membershipGiftingEvent' ||
+    'giftMembershipReceivedEvent' => 'membership',
+    'tombstone' => 'youtubeMessageDeleted',
+    'userBannedEvent' => 'youtubeUserBanned',
+    _ => null,
   };
 }

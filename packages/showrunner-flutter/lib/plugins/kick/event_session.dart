@@ -83,7 +83,9 @@ final class KickEventSession {
           ProviderEventEnvelope(
             platform: ProviderPlatform.kick,
             eventType: event.type,
-            occurredAt: DateTime.parse(event.payload['createdAt'] as String),
+            occurredAt:
+                DateTime.tryParse('${event.payload['createdAt']}') ??
+                DateTime.now().toUtc(),
             providerEventId: event.payload['messageId'] as String?,
             channelId: event.broadcasterId.toString(),
             payload: event.payload,

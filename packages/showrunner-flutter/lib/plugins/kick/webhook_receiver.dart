@@ -41,14 +41,11 @@ final class KickWebhookReceiver {
 
   void setSubscriptions(Map<String, String> subscriptions) {
     if (_closed) throw StateError('Kick webhook receiver is closed.');
-    if (subscriptions.length > 16 ||
+    if (subscriptions.length > 64 ||
         subscriptions.entries.any(
           (entry) =>
               !RegExp(r'^[A-Za-z0-9_-]{1,128}$').hasMatch(entry.key) ||
-              !const {
-                'chat.message.sent',
-                'moderation.banned',
-              }.contains(entry.value),
+              !kickEventTypes.contains(entry.value),
         )) {
       throw ArgumentError('Unsupported Kick webhook subscriptions.');
     }
@@ -166,7 +163,7 @@ final class KickWebhookReceiver {
       final deliveryKey = 'delivery:$id';
       final eventKey = type == 'chat.message.sent'
           ? 'chat:${event.payload['messageId']}'
-          : 'moderation:${sha256.convert(body)}';
+          : '$type:${sha256.convert(body)}';
       if ((_seen[deliveryKey]?.isAfter(now) ?? false) ||
           (_seen[eventKey]?.isAfter(now) ?? false)) {
         return await _respond(request, HttpStatus.noContent);
@@ -287,6 +284,8 @@ final class KickWebhookEvent {
         }),
       );
     }
+    final channelEvent = _channelEvent(type, body, channel);
+    if (channelEvent != null) return channelEvent;
     if (type != 'moderation.banned') {
       throw const FormatException('Unsupported Kick event.');
     }
@@ -308,6 +307,66 @@ final class KickWebhookEvent {
       }),
     );
   }
+}
+
+KickWebhookEvent? _channelEvent(String type, RuntimeMap body, int channel) {
+  KickWebhookEvent event(String id, RuntimeMap values) => KickWebhookEvent._(
+    id,
+    channel,
+    Map.unmodifiable({'broadcasterId': channel.toString(), ...values}),
+  );
+  RuntimeMap viewer(Object? value) {
+    final user = _object(value);
+    if (user['is_anonymous'] == true) {
+      return {'viewerId': '', 'viewerName': 'Anonymous', 'isAnonymous': true};
+    }
+    return {
+      'viewerId': kickUserId(user['user_id'], 'userId').toString(),
+      'viewerName': _text(user['username'], 256),
+      if (_avatar(user['profile_picture']) case final String avatar)
+        'avatarUrl': avatar,
+    };
+  }
+
+  RuntimeMap dates(Map<String, String> fields) => {
+    for (final MapEntry(:key, :value) in fields.entries)
+      if (body[key] != null) value: _date(body[key]).toUtc().toIso8601String(),
+  };
+  const period = {'created_at': 'createdAt', 'expires_at': 'expiresAt'};
+  switch (type) {
+    case 'channel.followed':
+      return event('kickChannelFollowed', viewer(body['follower']));
+    case 'channel.subscription.new' || 'channel.subscription.renewal':
+      final months = body['duration'];
+      return event('kickChannelSubscribed', {
+        ...viewer(body['subscriber']),
+        'isRenewal': type == 'channel.subscription.renewal',
+        if (months is int && months > 0) 'months': months,
+        ...dates(period),
+      });
+    case 'channel.subscription.gifts':
+      final giftees = body['giftees'];
+      if (giftees is! List || giftees.isEmpty || giftees.length > 1000) {
+        throw const FormatException('Invalid Kick gift recipients.');
+      }
+      return event('kickChannelGiftedSub', {
+        ...viewer(body['gifter']),
+        'giftCount': giftees.length,
+        'recipients': List<String>.unmodifiable([
+          for (final giftee in giftees) viewer(giftee)['viewerName'] as String,
+        ]),
+        ...dates(period),
+      });
+    case 'livestream.status.updated':
+      final live = body['is_live'], title = body['title'];
+      if (live is! bool) throw const FormatException('Invalid Kick status.');
+      return event('kickLivestreamStatusChanged', {
+        'isLive': live,
+        'title': title is String && title.length <= 1024 ? title : '',
+        ...dates(const {'started_at': 'startedAt', 'ended_at': 'endedAt'}),
+      });
+  }
+  return null;
 }
 
 RuntimeMap _object(Object? value) {

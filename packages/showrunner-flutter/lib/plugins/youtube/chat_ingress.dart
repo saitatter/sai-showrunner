@@ -18,7 +18,13 @@ List<StreamSubscription<Map<String, dynamic>>> subscribeYoutubeChat(
           ),
     );
   }
-  for (final eventId in ['chatMessage', 'superChat', 'superSticker']) {
+  for (final eventId in [
+    'chatMessage',
+    'superChat',
+    'superSticker',
+    'youtubeMessageDeleted',
+    'youtubeUserBanned',
+  ]) {
     subscriptions.add(
       eventHub.stream(eventId).listen((event) {
         final snippet = event['snippet'];

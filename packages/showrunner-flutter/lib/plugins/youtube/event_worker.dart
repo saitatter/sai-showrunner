@@ -17,7 +17,9 @@ final class YouTubeLiveChatWorker {
     this.maxBackoff = const Duration(minutes: 2),
     this.onError,
     this.onStatusChanged,
-  });
+    DateTime Function() now = DateTime.now,
+  }) : _now = now,
+       _createdAt = now();
 
   final YouTubeRequest request;
   final DartPluginEventHub eventHub;
@@ -26,6 +28,12 @@ final class YouTubeLiveChatWorker {
   final Duration maxBackoff;
   final void Function(Object error)? onError;
   final void Function()? onStatusChanged;
+  final DateTime Function() _now;
+
+  /// The first page contains chat history. Replaying it would run commands and
+  /// automations again after every reconnect.
+  final DateTime _createdAt;
+  Duration _serverInterval = Duration.zero;
   Timer? _timer;
   String? _pageToken;
   int _failureCount = 0;
@@ -72,35 +80,44 @@ final class YouTubeLiveChatWorker {
       if (!_acceptPolls || generation != _generation) return;
       _failureCount = 0;
       lastError = null;
-      lastSuccessAt = DateTime.now();
+      lastSuccessAt = _now();
+      final hint = response['pollingIntervalMillis'];
+      _serverInterval = hint is num && hint > 0
+          ? Duration(milliseconds: hint.toInt())
+          : Duration.zero;
       _setState(ProviderWorkerState.running);
       final items = response['items'];
       if (items is List) {
         for (final item in items.whereType<Map>()) {
           final data = Map<String, dynamic>.from(item);
           final providerId = data['id']?.toString();
-          if (providerId?.isNotEmpty == true &&
-              _seenMessages.contains(providerId)) {
-            continue;
-          }
           final type = (data['snippet'] as Map?)?['type']?.toString();
           final eventId = youTubeDomainEventType(type);
+          if (eventId == null) continue;
+          final publishedAt = DateTime.tryParse(
+            '${(data['snippet'] as Map?)?['publishedAt']}',
+          );
+          if (_pageToken == null && publishedAt?.isBefore(_createdAt) == true) {
+            continue;
+          }
+          // A tombstone reuses the ID of the message it removes.
+          final seenKey = '$eventId:$providerId';
+          if (providerId?.isNotEmpty == true &&
+              _seenMessages.contains(seenKey)) {
+            continue;
+          }
           eventHub.emitProviderEvent(
             ProviderEventEnvelope(
               platform: ProviderPlatform.youtube,
               eventType: eventId,
               providerEventId: providerId,
               channelId: liveChatId,
-              occurredAt:
-                  DateTime.tryParse(
-                    '${(data['snippet'] as Map?)?['publishedAt']}',
-                  ) ??
-                  DateTime.now().toUtc(),
+              occurredAt: publishedAt ?? _now().toUtc(),
               payload: flattenYouTubeEvent(data, eventType: type),
             ),
           );
           if (providerId?.isNotEmpty == true) {
-            _seenMessages.add(providerId!);
+            _seenMessages.add(seenKey);
             if (_seenMessages.length > 4096) {
               _seenMessages.remove(_seenMessages.first);
             }
@@ -108,6 +125,11 @@ final class YouTubeLiveChatWorker {
         }
       }
       _pageToken = response['nextPageToken']?.toString() ?? _pageToken;
+      if (response['offlineAt'] != null && _running) {
+        // Polling an ended broadcast only spends API quota.
+        await stop();
+        return;
+      }
     } catch (error) {
       if (!_acceptPolls || generation != _generation) return;
       _failureCount++;
@@ -128,7 +150,7 @@ final class YouTubeLiveChatWorker {
     if (_running && generation == _generation) {
       _schedule(
         _failureCount == 0
-            ? interval
+            ? (_serverInterval > interval ? _serverInterval : interval)
             : ProviderOperationPolicy.backoff(
                 interval,
                 _failureCount.clamp(0, 6),

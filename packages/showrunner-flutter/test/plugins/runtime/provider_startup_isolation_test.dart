@@ -74,10 +74,10 @@ void main() {
       expect(sharedStops, 0);
       expect(createdYouTube, 1);
       expect(providers.youtubeRunning, true);
-      expect(
-        providers.connectionErrors.keys,
-        containsAll([ProviderPlatform.twitch, ProviderPlatform.kick]),
-      );
+      // An offline network is retried; an invalid configuration is reported.
+      expect(providers.connectionErrors.keys, [ProviderPlatform.kick]);
+      expect(providers.twitchState, ProviderWorkerState.reconnecting);
+      expect(providers.twitchLastError, isA<SocketException>());
       expect(providers.kickState, ProviderWorkerState.error);
       await providers.stopKickChat();
       expect(providers.kickState, ProviderWorkerState.stopped);
