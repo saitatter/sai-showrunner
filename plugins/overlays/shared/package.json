@@ -11,8 +11,5 @@
   "license": "ISC",
   "devDependencies": {
     "typescript": "^5.7.3"
-  },
-  "dependencies": {
-    "showrunner-schema": "workspace:^"
   }
 }

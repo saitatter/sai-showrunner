@@ -1446,8 +1446,7 @@
   },
   "dependencies": {
     "showrunner-overlay-core": "workspace:^",
-    "showrunner-plugin-overlays-shared": "workspace:^",
-    "showrunner-schema": "workspace:^"
+    "showrunner-plugin-overlays-shared": "workspace:^"
   },
   "devDependencies": {
     "typescript": "^5.7.3"

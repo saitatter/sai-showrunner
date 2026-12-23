@@ -1,5 +1,4 @@
-import { Color, SchemaBase, registerType } from "showrunner-schema"
-import _cloneDeep from "lodash/cloneDeep"
+type Color = `rgb(${number}, ${number}, ${number})` | `rgba(${number}, ${number}, ${number}, ${number})` | `#${string}`
 
 export type CSSProperties = Record<string, string | number | undefined>
 
@@ -24,22 +23,8 @@ export interface OverlayTextStyle {
 	shadow?: OverlayShadowStyle
 }
 
-export function clamp(value: number, min: number, max: number) {
-	return Math.min(Math.max(value, min), max)
-}
-
 function createCSS() {
 	return {} as CSSProperties
-}
-
-export function cssProp<Key extends keyof CSSProperties, T>(
-	obj: CSSProperties,
-	prop: Key,
-	select: T,
-	func: (value: NonNullable<T>) => CSSProperties[Key]
-) {
-	if (select == null) return
-	obj[prop] = func(select)
 }
 
 export function cssStaticProp<Key extends keyof CSSProperties>(
@@ -78,13 +63,6 @@ function toSizeCSS(size: WidgetStyleSize, scale: number = 1) {
 	return `${size.amount}${size.unit}`
 }
 
-export function createWidetSize(size: number, unit: "px" | "%" = "px") {
-	return {
-		unit,
-		amount: size,
-	} as WidgetStyleSize
-}
-
 type Numberish = string | number
 type KeysMatching<T extends object, V> = {
 	[K in keyof T]-?: V extends T[K] ? K : never
@@ -101,7 +79,6 @@ export function cssSizeProp<Key extends keyof NumberishCSSProperties>(
 	obj[prop] = toSizeCSS(select, scale)
 }
 
-const OverlayTextSymbol = Symbol()
 export const OverlayTextStyle = {
 	factoryCreate(initial?: Partial<OverlayTextStyle>): OverlayTextStyle {
 		return {
@@ -116,7 +93,6 @@ export const OverlayTextStyle = {
 			...initial,
 		}
 	},
-	[OverlayTextSymbol]: "OverlayText",
 	toCSSProperties(textStyle: OverlayTextStyle | undefined, scale: number = 1) {
 		if (!textStyle) return {}
 
@@ -141,12 +117,6 @@ export const OverlayTextStyle = {
 				: {}),
 		}
 	},
-}
-export type OverlayTextStyleFactory = typeof OverlayTextStyle
-
-export interface SchemaOverlayTextStyle extends SchemaBase<OverlayTextStyle> {
-	type: OverlayTextStyleFactory
-	template?: boolean
 }
 
 export interface OverlayEdgeInfo<T = number> {
@@ -181,7 +151,6 @@ function horizontalAlignToCSS(ha?: "left" | "center" | "right") {
 	return "start"
 }
 
-const OverlayBlockSymbol = Symbol()
 export const OverlayBlockStyle = {
 	factoryCreate(initial?: Partial<OverlayBlockStyle>): OverlayBlockStyle {
 		return {
@@ -192,7 +161,6 @@ export const OverlayBlockStyle = {
 			...initial,
 		}
 	},
-	[OverlayBlockSymbol]: "OverlayBlockStyle",
 	toCSSProperties(blockStyle: OverlayBlockStyle | undefined) {
 		if (!blockStyle) return {}
 
@@ -232,22 +200,9 @@ export const OverlayBlockStyle = {
 	},
 }
 
-export type OverlayBlockStyleFactory = typeof OverlayBlockStyle
-
-export interface SchemaOverlayBlockStyle extends SchemaBase<OverlayBlockStyle> {
-	type: OverlayBlockStyleFactory
-	template?: boolean
-	allowMargin?: boolean
-	allowPadding?: boolean
-	allowVerticalAlign?: boolean
-	allowHorizontalAlign?: boolean
-}
-
 export interface OverlayTextAlignment {
 	textAlign: "left" | "center" | "right" | "justify"
 }
-
-const OverlayTextAlignmentSymbol = Symbol()
 
 export const OverlayTextAlignment = {
 	factoryCreate(initial?: Partial<OverlayTextAlignment>): OverlayTextAlignment {
@@ -260,13 +215,6 @@ export const OverlayTextAlignment = {
 			textAlign: style.textAlign,
 		}
 	},
-	[OverlayTextAlignmentSymbol]: "OverlayTextAlignment",
-}
-
-export type OverlayTextAlignmentFactory = typeof OverlayTextAlignment
-
-export interface SchemaOverlayTextAlignment extends SchemaBase<OverlayTextAlignment> {
-	type: OverlayTextAlignmentFactory
 }
 
 export interface WidgetCornerInfo<T = number> {
@@ -274,38 +222,6 @@ export interface WidgetCornerInfo<T = number> {
 	topRight: T
 	bottomLeft: T
 	bottomRight: T
-}
-
-export interface WidgetCornerInfoBound<T = number> {
-	topLeft: T
-	topRight: T
-	bottomLeft: T
-	bottomRight: T
-}
-
-export function clampCornerInfo(
-	style: Partial<WidgetCornerInfo<WidgetSizePixels>> | undefined,
-	min: WidgetCornerInfoBound<WidgetSizePixels>,
-	max: WidgetCornerInfoBound<WidgetSizePixels>
-) {
-	if (!style) return undefined
-
-	const result: Partial<WidgetCornerInfo<WidgetSizePixels>> = {}
-
-	if (style.topLeft != null) {
-		result.topLeft = clamp(style.topLeft, min.topLeft, max.topLeft)
-	}
-	if (style.bottomLeft != null) {
-		result.bottomLeft = clamp(style.bottomLeft, min.bottomLeft, max.bottomLeft)
-	}
-	if (style.topRight != null) {
-		result.topRight = clamp(style.topRight, min.topRight, max.topRight)
-	}
-	if (style.bottomRight != null) {
-		result.bottomRight = clamp(style.bottomRight, min.bottomRight, max.bottomRight)
-	}
-
-	return result
 }
 
 export type WidgetBorderRadius = Partial<WidgetCornerInfo<WidgetSizePixels>>
@@ -320,20 +236,6 @@ export function getBorderRadiusCSS(style: WidgetBorderRadius | undefined, scale:
 	cssSizeProp(result, "border-bottom-right-radius", style.bottomRight, scale)
 
 	return result
-}
-
-const WidgetBorderRadiusSymbol = Symbol()
-export const WidgetBorderRadius = {
-	factoryCreate(initial?: WidgetBorderRadius): WidgetBorderRadius {
-		return { ...initial }
-	},
-	[WidgetBorderRadiusSymbol]: "WidgetBorderRadius",
-}
-
-export type WidgetBorderRadiusFactory = typeof WidgetBorderRadius
-
-export interface SchemaWidgetBorderRadius extends SchemaBase<WidgetBorderRadius> {
-	type: WidgetBorderRadiusFactory
 }
 
 //Backgrounds////////////////////////////
@@ -411,16 +313,8 @@ export interface WidgetBackgroundImage extends WidgetBackgroundSettings {
 	image: string
 }
 
-export function isWidgetBackgroundImage(value: unknown): value is WidgetBackgroundImage {
-	return value != null && typeof value == "object" && "image" in value
-}
-
 export interface WidgetBackgroundGradient extends WidgetBackgroundSettings {
 	gradient: WidgetGradientStyle
-}
-
-export function isWidgetBackgroundGradient(value: unknown): value is WidgetBackgroundGradient {
-	return value != null && typeof value == "object" && "gradient" in value
 }
 
 export type WidgetBackgroundStyleElement = WidgetBackgroundGradient | WidgetBackgroundImage
@@ -454,20 +348,6 @@ export function getBackgroundCSS(
 	}
 
 	return result
-}
-
-const WidgetBackgroundStyleSymbol = Symbol()
-export const WidgetBackgroundStyle = {
-	factoryCreate(initial?: WidgetBackgroundStyle): WidgetBackgroundStyle {
-		return initial ? _cloneDeep(initial) : { elements: [] }
-	},
-	[WidgetBackgroundStyleSymbol]: "WidgetBackgroundStyle",
-}
-
-export type WidgetBackgroundStyleFactory = typeof WidgetBackgroundStyle
-
-export interface SchemaWidgetBackgroundStyle extends SchemaBase<WidgetBackgroundStyle> {
-	type: WidgetBackgroundStyleFactory
 }
 
 export interface WidgetOutlineStyle {
@@ -511,56 +391,3 @@ export function getOutlineCSS(style: Partial<WidgetOutlineStyle> | undefined, sc
 	return result
 }
 
-const WidgetOutlineStyleSymbol = Symbol()
-export const WidgetOutlineStyle = {
-	factoryCreate(initial?: WidgetOutlineStyle): WidgetOutlineStyle {
-		return initial
-			? _cloneDeep(initial)
-			: {
-					color: "#000000",
-					style: "solid",
-					width: 10,
-			  }
-	},
-	[WidgetOutlineStyleSymbol]: "WidgetOutlineStyle",
-}
-export type WidgetOutlineStyleFactory = typeof WidgetOutlineStyle
-
-export interface SchemaWidgetOutlineStyle extends SchemaBase<WidgetBackgroundStyle> {
-	type: WidgetOutlineStyleFactory
-}
-
-declare module "showrunner-schema" {
-	interface SchemaTypeMap {
-		OverlayTextStyle: [SchemaOverlayTextStyle, OverlayTextStyle]
-		OverlayBlockStyle: [SchemaOverlayBlockStyle, OverlayBlockStyle]
-		OverlayTextAlignment: [SchemaOverlayTextAlignment, OverlayTextAlignment]
-		WidgetBorderRadius: [SchemaWidgetBorderRadius, WidgetBorderRadius]
-		WidgetBackgroundStyle: [SchemaWidgetBackgroundStyle, WidgetBackgroundStyle]
-		WidgetOutlineStyle: [SchemaWidgetOutlineStyle, WidgetOutlineStyle]
-	}
-}
-
-registerType("OverlayTextStyle", {
-	constructor: OverlayTextStyle,
-})
-
-registerType("OverlayBlockStyle", {
-	constructor: OverlayBlockStyle,
-})
-
-registerType("OverlayTextAlignment", {
-	constructor: OverlayTextAlignment,
-})
-
-registerType("WidgetBorderRadius", {
-	constructor: WidgetBorderRadius,
-})
-
-registerType("WidgetBackgroundStyle", {
-	constructor: WidgetBackgroundStyle,
-})
-
-registerType("WidgetOutlineStyle", {
-	constructor: WidgetOutlineStyle,
-})
