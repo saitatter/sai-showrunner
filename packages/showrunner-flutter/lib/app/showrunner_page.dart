@@ -62,7 +62,6 @@ import '../runtime/action_queue.dart';
 import '../runtime/expression.dart';
 import '../services/showrunner_data_service.dart';
 import '../services/update_check_service.dart';
-import '../features/automation/starters.dart';
 import '../features/profile/workspace.dart';
 import '../features/settings/interface_preferences.dart';
 import '../features/resources/editor_registry.dart';

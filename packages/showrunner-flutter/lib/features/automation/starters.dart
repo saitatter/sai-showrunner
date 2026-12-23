@@ -15,6 +15,22 @@ final class AutomationStarter {
   final String name;
   final String description;
   final AutomationDocument automation;
+
+  /// Owner of the built-in queue and run triggers shared by every provider.
+  static const hostPluginId = 'ShowRunner';
+
+  /// Plugins whose triggers and actions appear in the template, in flow order.
+  Set<String> get usedPluginIds => {
+    for (final space in automation.graph.spaces.values)
+      for (final node in space.nodes.values)
+        if (decodeContractNodeType(node.type, 'trigger') ??
+                decodeContractNodeType(node.type, 'action')
+            case (final plugin, _) when plugin != hostPluginId)
+          plugin,
+  };
+
+  /// Category shown when choosing a template: the first provider it involves.
+  String get pluginId => usedPluginIds.firstOrNull ?? hostPluginId;
 }
 
 /// Product starter templates from the reference application.

@@ -5,7 +5,7 @@ import '../../services/showrunner_data_service.dart';
 import '../runtime/provider_event_workers.dart';
 import 'plugin_registry.dart';
 
-/// Layout slots on the main Home dashboard where plugins may contribute cards.
+/// Default position of a plugin card on Home, used until the user arranges it.
 enum DashboardCardSlot { top, main, bottom }
 
 /// Typed dependencies passed to plugin-owned Home dashboard cards.
@@ -40,14 +40,22 @@ final class DartPluginDashboardContext {
 final class DartPluginDashboardContribution {
   const DartPluginDashboardContribution({
     required this.id,
+    required this.title,
     required this.slot,
     this.order = 100,
+    this.shownByDefault = true,
     required this.builder,
   });
 
   final String id;
+
+  /// Name shown when arranging Home and in its Add widget menu.
+  final String title;
   final DashboardCardSlot slot;
   final int order;
+
+  /// Optional widgets start in the Add widget menu instead of on Home.
+  final bool shownByDefault;
   final Widget Function(BuildContext context, DartPluginDashboardContext host)
   builder;
 }

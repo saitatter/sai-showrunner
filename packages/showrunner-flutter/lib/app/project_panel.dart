@@ -6,6 +6,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 
 import '../design_system/brand_icons.dart';
+import '../design_system/controls/sr_controls.dart';
 import '../design_system/tokens/tokens.dart';
 import '../features/plugins/catalog_filter.dart';
 import '../features/plugins/metadata.dart';
@@ -114,7 +115,7 @@ class _ShowRunnerProjectPanelState extends State<ShowRunnerProjectPanel> {
     final future = _controller.catalogFuture;
     final toggle = _controller.toggle;
     return Material(
-      color: ShowRunnerColors.surfaceB,
+      color: ShowRunnerColors.sidebar,
       child: ListView(
         key: const ValueKey('showrunner-project-panel-scroll'),
         padding: EdgeInsets.symmetric(vertical: compact ? 6 : 8),
@@ -143,12 +144,13 @@ class _ShowRunnerProjectPanelState extends State<ShowRunnerProjectPanel> {
             },
           ),
           _ProjectItemRow(
-            title: 'ShowRunner',
-            icon: Icons.crop_square,
+            title: 'Home',
+            icon: Icons.home_outlined,
             selected: widget.selectedWorkspace == WorkspaceIds.home,
             compact: compact,
             onTap: () => callbacks.onDestinationSelected(WorkspaceIds.home),
           ),
+          const _ProjectSectionLabel('Stream'),
           ProfileSection(
             future: future,
             compact: compact,
@@ -191,14 +193,7 @@ class _ShowRunnerProjectPanelState extends State<ShowRunnerProjectPanel> {
             compact: compact,
             onTap: () => callbacks.onDestinationSelected(WorkspaceIds.queues),
           ),
-          _ProjectItemRow(
-            title: 'Chat Commands',
-            icon: Icons.terminal,
-            selected: widget.selectedWorkspace == WorkspaceIds.chatCommands,
-            compact: compact,
-            onTap: () =>
-                callbacks.onDestinationSelected(WorkspaceIds.chatCommands),
-          ),
+          const _ProjectSectionLabel('Chat & viewers'),
           _ProjectItemRow(
             title: 'Chat',
             icon: Icons.forum_outlined,
@@ -207,12 +202,12 @@ class _ShowRunnerProjectPanelState extends State<ShowRunnerProjectPanel> {
             onTap: () => callbacks.onDestinationSelected(WorkspaceIds.chat),
           ),
           _ProjectItemRow(
-            title: 'Variables',
-            icon: Icons.data_object,
-            selected: widget.selectedWorkspace == WorkspaceIds.variables,
+            title: 'Chat Commands',
+            icon: Icons.terminal,
+            selected: widget.selectedWorkspace == WorkspaceIds.chatCommands,
             compact: compact,
             onTap: () =>
-                callbacks.onDestinationSelected(WorkspaceIds.variables),
+                callbacks.onDestinationSelected(WorkspaceIds.chatCommands),
           ),
           _ProjectItemRow(
             title: 'Viewer Variables',
@@ -223,6 +218,14 @@ class _ShowRunnerProjectPanelState extends State<ShowRunnerProjectPanel> {
                 callbacks.onDestinationSelected(WorkspaceIds.viewerVariables),
           ),
           _ProjectItemRow(
+            title: 'Variables',
+            icon: Icons.data_object,
+            selected: widget.selectedWorkspace == WorkspaceIds.variables,
+            compact: compact,
+            onTap: () =>
+                callbacks.onDestinationSelected(WorkspaceIds.variables),
+          ),
+          _ProjectItemRow(
             title: 'SpellCast',
             icon: Icons.auto_awesome_outlined,
             selected:
@@ -230,6 +233,27 @@ class _ShowRunnerProjectPanelState extends State<ShowRunnerProjectPanel> {
                 widget.selectedPluginId == 'spellcast',
             compact: compact,
             onTap: () => _openPlugin('spellcast'),
+          ),
+          const _ProjectSectionLabel('Production'),
+          ResourceSection(
+            id: 'overlays',
+            title: 'Overlays',
+            groupIcon: Icons.layers_outlined,
+            allowCreate: true,
+            items: const [
+              ResourceSectionItem(
+                resourceType: 'Overlay',
+                emptyLabel: 'No saved overlays',
+                icon: Icons.layers_outlined,
+              ),
+            ],
+            future: future,
+            compact: compact,
+            expanded: _controller.isExpanded('overlays'),
+            onToggle: toggle,
+            callbacks: callbacks,
+            selectedResourceType: widget.selectedResourceType,
+            selectedResourceId: widget.selectedResourceId,
           ),
           ResourceSection(
             id: 'audio',
@@ -280,6 +304,7 @@ class _ShowRunnerProjectPanelState extends State<ShowRunnerProjectPanel> {
             selectedResourceType: widget.selectedResourceType,
             selectedResourceId: widget.selectedResourceId,
           ),
+          const _ProjectSectionLabel('System'),
           _ProjectGroupBlock(
             id: 'integrations',
             title: 'Integrations',
@@ -303,26 +328,6 @@ class _ShowRunnerProjectPanelState extends State<ShowRunnerProjectPanel> {
                 onDeleteResource: callbacks.onDeleteResource,
               ),
             ],
-          ),
-          ResourceSection(
-            id: 'overlays',
-            title: 'Overlays',
-            groupIcon: Icons.layers_outlined,
-            allowCreate: true,
-            items: const [
-              ResourceSectionItem(
-                resourceType: 'Overlay',
-                emptyLabel: 'No saved overlays',
-                icon: Icons.layers_outlined,
-              ),
-            ],
-            future: future,
-            compact: compact,
-            expanded: _controller.isExpanded('overlays'),
-            onToggle: toggle,
-            callbacks: callbacks,
-            selectedResourceType: widget.selectedResourceType,
-            selectedResourceId: widget.selectedResourceId,
           ),
           _ProjectGroupBlock(
             id: 'tools',

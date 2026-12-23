@@ -3,6 +3,8 @@
 ## Unreleased
 
 ### Features
+- Make Home customizable: `Customize` reorders widgets by dragging or with buttons, switches them between half and full width, removes them and adds them back, including new optional `YouTube` and `Shortcuts` widgets; the arrangement is saved and `Reset` restores the default.
+- Group `New Automation` templates by integration, with a category list, integration icons and a name that follows the chosen template.
 - Redesign the Chat Command editor dialog into a compact 2-column desktop layout (core fields + tabbed `Options`/`Cooldowns`/`Sources` on the left, `Permissions` with dual-list `Available`/`Allowed` role rules and `Users & Groups` on the right) to eliminate long vertical scrolling.
 - Redesign `Settings` into a flat 2-column desktop layout with a left category/plugin navigation rail (one entry per plugin with settings) and a divider-separated detail pane instead of stacked cards.
 - Auto-refresh Home dashboard widgets (OBS connections, Twitch channel status, Stream Plans and Action Queues) when returning to the Home tab or when project resources change.
@@ -12,6 +14,7 @@
 
 ### Fixes
 - Restyle switches with the app's violet accent and a constant-size thumb.
+- Use a compact switch in the integrations list, and organize the left sidebar into labelled sections with clearer selection, hover and expand states.
 - Replace drop-downs and popup menus with compact ones that have no blank space above or below their entries.
 - Flatten Material `Card` elevation/margins across the desktop theme into hairline-bordered studio panes, give dashboard panels an integrated header strip, and use flat divider-separated rows on `About` for a cleaner, less card-heavy desktop look.
 - Show pointer hand cursors on interactive buttons, add a distinct red hover highlight on Twitch tag delete icons, simplify the top system bar by removing `Edit` and `View` dropdowns, and redesign the `About` workspace.

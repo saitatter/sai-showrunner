@@ -51,11 +51,14 @@ extension _ShowrunnerProjectCommands on _ShowRunnerPageState {
   }
 
   Future<void> _createAutomation({bool starterOnly = false}) async {
-    final selection =
-        await showDialog<({String name, AutomationStarter? starter})>(
-          context: context,
-          builder: (context) => NewAutomationDialog(starterOnly: starterOnly),
-        );
+    final selection = await showDialog<NewAutomationSelection>(
+      context: context,
+      builder: (context) => NewAutomationDialog(
+        starterOnly: starterOnly,
+        pluginName: (id) =>
+            _graphEditor.definitions.plugins.findPlugin(id)?.name ?? id,
+      ),
+    );
     if (!mounted) return;
     if (selection == null) return;
     _captureActiveAutomation();

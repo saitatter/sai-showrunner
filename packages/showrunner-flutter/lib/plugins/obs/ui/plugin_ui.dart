@@ -12,6 +12,7 @@ DartPluginUiContribution createObsPluginUi() => DartFlutterPluginUiContribution(
 DartPluginDashboardContribution createObsDashboardContribution() =>
     DartPluginDashboardContribution(
       id: 'obs.connections',
+      title: 'OBS',
       slot: DashboardCardSlot.top,
       order: 10,
       builder: (context, host) => ObsDashboardSection(host: host),
