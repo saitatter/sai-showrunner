@@ -202,7 +202,7 @@
     },
     {
       "id": "dashboards",
-      "status": "equivalent",
+      "status": "improved",
       "categories": {
         "settings": {
           "expected": [],
@@ -214,11 +214,15 @@
         },
         "actions": {
           "expected": [],
-          "actual": [],
+          "actual": [
+            "updateButton"
+          ],
           "missing": [],
-          "extra": [],
+          "extra": [
+            "updateButton"
+          ],
           "relocated": [],
-          "status": "equivalent"
+          "status": "improved"
         },
         "triggers": {
           "expected": [],
@@ -992,10 +996,13 @@
             "changeVolume",
             "chapterMarker",
             "filter",
+            "getCurrentScene",
             "getInputSettings",
+            "getSceneList",
             "hotkey",
             "mediaAction",
             "mute",
+            "pauseResumeRecord",
             "playMedia",
             "prevScene",
             "recordingStartStop",
@@ -1007,6 +1014,7 @@
             "setBrowserURL",
             "setImage",
             "setInputSettings",
+            "setPreviewScene",
             "source",
             "streamStartStop",
             "text",
@@ -1017,6 +1025,10 @@
           ],
           "missing": [],
           "extra": [
+            "getCurrentScene",
+            "getSceneList",
+            "setPreviewScene",
+            "pauseResumeRecord",
             "getInputSettings",
             "setInputSettings",
             "browserUrl",
@@ -1027,11 +1039,25 @@
         },
         "triggers": {
           "expected": [],
-          "actual": [],
+          "actual": [
+            "previewSceneChanged",
+            "recordStateChanged",
+            "replayBufferSaved",
+            "sceneChanged",
+            "sourceVisibilityChanged",
+            "streamStateChanged"
+          ],
           "missing": [],
-          "extra": [],
+          "extra": [
+            "sceneChanged",
+            "previewSceneChanged",
+            "streamStateChanged",
+            "recordStateChanged",
+            "replayBufferSaved",
+            "sourceVisibilityChanged"
+          ],
           "relocated": [],
-          "status": "equivalent"
+          "status": "improved"
         },
         "states": {
           "expected": [
@@ -1160,6 +1186,7 @@
           "actual": [
             "alert",
             "beginSceneOverlay",
+            "clearAlertQueue",
             "endSceneOverlay",
             "pushChatMessage",
             "pushPaidAlert",
@@ -1169,18 +1196,23 @@
           ],
           "missing": [],
           "extra": [
-            "triggerWidget"
+            "triggerWidget",
+            "clearAlertQueue"
           ],
           "relocated": [],
           "status": "improved"
         },
         "triggers": {
           "expected": [],
-          "actual": [],
+          "actual": [
+            "overlayConnected"
+          ],
           "missing": [],
-          "extra": [],
+          "extra": [
+            "overlayConnected"
+          ],
           "relocated": [],
-          "status": "equivalent"
+          "status": "improved"
         },
         "states": {
           "expected": [],
@@ -1471,16 +1503,23 @@
             "convertObjectToJsonString",
             "convertStringToBoolean",
             "convertStringToNumber",
+            "listOp",
+            "math",
             "pause",
             "profileActivation",
             "runAutomation",
             "skip",
+            "stringOp",
             "toggleProfileActivation"
           ],
           "missing": [],
-          "extra": [],
+          "extra": [
+            "math",
+            "stringOp",
+            "listOp"
+          ],
           "relocated": [],
-          "status": "equivalent"
+          "status": "improved"
         },
         "triggers": {
           "expected": [
@@ -1547,11 +1586,13 @@
           "actual": [
             "sound",
             "speakTTS",
+            "stopAllSounds",
             "tts"
           ],
           "missing": [],
           "extra": [
-            "speakTTS"
+            "speakTTS",
+            "stopAllSounds"
           ],
           "relocated": [],
           "status": "improved"
@@ -1724,7 +1765,7 @@
     },
     {
       "id": "time",
-      "status": "equivalent",
+      "status": "improved",
       "categories": {
         "settings": {
           "expected": [],
@@ -1742,15 +1783,18 @@
             "toggleTimer"
           ],
           "actual": [
+            "currentTime",
             "delay",
             "offsetTimer",
             "setTimer",
             "toggleTimer"
           ],
           "missing": [],
-          "extra": [],
+          "extra": [
+            "currentTime"
+          ],
           "relocated": [],
-          "status": "equivalent"
+          "status": "improved"
         },
         "triggers": {
           "expected": [
@@ -1758,13 +1802,16 @@
             "timer"
           ],
           "actual": [
+            "cron",
             "repeat",
             "timer"
           ],
           "missing": [],
-          "extra": [],
+          "extra": [
+            "cron"
+          ],
           "relocated": [],
-          "status": "equivalent"
+          "status": "improved"
         },
         "states": {
           "expected": [],
@@ -2276,8 +2323,10 @@
           ],
           "actual": [
             "getVariable",
+            "getViewerVar",
             "offset",
             "offsetViewerVar",
+            "resetVariable",
             "set",
             "setVariable",
             "setViewerVar"
@@ -2285,18 +2334,24 @@
           "missing": [],
           "extra": [
             "setVariable",
-            "getVariable"
+            "getVariable",
+            "resetVariable",
+            "getViewerVar"
           ],
           "relocated": [],
           "status": "improved"
         },
         "triggers": {
           "expected": [],
-          "actual": [],
+          "actual": [
+            "viewerDataChanged"
+          ],
           "missing": [],
-          "extra": [],
+          "extra": [
+            "viewerDataChanged"
+          ],
           "relocated": [],
-          "status": "equivalent"
+          "status": "improved"
         },
         "states": {
           "expected": [],
@@ -2512,12 +2567,19 @@
             "banUser",
             "deleteMessage",
             "removeBan",
-            "sendChatMessage"
+            "sendChatMessage",
+            "timeoutUser",
+            "transitionBroadcast",
+            "updateBroadcast"
           ],
           "missing": [],
-          "extra": [],
+          "extra": [
+            "timeoutUser",
+            "updateBroadcast",
+            "transitionBroadcast"
+          ],
           "relocated": [],
-          "status": "equivalent"
+          "status": "improved"
         },
         "triggers": {
           "expected": [
@@ -2529,13 +2591,18 @@
           "actual": [
             "chatMessage",
             "membership",
+            "messageDeleted",
             "superChat",
-            "superSticker"
+            "superSticker",
+            "userBanned"
           ],
           "missing": [],
-          "extra": [],
+          "extra": [
+            "messageDeleted",
+            "userBanned"
+          ],
           "relocated": [],
-          "status": "equivalent"
+          "status": "improved"
         },
         "states": {
           "expected": [
@@ -2572,6 +2639,7 @@
   "flutterOnly": [
     "chatCommands",
     "heartrate",
-    "kick"
+    "kick",
+    "quotes"
   ]
 }
