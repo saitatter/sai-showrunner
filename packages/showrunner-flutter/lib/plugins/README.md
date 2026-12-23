@@ -4,7 +4,6 @@ Each plugin owns a directory with an explicit contract, runtime, and UI boundary
 
 ```text
 plugins/<plugin>/
-  <plugin>.dart       public barrel
   manifest.dart       settings, actions, triggers, state
   resources.dart      canonical resource IDs, storage and defaults without Flutter UI
   bootstrap.dart      typed default/configured first-party factory
@@ -26,7 +25,7 @@ services/            provider transports, OAuth, validation, and event hub
 features/resources/ resource editor registry
 ```
 
-New plugin code should use its directory barrel and should not add a new
+Import the specific plugin library that owns a contract. Do not add a new
 top-level file under `plugins/`.
 
 The composition facade delegates to default/configured registrars, which import
