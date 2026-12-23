@@ -3,6 +3,7 @@ import '../../components/data_inputs/numeric_input_formatter.dart';
 
 import '../../plugins/registry/plugin_registry.dart';
 import '../../schema/json.dart';
+import '../../design_system/controls/controls.dart';
 
 int _conditionIdCounter = 0;
 
@@ -188,7 +189,7 @@ class _BooleanGroupEditor extends StatelessWidget {
                 ],
                 SizedBox(
                   width: 94 * MediaQuery.textScalerOf(context).scale(14) / 14,
-                  child: DropdownButtonFormField<String>(
+                  child: SrDropdownField<String>(
                     isExpanded: true,
                     key: ValueKey(group['operator'] == 'and' ? 'and' : 'or'),
                     initialValue: group['operator'] == 'and' ? 'and' : 'or',
@@ -365,7 +366,7 @@ class _BooleanValueEditor extends StatelessWidget {
             child: LayoutBuilder(
               builder: (context, constraints) {
                 final vertical = constraints.maxWidth < 560;
-                final operator = DropdownButtonFormField<String>(
+                final operator = SrDropdownField<String>(
                   initialValue: _operatorValue(value['operator']),
                   isExpanded: true,
                   decoration: const InputDecoration(
@@ -553,7 +554,7 @@ class _StateValueSelector extends StatelessWidget {
             final selected = states.any((state) => state.key == stored)
                 ? stored
                 : null;
-            return DropdownButtonFormField<String>(
+            return SrDropdownField<String>(
               key: ValueKey(selected),
               initialValue: selected,
               isExpanded: true,
@@ -603,7 +604,7 @@ class _LiteralValueEditor extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        DropdownButtonFormField<String>(
+        SrDropdownField<String>(
           key: ValueKey(kind),
           initialValue: kind,
           isExpanded: true,

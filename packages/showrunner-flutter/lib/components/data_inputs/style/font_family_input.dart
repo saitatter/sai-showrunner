@@ -31,10 +31,6 @@ class _OverlayFontFamilyInputState extends State<OverlayFontFamilyInput> {
       }.toList()..sort((a, b) => a.toLowerCase().compareTo(b.toLowerCase()));
       return LayoutBuilder(
         builder: (context, constraints) => MenuAnchor(
-          style: const MenuStyle(
-            backgroundColor: WidgetStatePropertyAll(Color(0xff202020)),
-            surfaceTintColor: WidgetStatePropertyAll(Colors.transparent),
-          ),
           menuChildren: [
             SizedBox(
               width: constraints.maxWidth,

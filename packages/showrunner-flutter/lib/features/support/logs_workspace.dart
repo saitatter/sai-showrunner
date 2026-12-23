@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../services/structured_logger.dart';
+import '../../design_system/controls/controls.dart';
 
 class LogsWorkspace extends StatefulWidget {
   const LogsWorkspace({super.key});
@@ -33,7 +34,7 @@ class _LogsWorkspaceState extends State<LogsWorkspace> {
                   style: Theme.of(context).textTheme.headlineSmall,
                 ),
                 const Spacer(),
-                DropdownButton<LogLevel?>(
+                SrDropdown<LogLevel?>(
                   value: _filter,
                   hint: const Text('Filter level'),
                   items: [

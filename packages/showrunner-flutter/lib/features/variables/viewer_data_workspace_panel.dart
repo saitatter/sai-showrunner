@@ -10,6 +10,7 @@ import '../../persistence/viewer_data_repository.dart';
 import '../../runtime/expression.dart';
 import '../../schema/viewer_data.dart';
 import '../../services/plugin_event_hub.dart';
+import '../../design_system/controls/controls.dart';
 
 class ViewerDataWorkspacePanel extends StatefulWidget {
   const ViewerDataWorkspacePanel({
@@ -463,7 +464,7 @@ class _ViewerDataWorkspacePanelState extends State<ViewerDataWorkspacePanel> {
                   style: Theme.of(context).textTheme.titleMedium,
                 ),
               ),
-              DropdownButton<String>(
+              SrDropdown<String>(
                 value: _viewerSortBy,
                 items: [
                   const DropdownMenuItem(value: 'id', child: Text('ID')),
@@ -627,7 +628,7 @@ class _ViewerVariableDefinitionDialogState
             controller: _name,
             decoration: const InputDecoration(labelText: 'Name'),
           ),
-          DropdownButtonFormField<String>(
+          SrDropdownField<String>(
             initialValue: _type,
             decoration: const InputDecoration(labelText: 'Type'),
             items: const [

@@ -12,6 +12,7 @@ import 'package:showrunner_flutter/domain/chat/configured_chat_action.dart';
 import 'timeline.dart';
 import 'package:showrunner_flutter/runtime/chat/unified_chat_runtime.dart';
 import 'dock_service.dart';
+import '../../design_system/controls/controls.dart';
 
 class ChatWorkspace extends StatefulWidget {
   const ChatWorkspace({
@@ -495,7 +496,7 @@ class _ChatWorkspaceState extends State<ChatWorkspace> {
                         ChatPlatform.kick,
                       ])
                         if (_destinations.contains(platform))
-                          DropdownButton<ChatSendAccount>(
+                          SrDropdown<ChatSendAccount>(
                             value: platform == ChatPlatform.twitch
                                 ? _twitchAccount
                                 : _kickAccount,

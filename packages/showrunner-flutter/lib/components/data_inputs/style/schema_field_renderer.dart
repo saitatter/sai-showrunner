@@ -3,6 +3,7 @@ import '../../../schema/data_input.dart';
 import '../../../features/resources/color_field.dart';
 import '../numeric_input_formatter.dart';
 import 'values.dart';
+import '../../../design_system/controls/controls.dart';
 
 class SchemaFieldRenderer extends StatelessWidget {
   const SchemaFieldRenderer({
@@ -38,7 +39,7 @@ class SchemaFieldRenderer extends StatelessWidget {
       );
     }
     if (schema.kind == DartDataInputKind.enumeration) {
-      return DropdownButtonFormField<String>(
+      return SrDropdownField<String>(
         initialValue: schema.options.contains(value?.toString())
             ? value.toString()
             : null,

@@ -82,6 +82,7 @@ class ChatTimeline extends StatelessWidget {
                   itemBuilder: (_) => [
                     for (final action in actions)
                       PopupMenuItem(
+                        height: 32,
                         value: action.id,
                         child: Text(action.label),
                       ),
@@ -204,16 +205,23 @@ class ChatTimeline extends StatelessWidget {
                       }
                     },
                     itemBuilder: (context) => [
-                      const PopupMenuItem(value: 'reply', child: Text('Reply')),
                       const PopupMenuItem(
+                        height: 32,
+                        value: 'reply',
+                        child: Text('Reply'),
+                      ),
+                      const PopupMenuItem(
+                        height: 32,
                         value: 'copy',
                         child: Text('Copy message'),
                       ),
                       const PopupMenuItem(
+                        height: 32,
                         value: 'profile',
                         child: Text('User profile'),
                       ),
                       const PopupMenuItem(
+                        height: 32,
                         value: 'user',
                         child: Text('Show messages from user'),
                       ),
@@ -227,6 +235,7 @@ class ChatTimeline extends StatelessWidget {
                             message.platform,
                           ))
                             PopupMenuItem(
+                              height: 32,
                               value: 'configured:${action.id}',
                               child: Row(
                                 children: [
@@ -242,6 +251,7 @@ class ChatTimeline extends StatelessWidget {
                       if (!busy)
                         for (final action in runtime.quickActionsFor(message))
                           PopupMenuItem(
+                            height: 32,
                             value: action.name,
                             child: Text(action.label),
                           ),

@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:sai_nodes_core/sai_nodes_core.dart';
 import 'controller.dart';
 import 'model.dart';
+import '../../../design_system/controls/controls.dart';
 
 class ShaderGraphToolbar extends StatelessWidget {
   const ShaderGraphToolbar({
@@ -59,7 +60,7 @@ class ShaderGraphToolbar extends StatelessWidget {
           onPressed: onAdd,
           icon: const Icon(Icons.add),
         ),
-        DropdownButton<String>(
+        SrDropdown<String>(
           value: starter,
           hint: const Text('Starter graph'),
           items: [

@@ -3,6 +3,7 @@ import 'package:sai_nodes_core/sai_nodes_core.dart';
 import '../domain/automation_document.dart';
 import '../definitions/showrunner_graph_types.dart';
 import 'graph_value_input.dart';
+import '../../design_system/controls/controls.dart';
 
 class AutomationParameterDialog extends StatefulWidget {
   const AutomationParameterDialog({
@@ -43,7 +44,7 @@ class _AutomationParameterDialogState extends State<AutomationParameterDialog> {
               onChanged: (value) => setState(() => name = value.trim()),
             ),
             const SizedBox(height: 12),
-            DropdownButtonFormField<String>(
+            SrDropdownField<String>(
               initialValue: types.containsKey(type) ? type : null,
               decoration: const InputDecoration(labelText: 'Type'),
               items: [

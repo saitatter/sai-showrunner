@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:showrunner_flutter/app/foundations.dart';
 import 'package:showrunner_flutter/design_system/controls/controls.dart';
@@ -32,6 +33,32 @@ void main() {
       tester.getSize(find.byType(SrButton)).height,
       ShowRunnerSpacing.controlHeight,
     );
+  });
+
+  testWidgets('compact switch toggles by pointer and keyboard', (tester) async {
+    var value = false;
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: buildShowRunnerTheme(),
+        home: StatefulBuilder(
+          builder: (context, setState) => Center(
+            child: SrCompactSwitch(
+              value: value,
+              label: 'Twitch',
+              onChanged: (next) => setState(() => value = next),
+            ),
+          ),
+        ),
+      ),
+    );
+    await tester.tap(find.byType(SrCompactSwitch));
+    await tester.pumpAndSettle();
+    expect(value, isTrue);
+    await tester.sendKeyEvent(LogicalKeyboardKey.tab);
+    await tester.sendKeyEvent(LogicalKeyboardKey.space);
+    await tester.pumpAndSettle();
+    expect(value, isFalse);
+    expect(find.byTooltip('Twitch'), findsOneWidget);
   });
 
   testWidgets('reports splitter movement and drag completion', (tester) async {

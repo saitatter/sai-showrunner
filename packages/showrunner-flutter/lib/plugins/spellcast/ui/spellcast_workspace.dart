@@ -11,6 +11,7 @@ import '../../../services/plugin_event_hub.dart';
 import '../../../services/showrunner_data_service.dart';
 import '../cloud_pubsub.dart';
 import '../runtime.dart';
+import '../../../design_system/controls/controls.dart';
 
 class SpellcastWorkspace extends StatefulWidget {
   const SpellcastWorkspace({
@@ -590,7 +591,7 @@ class _SpellcastFormDialogState extends State<_SpellcastFormDialog> {
               decoration: const InputDecoration(labelText: 'Description'),
               maxLines: 3,
             ),
-            DropdownButtonFormField<int>(
+            SrDropdownField<int>(
               initialValue: _bits,
               decoration: const InputDecoration(labelText: 'Bits'),
               items: [
@@ -601,7 +602,7 @@ class _SpellcastFormDialogState extends State<_SpellcastFormDialog> {
                 if (value != null) setState(() => _bits = value);
               },
             ),
-            DropdownButtonFormField<String>(
+            SrDropdownField<String>(
               initialValue: _color,
               decoration: const InputDecoration(labelText: 'Color'),
               items: [

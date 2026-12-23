@@ -13,6 +13,7 @@ import '../../../features/resources/duration_field.dart';
 import '../channel_runtime.dart';
 import '../channel_points.dart';
 import '../account_runtime.dart';
+import '../../../design_system/controls/controls.dart';
 
 part 'twitch_workspace_sections.dart';
 
@@ -553,7 +554,7 @@ class _TwitchWorkspaceState extends State<TwitchWorkspace> {
                     ),
                     SizedBox(
                       width: 180,
-                      child: DropdownButtonFormField<int>(
+                      child: SrDropdownField<int>(
                         initialValue: _adDuration,
                         decoration: const InputDecoration(
                           labelText: 'Ad duration',
@@ -697,7 +698,7 @@ class _TwitchWorkspaceState extends State<TwitchWorkspace> {
                   decoration: const InputDecoration(labelText: 'Announcement'),
                   onChanged: (_) => setState(() {}),
                 ),
-                DropdownButtonFormField<String>(
+                SrDropdownField<String>(
                   initialValue: _announcementColor,
                   decoration: const InputDecoration(
                     labelText: 'Announcement color',

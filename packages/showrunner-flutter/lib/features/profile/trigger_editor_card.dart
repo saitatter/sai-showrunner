@@ -8,6 +8,7 @@ import '../../graph/domain/automation_document.dart';
 import '../../graph/ui/inline_automation_graph.dart';
 import '../../plugins/registry/plugin_registry.dart';
 import '../../schema/json.dart';
+import '../../design_system/controls/controls.dart';
 
 /// Profile event metadata around an automation with one canonical controller.
 class ProfileTriggerEditorCard extends StatefulWidget {
@@ -140,7 +141,7 @@ class _ProfileTriggerEditorCardState extends State<ProfileTriggerEditorCard> {
                 widget.dragHandle,
                 const SizedBox(width: 8),
                 Expanded(
-                  child: DropdownButtonFormField<String>(
+                  child: SrDropdownField<String>(
                     initialValue: known ? source?.type : null,
                     key: ValueKey(source?.type),
                     decoration: const InputDecoration(labelText: 'Trigger'),
@@ -185,7 +186,7 @@ class _ProfileTriggerEditorCardState extends State<ProfileTriggerEditorCard> {
                     if (editor.document.queueId != null)
                       editor.document.queueId!,
                   };
-                  return DropdownButtonFormField<String>(
+                  return SrDropdownField<String>(
                     key: ValueKey(editor.document.queueId),
                     initialValue: editor.document.queueId ?? '',
                     decoration: const InputDecoration(labelText: 'Queue'),

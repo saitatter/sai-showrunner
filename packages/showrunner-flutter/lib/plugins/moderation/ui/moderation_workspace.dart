@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 
 import '../runtime.dart';
+import '../../../design_system/controls/controls.dart';
 
 class ModerationWorkspace extends StatefulWidget {
   const ModerationWorkspace({super.key, required this.service});
@@ -410,9 +411,18 @@ class _ModerationWorkspaceState extends State<ModerationWorkspace> {
                   onSelected: (action) =>
                       _override(entry['messageId']?.toString() ?? '', action),
                   itemBuilder: (context) => const [
-                    PopupMenuItem(value: 'approve', child: Text('Approve')),
-                    PopupMenuItem(value: 'block', child: Text('Block')),
                     PopupMenuItem(
+                      height: 32,
+                      value: 'approve',
+                      child: Text('Approve'),
+                    ),
+                    PopupMenuItem(
+                      height: 32,
+                      value: 'block',
+                      child: Text('Block'),
+                    ),
+                    PopupMenuItem(
+                      height: 32,
                       value: 'falsePositive',
                       child: Text('False positive'),
                     ),
@@ -456,7 +466,7 @@ class _ModerationWorkspaceState extends State<ModerationWorkspace> {
     Map<String, String> options,
   ) => SizedBox(
     width: 190,
-    child: DropdownButtonFormField<String>(
+    child: SrDropdownField<String>(
       initialValue: _queueFilters[key],
       decoration: InputDecoration(labelText: label, isDense: true),
       items: options.entries

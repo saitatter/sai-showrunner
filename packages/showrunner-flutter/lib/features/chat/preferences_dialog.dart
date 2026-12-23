@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:showrunner_flutter/domain/chat/message.dart';
 import 'package:showrunner_flutter/domain/chat/preferences.dart';
 import 'package:showrunner_flutter/runtime/chat/unified_chat_runtime.dart';
+import '../../design_system/controls/controls.dart';
 
 class ChatPreferencesDialog extends StatefulWidget {
   const ChatPreferencesDialog({super.key, required this.runtime});
@@ -112,7 +113,7 @@ class _ChatPreferencesDialogState extends State<ChatPreferencesDialog> {
                 children: [
                   ListView(
                     children: [
-                      DropdownButtonFormField<String>(
+                      SrDropdownField<String>(
                         initialValue: values['font'] as String,
                         decoration: const InputDecoration(
                           labelText: 'Chat font',
@@ -158,7 +159,7 @@ class _ChatPreferencesDialogState extends State<ChatPreferencesDialog> {
                       for (final (index, rule) in rules.indexed)
                         Row(
                           children: [
-                            DropdownButton<ChatRuleMode>(
+                            SrDropdown<ChatRuleMode>(
                               value: rule.$1,
                               items: [
                                 for (final mode in ChatRuleMode.values)

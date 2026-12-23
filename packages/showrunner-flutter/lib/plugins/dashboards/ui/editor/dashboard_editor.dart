@@ -11,6 +11,7 @@ import 'package:showrunner_flutter/plugins/dashboards/ui/dashboard_widget_config
 import 'package:showrunner_flutter/components/data_inputs/resource_form.dart';
 import 'package:showrunner_flutter/components/data_inputs/resource_field_values.dart';
 import 'package:showrunner_flutter/plugins/overlays/ui/editor/overlay_widget_presentation.dart';
+import '../../../../design_system/controls/controls.dart';
 
 class DashboardEditor extends StatefulWidget {
   const DashboardEditor({
@@ -269,7 +270,7 @@ class _DashboardEditorState extends State<DashboardEditor> {
                   onChanged: (value) => section['name'] = value,
                 ),
               ),
-              DropdownButton<int>(
+              SrDropdown<int>(
                 value: (section['columns'] as num?)?.toInt() ?? 4,
                 items: [
                   for (final columns in [1, 2, 3, 4, 6, 8, 12])

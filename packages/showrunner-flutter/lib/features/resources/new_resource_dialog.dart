@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'editor_registry.dart';
+import '../../design_system/controls/controls.dart';
 
 class NewResourceDialog extends StatefulWidget {
   const NewResourceDialog({
@@ -50,7 +51,7 @@ class NewResourceDialogState extends State<NewResourceDialog> {
     content: Column(
       mainAxisSize: MainAxisSize.min,
       children: [
-        DropdownButtonFormField<String>(
+        SrDropdownField<String>(
           initialValue: _type,
           decoration: const InputDecoration(labelText: 'Type'),
           items: [

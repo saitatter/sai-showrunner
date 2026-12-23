@@ -7,6 +7,7 @@ import '../../services/showrunner_data_service.dart';
 import '../plugins/metadata.dart';
 import 'interface_preferences.dart';
 import 'plugin_preferences_panel.dart';
+import '../../design_system/controls/controls.dart';
 
 class SettingsWorkspace extends StatefulWidget {
   const SettingsWorkspace({
@@ -399,7 +400,7 @@ class _SettingsWorkspaceState extends State<SettingsWorkspace> {
         ),
       ),
       const SizedBox(width: 16),
-      DropdownButton<WindowCloseBehavior>(
+      SrDropdown<WindowCloseBehavior>(
         value: widget.preferences.windowCloseBehavior,
         onChanged: widget.preferences.isSaving
             ? null
