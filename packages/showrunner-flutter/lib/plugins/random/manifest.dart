@@ -62,6 +62,18 @@ const _spinWheelSchema = DartDataInputSchema(
   ],
 );
 
+const _randomResult = DartDataInputSchema(
+  label: 'Returns',
+  kind: DartDataInputKind.object,
+  fields: [
+    DartDataInputSchema(
+      label: 'Value',
+      key: 'value',
+      kind: DartDataInputKind.number,
+    ),
+  ],
+);
+
 DartPluginManifest createRandomPlugin({DartPluginEventHub? eventHub}) =>
     DartPluginManifest(
       id: PluginId('random'),
@@ -73,6 +85,7 @@ DartPluginManifest createRandomPlugin({DartPluginEventHub? eventHub}) =>
           displayName: 'Random Decision',
           invoke: _random,
           configSchema: _randomSchema,
+          resultSchema: _randomResult,
           configCodec: randomRangeConfigCodec,
         ),
         ActionSpec<RandomWheelConfig, RuntimeMap>(

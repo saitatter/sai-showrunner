@@ -3,6 +3,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:sai_nodes_core/sai_nodes_core.dart';
 import 'package:showrunner_flutter/graph/domain/automation_document.dart';
 import 'package:showrunner_flutter/graph/definitions/showrunner_graph_types.dart';
+import 'package:showrunner_flutter/graph/definitions/showrunner_node_catalog.dart';
 import 'package:showrunner_flutter/graph/definitions/showrunner_node_definition_provider.dart';
 import 'package:showrunner_flutter/plugins/registry/plugin_bootstrap.dart';
 import 'package:showrunner_flutter/plugins/registry/plugin_registry.dart';
@@ -95,9 +96,12 @@ void main() {
                 actionNodeType(plugin.id.value, action.actionId.value),
           );
           final structure = result.structures[mainAutomationSpace]![node.id]!;
+          final operation = dataOperationsOf(node.type)?.values.first;
           expect(
             structure.fields.length,
-            provider.schemaFields(action.configSchema).length,
+            operation == null
+                ? provider.schemaFields(action.configSchema).length
+                : operation.inputs.length + 1,
             reason: node.type,
           );
         }

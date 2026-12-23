@@ -6,8 +6,13 @@ import 'shader_node_palette.dart';
 import 'package:flutter/material.dart';
 import 'package:sai_nodes_core/sai_nodes_core.dart';
 import 'package:sai_nodes/sai_nodes.dart'
-    show NodeEditor, GraphSceneBuilder, GraphNodePickerRequest;
+    show
+        NodeEditor,
+        GraphSceneBuilder,
+        GraphNodePickerRequest,
+        GraphNodeViewModel;
 
+import '../../../graph/ui/automation_node_style.dart';
 import '../../../graph/ui/showrunner_node_widgets.dart';
 import 'compiler.dart';
 import 'controller.dart';
@@ -377,8 +382,10 @@ class _ShaderGraphEditorDialogState extends State<ShaderGraphEditorDialog> {
                           Expanded(
                             child: NodeEditor(
                               controller: editor.graph,
-                              headerBuilder: showrunnerNodeHeader,
-                              portLabelBuilder: showrunnerPortLabel,
+                              theme: automationGraphTheme,
+                              headerBuilder: _nodeHeader,
+                              portLabelBuilder: (context, node, port) =>
+                                  ShowrunnerPortLabel(port),
                               onCreateNode: _pick,
                               snapToGrid: snapping,
                               onFind: _find,
@@ -437,3 +444,22 @@ class _ShaderGraphEditorDialogState extends State<ShaderGraphEditorDialog> {
         : null,
   );
 }
+
+Widget _nodeHeader(BuildContext context, GraphNodeViewModel node) => Row(
+  children: [
+    Icon(Icons.gradient, size: 16, color: Color(node.style.color)),
+    const SizedBox(width: 7),
+    Expanded(
+      child: Text(
+        node.label,
+        maxLines: 1,
+        overflow: TextOverflow.ellipsis,
+        style: const TextStyle(
+          color: Colors.white,
+          fontSize: 13,
+          fontWeight: FontWeight.w600,
+        ),
+      ),
+    ),
+  ],
+);
