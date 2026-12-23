@@ -3,6 +3,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:showrunner_flutter/features/profile/boolean_expression_editor.dart';
 import 'package:showrunner_flutter/plugins/registry/plugin_registry.dart';
 import 'package:showrunner_flutter/schema/json.dart';
+import 'package:showrunner_flutter/design_system/controls/controls.dart';
 
 void main() {
   testWidgets('builds nested groups and value conditions visually', (
@@ -125,7 +126,7 @@ void main() {
     await tester.tap(
       find.byWidgetPredicate(
         (widget) =>
-            widget is DropdownButtonFormField<String> &&
+            widget is SrDropdownField<String> &&
             widget.decoration.labelText == 'State',
       ),
     );

@@ -31,8 +31,8 @@ ThemeData buildShowRunnerTheme() {
     ThemeData.dark(useMaterial3: true).textTheme,
   );
 
-  const buttonPrimaryBg = Color(0xff6b5ce7);
-  const buttonPrimaryHoverBg = Color(0xff8275f5);
+  const buttonPrimaryBg = ShowRunnerColors.accent;
+  const buttonPrimaryHoverBg = ShowRunnerColors.accentHover;
   const buttonPrimaryPressedBg = Color(0xff594ad6);
   const buttonPrimaryFg = Color(0xffffffff);
   const buttonSecondaryBg = Color(0xff252936);
@@ -45,6 +45,10 @@ ThemeData buildShowRunnerTheme() {
   const buttonDisabledFg = Color(0xff7d859c);
   const dialogSurface = Color(0xff181b22);
   const dialogBorder = Color(0xff32384a);
+  final menuShape = RoundedRectangleBorder(
+    borderRadius: BorderRadius.circular(4),
+    side: const BorderSide(color: dialogBorder),
+  );
 
   final pointerCursor = WidgetStateProperty.resolveWith<MouseCursor>((states) {
     if (states.contains(WidgetState.disabled)) return SystemMouseCursors.basic;
@@ -93,6 +97,7 @@ ThemeData buildShowRunnerTheme() {
     visualDensity: VisualDensity.standard,
     splashFactory: NoSplash.splashFactory,
     splashColor: Colors.transparent,
+    hoverColor: const Color(0x266b5ce7),
     focusColor: colorScheme.primary.withValues(alpha: 0.24),
     dialogTheme: DialogThemeData(
       backgroundColor: dialogSurface,
@@ -127,9 +132,31 @@ ThemeData buildShowRunnerTheme() {
     popupMenuTheme: PopupMenuThemeData(
       color: dialogSurface,
       surfaceTintColor: Colors.transparent,
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(6),
-        side: const BorderSide(color: dialogBorder),
+      menuPadding: EdgeInsets.zero,
+      shape: menuShape,
+      labelTextStyle: WidgetStateProperty.resolveWith(
+        (states) => TextStyle(
+          fontFamily: ShowRunnerTypography.uiFontFamily,
+          fontSize: 13.5,
+          color: states.contains(WidgetState.disabled)
+              ? const Color(0xff555d70)
+              : const Color(0xffe4e8f2),
+        ),
+      ),
+    ),
+    menuTheme: MenuThemeData(
+      style: MenuStyle(
+        padding: const WidgetStatePropertyAll(EdgeInsets.zero),
+        backgroundColor: const WidgetStatePropertyAll(dialogSurface),
+        surfaceTintColor: const WidgetStatePropertyAll(Colors.transparent),
+        shape: WidgetStatePropertyAll(menuShape),
+      ),
+    ),
+    menuButtonTheme: const MenuButtonThemeData(
+      style: ButtonStyle(
+        minimumSize: WidgetStatePropertyAll(Size(0, 32)),
+        padding: WidgetStatePropertyAll(EdgeInsets.symmetric(horizontal: 12)),
+        overlayColor: WidgetStatePropertyAll(ShowRunnerColors.accentSoft),
       ),
     ),
     listTileTheme: ListTileThemeData(mouseCursor: pointerCursor),
@@ -175,6 +202,32 @@ ThemeData buildShowRunnerTheme() {
           RoundedRectangleBorder(borderRadius: BorderRadius.circular(4)),
         ),
       ),
+    ),
+    switchTheme: SwitchThemeData(
+      mouseCursor: pointerCursor,
+      // An empty icon keeps the thumb the same size in both states.
+      thumbIcon: const WidgetStatePropertyAll(Icon(null)),
+      thumbColor: WidgetStateProperty.resolveWith((states) {
+        if (states.contains(WidgetState.disabled)) return buttonDisabledFg;
+        if (states.contains(WidgetState.selected)) return Colors.white;
+        return const Color(0xffb4bbcc);
+      }),
+      trackColor: WidgetStateProperty.resolveWith((states) {
+        if (states.contains(WidgetState.disabled)) return buttonDisabledBg;
+        final hovered = states.contains(WidgetState.hovered);
+        if (states.contains(WidgetState.selected)) {
+          return hovered ? buttonPrimaryHoverBg : buttonPrimaryBg;
+        }
+        return hovered ? buttonSecondaryHoverBg : ShowRunnerColors.controlTrack;
+      }),
+      trackOutlineColor: WidgetStateProperty.resolveWith(
+        (states) => states.contains(WidgetState.selected)
+            ? Colors.transparent
+            : ShowRunnerColors.controlTrackBorder,
+      ),
+      trackOutlineWidth: const WidgetStatePropertyAll(1),
+      overlayColor: const WidgetStatePropertyAll(Colors.transparent),
+      splashRadius: 0,
     ),
     inputDecorationTheme: InputDecorationTheme(
       filled: true,

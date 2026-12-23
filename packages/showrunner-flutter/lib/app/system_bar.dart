@@ -171,6 +171,7 @@ PopupMenuItem<String> _commandMenuItem(
     throw StateError('Command is not registered: $id');
   }
   return PopupMenuItem<String>(
+    height: 32,
     value: id,
     enabled: command.canExecute(context),
     padding: const EdgeInsets.symmetric(horizontal: 10),

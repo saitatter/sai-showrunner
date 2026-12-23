@@ -5,6 +5,7 @@ import 'package:showrunner_flutter/features/variables/workspace.dart';
 import 'package:showrunner_flutter/persistence/viewer_data_repository.dart';
 import 'package:showrunner_flutter/schema/viewer_data.dart';
 import 'package:showrunner_flutter/services/plugin_event_hub.dart';
+import 'package:showrunner_flutter/design_system/controls/controls.dart';
 
 void main() {
   testWidgets('a late save never replaces a newly selected viewer', (
@@ -105,7 +106,7 @@ void main() {
         ),
       );
       await tester.pumpAndSettle();
-      await tester.tap(find.byType(DropdownButton<String>));
+      await tester.tap(find.byType(SrDropdown<String>));
       await tester.pumpAndSettle();
       await tester.tap(find.text('points').last);
       await tester.pumpAndSettle();
@@ -117,7 +118,7 @@ void main() {
       expect(tester.takeException(), isNull);
       expect(
         tester
-            .widget<DropdownButton<String>>(find.byType(DropdownButton<String>))
+            .widget<SrDropdown<String>>(find.byType(SrDropdown<String>))
             .value,
         'id',
       );

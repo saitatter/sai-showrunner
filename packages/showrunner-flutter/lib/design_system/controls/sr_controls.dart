@@ -106,6 +106,118 @@ class SrTextField extends StatelessWidget {
   );
 }
 
+/// Dense on/off control for list rows where a full-size [Switch] is too tall.
+class SrCompactSwitch extends StatelessWidget {
+  const SrCompactSwitch({
+    super.key,
+    required this.value,
+    required this.onChanged,
+    required this.label,
+  });
+
+  final bool value;
+  final ValueChanged<bool>? onChanged;
+
+  /// Announced to assistive technology and shown as a tooltip.
+  final String label;
+
+  @override
+  Widget build(BuildContext context) {
+    final onChanged = this.onChanged;
+    void toggle() => onChanged?.call(!value);
+    return Semantics(
+      container: true,
+      toggled: value,
+      enabled: onChanged != null,
+      label: label,
+      onTap: onChanged == null ? null : toggle,
+      excludeSemantics: true,
+      child: Tooltip(
+        message: label,
+        child: _SwitchTrack(
+          value: value,
+          onToggle: onChanged == null ? null : toggle,
+        ),
+      ),
+    );
+  }
+}
+
+class _SwitchTrack extends StatefulWidget {
+  const _SwitchTrack({required this.value, required this.onToggle});
+
+  final bool value;
+  final VoidCallback? onToggle;
+
+  @override
+  State<_SwitchTrack> createState() => _SwitchTrackState();
+}
+
+class _SwitchTrackState extends State<_SwitchTrack> {
+  bool _hovered = false;
+  bool _focused = false;
+
+  @override
+  Widget build(BuildContext context) {
+    final on = widget.value;
+    return FocusableActionDetector(
+      enabled: widget.onToggle != null,
+      mouseCursor: widget.onToggle == null
+          ? SystemMouseCursors.basic
+          : SystemMouseCursors.click,
+      onShowHoverHighlight: (value) => setState(() => _hovered = value),
+      onShowFocusHighlight: (value) => setState(() => _focused = value),
+      actions: {
+        ActivateIntent: CallbackAction<ActivateIntent>(
+          onInvoke: (_) {
+            widget.onToggle?.call();
+            return null;
+          },
+        ),
+      },
+      child: GestureDetector(
+        behavior: HitTestBehavior.opaque,
+        onTap: widget.onToggle,
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 2, vertical: 4),
+          child: AnimatedContainer(
+            duration: const Duration(milliseconds: 140),
+            curve: Curves.easeOut,
+            width: 30,
+            height: 17,
+            padding: const EdgeInsets.all(2),
+            alignment: on ? Alignment.centerRight : Alignment.centerLeft,
+            decoration: BoxDecoration(
+              color: on
+                  ? (_hovered
+                        ? ShowRunnerColors.accentHover
+                        : ShowRunnerColors.accent)
+                  : ShowRunnerColors.controlTrack,
+              borderRadius: BorderRadius.circular(9),
+              border: Border.all(
+                color: _focused
+                    ? Colors.white
+                    : on
+                    ? Colors.transparent
+                    : _hovered
+                    ? ShowRunnerColors.textMuted
+                    : ShowRunnerColors.controlTrackBorder,
+              ),
+            ),
+            child: DecoratedBox(
+              decoration: BoxDecoration(
+                shape: BoxShape.circle,
+                color: on ? Colors.white : const Color(0xffb4bbcc),
+              ),
+              child: const SizedBox.square(dimension: 11),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
 /// A thin draggable divider used between resizable desktop panels.
 class SrSplitter extends StatelessWidget {
   const SrSplitter({

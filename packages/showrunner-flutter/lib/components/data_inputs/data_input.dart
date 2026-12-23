@@ -14,6 +14,7 @@ import '../../plugins/input/ui/keyboard_key_input.dart';
 import '../../plugins/obs/ui/obs_transform_input.dart';
 import 'overlay_style_inputs.dart';
 import 'numeric_input_formatter.dart';
+import '../../design_system/controls/controls.dart';
 
 class DartDataInput extends StatefulWidget {
   const DartDataInput({
@@ -89,7 +90,7 @@ class _DartDataInputState extends State<DartDataInput> {
         value: widget.value == true,
         onChanged: widget.onChanged,
       ),
-      DartDataInputKind.enumeration => DropdownButtonFormField<String>(
+      DartDataInputKind.enumeration => SrDropdownField<String>(
         initialValue: widget.schema.options.contains(widget.value?.toString())
             ? widget.value.toString()
             : null,
@@ -159,7 +160,7 @@ class _DartDataInputState extends State<DartDataInput> {
                 ),
                 onChanged: (text) => widget.onChanged(text.trim()),
               )
-            : DropdownButtonFormField<String>(
+            : SrDropdownField<String>(
                 initialValue:
                     widget.schema.options.contains(widget.value?.toString())
                     ? widget.value.toString()

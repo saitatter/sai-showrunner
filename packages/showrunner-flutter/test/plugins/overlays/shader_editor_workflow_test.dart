@@ -5,6 +5,7 @@ import 'package:sai_nodes/sai_nodes.dart' show NodeEditor;
 import 'package:showrunner_flutter/plugins/overlays/shader_graph/compiler.dart';
 import 'package:showrunner_flutter/plugins/overlays/shader_graph/editor.dart';
 import 'package:showrunner_flutter/plugins/overlays/shader_graph/model.dart';
+import 'package:showrunner_flutter/design_system/controls/controls.dart';
 
 Future<void> open(
   WidgetTester tester, {
@@ -89,7 +90,7 @@ void main() {
       await open(tester, onResult: (value) => saved = value);
       final graph = controller(tester);
       for (final starter in shaderGraphStarters) {
-        await tester.tap(find.byType(DropdownButton<String>).first);
+        await tester.tap(find.byType(SrDropdown<String>).first);
         await tester.pumpAndSettle();
         await tester.tap(find.text(starter.name).last);
         await tester.pumpAndSettle();

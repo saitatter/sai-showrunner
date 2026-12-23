@@ -23,6 +23,7 @@ import '../../services/showrunner_data_service.dart';
 import '../resources/options.dart';
 import 'boolean_expression_editor.dart';
 import 'trigger_editor_card.dart';
+import '../../design_system/controls/controls.dart';
 
 typedef ProfileEntry = ({
   String fileName,
@@ -711,7 +712,7 @@ class _ProfileWorkspaceState extends State<ProfileWorkspace> {
             ),
           ),
           const SizedBox(height: 16),
-          DropdownButtonFormField<String>(
+          SrDropdownField<String>(
             initialValue:
                 [
                   'toggle',

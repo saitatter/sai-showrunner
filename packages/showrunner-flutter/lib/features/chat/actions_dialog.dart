@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:showrunner_flutter/domain/chat/message.dart';
 import 'package:showrunner_flutter/domain/chat/configured_chat_action.dart';
 import 'package:showrunner_flutter/runtime/chat/unified_chat_runtime.dart';
+import '../../design_system/controls/controls.dart';
 
 IconData chatActionIcon(String icon) => switch (icon) {
   'star' => Icons.star_outline,
@@ -264,7 +265,7 @@ class _ActionEditorState extends State<_ActionEditor> {
             controller: label,
             decoration: const InputDecoration(labelText: 'Action label'),
           ),
-          DropdownButtonFormField<String>(
+          SrDropdownField<String>(
             initialValue: file.isEmpty ? null : file,
             decoration: const InputDecoration(labelText: 'Automation'),
             items: [
@@ -279,7 +280,7 @@ class _ActionEditorState extends State<_ActionEditor> {
             controller: queue,
             decoration: const InputDecoration(labelText: 'Action queue ID'),
           ),
-          DropdownButtonFormField<ChatActionScope>(
+          SrDropdownField<ChatActionScope>(
             initialValue: scope,
             decoration: const InputDecoration(labelText: 'Action scope'),
             items: [
@@ -305,7 +306,7 @@ class _ActionEditorState extends State<_ActionEditor> {
                 ),
             ],
           ),
-          DropdownButtonFormField<String>(
+          SrDropdownField<String>(
             initialValue: icon,
             decoration: const InputDecoration(labelText: 'Action icon'),
             items: [
@@ -314,7 +315,7 @@ class _ActionEditorState extends State<_ActionEditor> {
             ],
             onChanged: (value) => setState(() => icon = value!),
           ),
-          DropdownButtonFormField<String>(
+          SrDropdownField<String>(
             initialValue: color,
             decoration: const InputDecoration(labelText: 'Action color'),
             items: [

@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import '../execution/showrunner_execution_visual_adapter.dart';
+import '../../design_system/controls/controls.dart';
 
 /// Listens to runtime traces without rebuilding authoring controls.
 class AutomationExecutionBar extends StatefulWidget {
@@ -46,7 +47,7 @@ class _AutomationExecutionBarState extends State<AutomationExecutionBar> {
         const SizedBox(width: 8),
         const Text('Execution: '),
         Expanded(
-          child: DropdownButton<String>(
+          child: SrDropdown<String>(
             isExpanded: true,
             value:
                 pinned != null &&

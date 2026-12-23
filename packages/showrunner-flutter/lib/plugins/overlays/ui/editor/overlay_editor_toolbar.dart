@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import '../../../../components/data_inputs/numeric_input_formatter.dart';
 import '../../../../design_system/tokens/tokens.dart';
 import '../../../obs/overlay_source_service.dart';
+import '../../../../design_system/controls/controls.dart';
 
 class OverlayEditorToolbar extends StatelessWidget {
   const OverlayEditorToolbar({
@@ -74,7 +75,7 @@ class OverlayEditorToolbar extends StatelessWidget {
           if (obsSourceControl != null) ...[
             SizedBox(
               width: 220,
-              child: DropdownButtonFormField<String>(
+              child: SrDropdownField<String>(
                 key: const ValueKey('overlay-obs-connection-selector'),
                 initialValue:
                     obsConnections.any(

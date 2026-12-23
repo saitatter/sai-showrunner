@@ -5,6 +5,7 @@ import 'package:showrunner_flutter/schema/resource.dart';
 
 import 'package:showrunner_flutter/components/data_inputs/resource_form.dart';
 import 'package:showrunner_flutter/components/data_inputs/resource_field_values.dart';
+import '../../../../design_system/controls/controls.dart';
 
 class SpellcastEditor extends StatefulWidget {
   const SpellcastEditor({
@@ -141,7 +142,7 @@ class _SpellcastEditorState extends State<SpellcastEditor> {
         maxLines: 3,
         decoration: const InputDecoration(labelText: 'Description'),
       ),
-      DropdownButtonFormField<int>(
+      SrDropdownField<int>(
         initialValue: _bits,
         decoration: const InputDecoration(labelText: 'Bits'),
         items: [
@@ -152,7 +153,7 @@ class _SpellcastEditorState extends State<SpellcastEditor> {
           if (value != null) setState(() => _bits = value);
         },
       ),
-      DropdownButtonFormField<String>(
+      SrDropdownField<String>(
         initialValue: _color,
         decoration: const InputDecoration(labelText: 'Color'),
         items: [

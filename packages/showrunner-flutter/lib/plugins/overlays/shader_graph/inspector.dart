@@ -4,6 +4,7 @@ import '../../../graph/ui/graph_value_input.dart';
 import 'controller.dart';
 import 'model.dart';
 import 'shader_node_definitions.dart';
+import '../../../design_system/controls/controls.dart';
 
 class ShaderGraphInspector extends StatelessWidget {
   const ShaderGraphInspector({
@@ -26,7 +27,7 @@ class ShaderGraphInspector extends StatelessWidget {
       padding: const EdgeInsets.all(12),
       children: [
         const Text('Output', style: TextStyle(fontWeight: FontWeight.bold)),
-        DropdownButton<String>(
+        SrDropdown<String>(
           isExpanded: true,
           value:
               document.space.nodes[document.outputNodeId]?.shaderDefinitionId ==
