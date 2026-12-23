@@ -50,6 +50,8 @@ try {
   }
   if ($Stage -in @('All', 'Parity')) {
     Invoke-Check node @($yarnScript, 'parity:check')
+    # The check rewrites its report; a stale committed copy must fail.
+    Invoke-Check git @('diff', '--exit-code', '--', 'docs/parity.json')
     Invoke-Check node @($yarnScript, 'parity:product')
   }
   if ($Stage -eq 'All') {
