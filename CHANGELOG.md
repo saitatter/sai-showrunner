@@ -8,6 +8,7 @@
 - Auto-refresh Home dashboard widgets (OBS connections, Twitch channel status, Stream Plans and Action Queues) when returning to the Home tab or when project resources change.
 - Add a full Windows system-tray right-click menu (`Show ShowRunner`, `Hide to Tray`, quick navigation to `Chat`, `Automations`, `Profiles`, `Integrations`, `Diagnostics`, `Open Logs Folder`, and `Quit ShowRunner`) rendered as a borderless dark-themed popup matching ShowRunner's design tokens, anchored cleanly above the taskbar tray icon with keyboard navigation and `tray_manager` fallback.
 - Simplify top-level navigation to direct Streamer.bot-style sidebar switching by removing the redundant top workspace tab bar and removing duplicate `Automation Editor` and `Setup` entries from the `Tools` sidebar group.
+- Add `Settings > Backup & sharing`: complete project backups (including connections, groups, viewer data, quotes, variable values and counters) restored safely on the next start with replaced files kept, plus export and import of automations whose commands stay disabled until reviewed.
 
 ### Fixes
 - Flatten Material `Card` elevation/margins across the desktop theme into hairline-bordered studio panes, give dashboard panels an integrated header strip, and use flat divider-separated rows on `About` for a cleaner, less card-heavy desktop look.

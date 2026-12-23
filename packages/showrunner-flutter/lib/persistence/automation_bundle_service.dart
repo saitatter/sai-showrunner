@@ -3,6 +3,7 @@ import 'dart:io';
 
 import '../domain/chat/command.dart';
 import '../schema/json.dart';
+import 'automation_repository.dart';
 import 'chat_command_repository.dart';
 import 'filesystem/atomic_file.dart';
 import 'filesystem/safe_path.dart';
@@ -91,6 +92,17 @@ final class AutomationBundleService {
     };
   }
 
+  Future<JsonMap> readBundle(File file) async {
+    if (await file.length() > 32 * 1024 * 1024) {
+      throw const FormatException('The automation bundle is too large.');
+    }
+    final decoded = jsonDecode(await file.readAsString());
+    if (decoded is! Map<String, dynamic>) {
+      throw const FormatException('Unsupported automation bundle format.');
+    }
+    return decoded;
+  }
+
   Future<BundleImportPreview> previewImport(
     Directory userDirectory,
     JsonMap bundle,
@@ -140,8 +152,10 @@ final class AutomationBundleService {
     Directory userDirectory,
     JsonMap bundle, {
     bool overwriteExisting = false,
+    Future<void> Function(ChatCommand command)? saveCommand,
   }) async {
     final parsed = _parseBundle(bundle);
+    await _requireReadableAutomations(parsed.automations);
     final importedAutomations = <String>[];
     final skippedAutomations = <String>[];
     for (final entry in parsed.automations.entries) {
@@ -165,15 +179,22 @@ final class AutomationBundleService {
       try {
         final current = await repo.load();
         final byId = {for (final command in current) command.id: command};
-        for (final incoming in parsed.commands) {
+        for (final shared in parsed.commands) {
+          // Shared graphs can run local actions. The user reviews and enables
+          // a command before viewers are able to trigger it.
+          final incoming = ChatCommand.fromJson({
+            ...shared.toJson(),
+            'enabled': false,
+          });
           if (byId.containsKey(incoming.id) && !overwriteExisting) {
             skippedCommands.add(incoming.id);
             continue;
           }
           byId[incoming.id] = incoming;
+          await saveCommand?.call(incoming);
           importedCommands.add(incoming.id);
         }
-        if (importedCommands.isNotEmpty) {
+        if (importedCommands.isNotEmpty && saveCommand == null) {
           await repo.save(byId.values.toList());
         }
       } finally {
@@ -187,6 +208,27 @@ final class AutomationBundleService {
       importedCommands: List.unmodifiable(importedCommands),
       skippedCommands: List.unmodifiable(skippedCommands),
     );
+  }
+
+  /// Rejects the whole bundle before any project file is written.
+  Future<void> _requireReadableAutomations(Map<String, String> files) async {
+    if (files.keys.any((name) => !name.endsWith('.yaml'))) {
+      throw const FormatException(
+        'Automation bundles contain YAML files only.',
+      );
+    }
+    final staging = await Directory.systemTemp.createTemp('showrunner-bundle-');
+    try {
+      for (final MapEntry(:key, :value) in files.entries) {
+        final file = await containedFile(staging, [key]);
+        await file.writeAsString(value);
+        if (await AutomationRepository(file).load() == null) {
+          throw FormatException('Automation "$key" is empty.');
+        }
+      }
+    } finally {
+      await staging.delete(recursive: true);
+    }
   }
 
   ({Map<String, String> automations, List<ChatCommand> commands}) _parseBundle(

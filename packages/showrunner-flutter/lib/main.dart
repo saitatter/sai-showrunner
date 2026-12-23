@@ -10,6 +10,7 @@ import 'app/foundations.dart';
 import 'app/data_directory.dart';
 import 'app/single_instance_lock.dart';
 import 'app/window_configuration.dart';
+import 'persistence/project_backup_service.dart';
 import 'services/showrunner_data_service.dart';
 import 'services/update_check_service.dart';
 
@@ -56,6 +57,26 @@ Future<void> main(List<String> args) async {
       '${userDirectory.path}',
     );
     return;
+  }
+  try {
+    // Stores must not be open while a queued restore replaces their files.
+    final restored = await const ProjectBackupService().applyPendingRestore(
+      userDirectory,
+    );
+    if (restored != null) {
+      ShowRunnerLogger.instance.info(
+        'backup',
+        'Project backup restored',
+        details: {'files': restored.restoredFiles.length},
+      );
+    }
+  } catch (error, stackTrace) {
+    ShowRunnerLogger.instance.error(
+      'backup',
+      'Project backup could not be restored; previous files were kept',
+      error: error,
+      stackTrace: stackTrace,
+    );
   }
   progress('instance lock ready; configuring window');
   try {

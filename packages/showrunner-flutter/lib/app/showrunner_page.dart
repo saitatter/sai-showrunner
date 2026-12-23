@@ -464,6 +464,7 @@ class _ShowRunnerPageState extends State<ShowRunnerPage> with WindowListener {
         support: WorkspaceSupportPorts(
           updateService: widget.updateService,
           onRestartRequested: _handleExit,
+          onProjectImported: _onProjectCatalogChanged,
         ),
         interfacePreferences: _interfacePreferences,
         commands: _commandRegistry,

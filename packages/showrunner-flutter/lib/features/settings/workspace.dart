@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import '../../runtime/chat/command_manager.dart';
+import 'backup_panel.dart';
 import '../../plugins/registry/plugin_registry.dart';
 import '../../services/showrunner_data_service.dart';
 import '../plugins/metadata.dart';
@@ -12,8 +14,14 @@ class SettingsWorkspace extends StatefulWidget {
     required this.preferences,
     required this.registryFuture,
     required this.dataService,
+    this.commands,
+    this.onProjectImported,
+    this.onRestartRequested,
   });
 
+  final ChatCommandManager? commands;
+  final VoidCallback? onProjectImported;
+  final Future<bool> Function()? onRestartRequested;
   final FlutterInterfacePreferences preferences;
   final Future<DartPluginRegistry> registryFuture;
   final ShowRunnerDataService dataService;
@@ -25,6 +33,7 @@ class SettingsWorkspace extends StatefulWidget {
 class _SettingsWorkspaceState extends State<SettingsWorkspace> {
   static const _sectionInterface = '__interface__';
   static const _sectionAll = '__all__';
+  static const _sectionBackup = '__backup__';
 
   final _filterController = TextEditingController();
   String _selectedSection = _sectionInterface;
@@ -214,6 +223,13 @@ class _SettingsWorkspaceState extends State<SettingsWorkspace> {
                   selected: _selectedSection == _sectionAll,
                   onTap: () => setState(() => _selectedSection = _sectionAll),
                 ),
+                _SettingsRailItem(
+                  icon: const Icon(Icons.archive_outlined, size: 17),
+                  label: 'Backup & sharing',
+                  selected: _selectedSection == _sectionBackup,
+                  onTap: () =>
+                      setState(() => _selectedSection = _sectionBackup),
+                ),
                 if (pluginsWithSettings.isNotEmpty) ...[
                   const SizedBox(height: 16),
                   const _RailHeading('PLUGINS'),
@@ -250,6 +266,16 @@ class _SettingsWorkspaceState extends State<SettingsWorkspace> {
           child: Divider(height: 1),
         ),
         _buildCloseBehaviorSection(context),
+      ]);
+    }
+    if (_selectedSection == _sectionBackup) {
+      return _detailScroll([
+        BackupPanel(
+          dataService: widget.dataService,
+          commands: widget.commands,
+          onImported: widget.onProjectImported,
+          onRestartRequested: widget.onRestartRequested,
+        ),
       ]);
     }
     if (_selectedSection == _sectionAll) {
