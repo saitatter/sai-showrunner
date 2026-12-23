@@ -1,5 +1,7 @@
 import 'dart:async';
 
+import 'package:flutter/foundation.dart';
+
 import '../../schema/data_input.dart';
 import '../../schema/json.dart';
 import '../../runtime/cancellation.dart';
@@ -206,6 +208,11 @@ DartPluginManifest createTimePlugin({DartVariableRuntime? variableRuntime}) =>
     );
 
 final _timers = <String, _TimerValue>{};
+final _timerChanges = _TimerChanges();
+
+final class _TimerChanges extends ChangeNotifier {
+  void notify() => notifyListeners();
+}
 
 RuntimeMap _currentTimePayload(DateTime now) => {
   'iso': now.toIso8601String(),
@@ -220,96 +227,135 @@ RuntimeMap _currentTimePayload(DateTime now) => {
   'weekday': now.weekday % 7,
 };
 
-Stream<RuntimeMap> _cronEvents(RuntimeMap config) async* {
-  final expr = '${config['expression'] ?? ''}'.trim();
-  final schedule = CronSchedule.parse(expr);
-  final useUtc = config['utc'] == true;
-  while (true) {
-    final now = useUtc ? DateTime.now().toUtc() : DateTime.now();
-    final nextMinute = DateTime(
-      now.year,
-      now.month,
-      now.day,
-      now.hour,
-      now.minute + 1,
-    );
-    final wait = nextMinute.difference(
-      DateTime(
-        now.year,
-        now.month,
-        now.day,
-        now.hour,
-        now.minute,
-        now.second,
-        now.millisecond,
-      ),
-    );
-    await Future<void>.delayed(
-      wait > Duration.zero ? wait : const Duration(seconds: 1),
-    );
-    final current = useUtc ? DateTime.now().toUtc() : DateTime.now();
-    if (schedule.matches(current)) {
-      yield _currentTimePayload(current);
-    }
-  }
-}
-
-Stream<TimeRepeatEvent> _repeatEvents(TimeRepeatConfig config) async* {
-  final delay = _duration(config.delay);
-  final interval = _boundedDuration(
-    _duration(config.interval, fallback: 30),
-    const Duration(milliseconds: 100),
-    const Duration(days: 365),
+/// Owns timers through a controller so cancelling a trigger releases them
+/// immediately. A suspended `async*` body cannot observe cancellation, which
+/// would block profile and application shutdown until its next event.
+Stream<T> _scheduledEvents<T>(
+  void Function() Function(StreamController<T> events) listen,
+) {
+  late final StreamController<T> events;
+  void Function()? release;
+  events = StreamController<T>(
+    onListen: () {
+      try {
+        release = listen(events);
+      } catch (error, stack) {
+        events.addError(error, stack);
+      }
+    },
+    onCancel: () => release?.call(),
   );
-  if (delay > Duration.zero) await Future<void>.delayed(delay);
-  while (true) {
-    yield TimeRepeatEvent(timestamp: DateTime.now().toUtc().toIso8601String());
-    await Future<void>.delayed(interval);
-  }
+  return events.stream;
 }
 
+Stream<RuntimeMap> _cronEvents(RuntimeMap config) => _scheduledEvents((events) {
+  const minute = Duration.millisecondsPerMinute;
+  final schedule = CronSchedule.parse('${config['expression'] ?? ''}'.trim());
+  final useUtc = config['utc'] == true;
+  Timer? timer;
+  late void Function() tick;
+  // Each minute is evaluated once even when a timer wakes slightly early.
+  void scheduleNext() {
+    final now = DateTime.now().millisecondsSinceEpoch;
+    final target = (now ~/ minute + 1) * minute;
+    void wait() {
+      final left = target - DateTime.now().millisecondsSinceEpoch;
+      timer = left > 0 ? Timer(Duration(milliseconds: left), wait) : null;
+      if (left <= 0) tick();
+    }
+
+    wait();
+  }
+
+  tick = () {
+    final local = DateTime.now();
+    final current = useUtc ? local.toUtc() : local;
+    scheduleNext();
+    if (schedule.matches(current)) events.add(_currentTimePayload(current));
+  };
+  scheduleNext();
+  return () => timer?.cancel();
+});
+
+Stream<TimeRepeatEvent> _repeatEvents(TimeRepeatConfig config) =>
+    _scheduledEvents((events) {
+      final delay = _duration(config.delay);
+      final interval = _boundedDuration(
+        _duration(config.interval, fallback: 30),
+        const Duration(milliseconds: 100),
+        const Duration(days: 365),
+      );
+      Timer? timer;
+      void tick() {
+        timer = Timer(interval, tick);
+        events.add(
+          TimeRepeatEvent(timestamp: DateTime.now().toUtc().toIso8601String()),
+        );
+      }
+
+      timer = Timer(delay.isNegative ? Duration.zero : delay, tick);
+      return () => timer?.cancel();
+    });
+
+/// Wakes on timer-variable changes and at the configured deadline, without
+/// polling persisted variables.
 Stream<TimeTimerEvent> _timerEvents(
   TimeTimerTriggerConfig config,
   DartVariableRuntime? variableRuntime,
-) async* {
+) => _scheduledEvents((events) {
   final timerName = config.timer?.trim() ?? '';
   final offset = _duration(config.offset);
+  Timer? deadline;
   String? firedGeneration;
-  while (true) {
-    if (variableRuntime != null) await variableRuntime.reload();
+  var cancelled = false;
+  void evaluate() {
+    if (cancelled) return;
+    deadline?.cancel();
+    deadline = null;
     final timer = variableRuntime == null
         ? _timers[timerName]
         : _timerValue(variableRuntime.valueOf(timerName));
-    final remaining = timer?.remaining ?? Duration.zero;
-    if (timer != null && timer.endAt != null) {
-      final signature = timer.signature;
-      if (signature != null &&
-          signature != firedGeneration &&
-          remaining <= offset) {
-        firedGeneration = signature;
-        yield TimeTimerEvent(
-          timer: timerName,
-          offset: offset.inMilliseconds / 1000,
-          remaining: remaining.inMilliseconds / 1000,
-        );
-      }
-      if (!timer.running) {
-        await Future<void>.delayed(const Duration(milliseconds: 100));
-        continue;
-      }
-      final wait = remaining > offset
-          ? remaining - offset
-          : const Duration(milliseconds: 100);
-      await Future<void>.delayed(
-        wait > const Duration(milliseconds: 100)
-            ? const Duration(milliseconds: 100)
-            : wait,
-      );
-    } else {
-      await Future<void>.delayed(const Duration(milliseconds: 100));
+    final signature = timer?.signature;
+    if (timer == null || signature == null || signature == firedGeneration) {
+      return;
     }
+    final remaining = timer.remaining;
+    if (remaining > offset) {
+      const minimum = Duration(milliseconds: 1);
+      final wait = remaining - offset;
+      deadline = Timer(wait < minimum ? minimum : wait, evaluate);
+      return;
+    }
+    firedGeneration = signature;
+    events.add(
+      TimeTimerEvent(
+        timer: timerName,
+        offset: offset.inMilliseconds / 1000,
+        remaining: remaining.inMilliseconds / 1000,
+      ),
+    );
   }
-}
+
+  final changes = variableRuntime ?? _timerChanges;
+  changes.addListener(evaluate);
+  if (variableRuntime == null) {
+    evaluate();
+  } else {
+    unawaited(
+      variableRuntime.ensureLoaded().then<void>(
+        (_) => evaluate(),
+        onError: (Object error, StackTrace stack) {
+          if (!cancelled) events.addError(error, stack);
+        },
+      ),
+    );
+  }
+  return () {
+    cancelled = true;
+    changes.removeListener(evaluate);
+    deadline?.cancel();
+  };
+});
 
 Future<Object?> _delay(
   TimeDelayConfig config,
@@ -356,6 +402,7 @@ Future<Object?> _toggleTimer(
     current.endAt = null;
   }
   current.generation++;
+  _timerChanges.notify();
   return {'timerRunning': on};
 }
 
@@ -385,6 +432,7 @@ Future<Object?> _setTimer(
   value.remaining = duration;
   value.endAt = wasRunning ? DateTime.now().add(duration) : null;
   value.generation++;
+  _timerChanges.notify();
   return {'timer': timer, 'duration': seconds};
 }
 
@@ -422,6 +470,7 @@ Future<Object?> _offsetTimer(
   value.remaining = duration;
   value.endAt = wasRunning ? DateTime.now().add(duration) : null;
   value.generation++;
+  _timerChanges.notify();
   return {'timer': timer, 'duration': value.remaining.inMilliseconds / 1000};
 }
 
