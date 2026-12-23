@@ -22,7 +22,19 @@ String graphTypeForSchema(DartDataInputSchema schema) =>
     schema.graphEditor?.dataType ?? graphTypeForInput(schema.kind);
 
 GraphTypeSystem createShowrunnerGraphTypes() {
-  final types = GraphTypeSystem.core();
+  // Values typed `any` (a variable, a list item) are only known at run time, so
+  // they may feed every core input; the action validates what it receives.
+  final types = GraphTypeSystem(
+    types: [
+      GraphDataType(id: 'core.any', label: 'any'),
+      for (final id in ['string', 'number', 'boolean', 'object', 'array'])
+        GraphDataType(
+          id: 'core.$id',
+          label: id,
+          acceptedSourceTypeIds: const {'core.any'},
+        ),
+    ],
+  );
   for (final id in {
     'color',
     'duration',

@@ -191,6 +191,92 @@ const _offsetVariableSchema = DartDataInputSchema(
   ],
 );
 
+const _variableResult = DartDataInputSchema(
+  label: 'Returns',
+  kind: DartDataInputKind.object,
+  fields: [
+    DartDataInputSchema(
+      label: 'Value',
+      key: 'value',
+      kind: DartDataInputKind.text,
+      graphEditor: DartGraphEditorHints(dataType: 'core.any'),
+    ),
+    DartDataInputSchema(
+      label: 'Variable',
+      key: 'variable',
+      kind: DartDataInputKind.text,
+    ),
+  ],
+);
+
+const _offsetVariableResult = DartDataInputSchema(
+  label: 'Returns',
+  kind: DartDataInputKind.object,
+  fields: [
+    DartDataInputSchema(
+      label: 'Value',
+      key: 'value',
+      kind: DartDataInputKind.number,
+    ),
+    DartDataInputSchema(
+      label: 'Variable',
+      key: 'variable',
+      kind: DartDataInputKind.text,
+    ),
+  ],
+);
+
+const _viewerVariableResult = DartDataInputSchema(
+  label: 'Returns',
+  kind: DartDataInputKind.object,
+  fields: [
+    DartDataInputSchema(
+      label: 'Value',
+      key: 'value',
+      kind: DartDataInputKind.text,
+      graphEditor: DartGraphEditorHints(dataType: 'core.any'),
+    ),
+    DartDataInputSchema(
+      label: 'Viewer',
+      key: 'viewer',
+      kind: DartDataInputKind.text,
+    ),
+    DartDataInputSchema(
+      label: 'Provider',
+      key: 'provider',
+      kind: DartDataInputKind.text,
+    ),
+  ],
+);
+
+const _viewerLookupResult = DartDataInputSchema(
+  label: 'Returns',
+  kind: DartDataInputKind.object,
+  fields: [
+    DartDataInputSchema(
+      label: 'Value',
+      key: 'value',
+      kind: DartDataInputKind.text,
+      graphEditor: DartGraphEditorHints(dataType: 'core.any'),
+    ),
+    DartDataInputSchema(
+      label: 'Found',
+      key: 'found',
+      kind: DartDataInputKind.boolean,
+    ),
+    DartDataInputSchema(
+      label: 'Viewer',
+      key: 'viewer',
+      kind: DartDataInputKind.text,
+    ),
+    DartDataInputSchema(
+      label: 'Provider',
+      key: 'provider',
+      kind: DartDataInputKind.text,
+    ),
+  ],
+);
+
 DartPluginManifest createVariablesPlugin({
   ViewerDataRepository? viewerDataRepository,
   DartPluginEventHub? eventHub,
@@ -206,6 +292,7 @@ DartPluginManifest createVariablesPlugin({
         pluginId: PluginId('variables'),
         actionId: ActionId('set'),
         displayName: 'Set Variable',
+        resultSchema: _variableResult,
         configSchema: _variableSchema,
         configCodec: variableValueConfigCodec,
         invoke: (config, context) =>
@@ -215,6 +302,7 @@ DartPluginManifest createVariablesPlugin({
         pluginId: PluginId('variables'),
         actionId: ActionId('offset'),
         displayName: 'Offset Variable',
+        resultSchema: _offsetVariableResult,
         configSchema: _offsetVariableSchema,
         configCodec: variableOffsetConfigCodec,
         invoke: (config, context) =>
@@ -224,6 +312,7 @@ DartPluginManifest createVariablesPlugin({
         pluginId: PluginId('variables'),
         actionId: ActionId('setVariable'),
         displayName: 'Set Variable',
+        resultSchema: _variableResult,
         configSchema: _variableSchema,
         configCodec: variableValueConfigCodec,
         invoke: (config, context) =>
@@ -233,6 +322,7 @@ DartPluginManifest createVariablesPlugin({
         pluginId: PluginId('variables'),
         actionId: ActionId('getVariable'),
         displayName: 'Get Variable',
+        resultSchema: _variableResult,
         configSchema: const DartDataInputSchema(
           label: 'Variable',
           kind: DartDataInputKind.object,
@@ -253,6 +343,7 @@ DartPluginManifest createVariablesPlugin({
         pluginId: PluginId('variables'),
         actionId: ActionId('resetVariable'),
         displayName: 'Reset Variable',
+        resultSchema: _variableResult,
         configSchema: const DartDataInputSchema(
           label: 'Variable',
           kind: DartDataInputKind.object,
@@ -273,6 +364,7 @@ DartPluginManifest createVariablesPlugin({
         pluginId: PluginId('variables'),
         actionId: ActionId('setViewerVar'),
         displayName: 'Set Viewer Variable',
+        resultSchema: _viewerVariableResult,
         configSchema: _viewerVariableSchema,
         configCodec: viewerVariableValueConfigCodec,
         invoke: (config, context) =>
@@ -282,6 +374,7 @@ DartPluginManifest createVariablesPlugin({
         pluginId: PluginId('variables'),
         actionId: ActionId('getViewerVar'),
         displayName: 'Get Viewer Variable',
+        resultSchema: _viewerLookupResult,
         configSchema: _viewerLookupSchema,
         configCodec: viewerVariableLookupConfigCodec,
         invoke: (config, context) => _getViewerVar(config, context, repository),
@@ -290,6 +383,7 @@ DartPluginManifest createVariablesPlugin({
         pluginId: PluginId('variables'),
         actionId: ActionId('offsetViewerVar'),
         displayName: 'Offset Viewer Variable',
+        resultSchema: _viewerVariableResult,
         configSchema: _viewerOffsetSchema,
         configCodec: viewerVariableOffsetConfigCodec,
         invoke: (config, context) =>

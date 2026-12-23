@@ -149,12 +149,71 @@ const _listOpSchema = DartDataInputSchema(
   ],
 );
 
+const _mathResult = DartDataInputSchema(
+  label: 'Returns',
+  kind: DartDataInputKind.object,
+  fields: [
+    DartDataInputSchema(
+      label: 'Value',
+      key: 'value',
+      kind: DartDataInputKind.number,
+    ),
+  ],
+);
+
+const _stringOpResult = DartDataInputSchema(
+  label: 'Returns',
+  kind: DartDataInputKind.object,
+  fields: [
+    DartDataInputSchema(
+      label: 'Value',
+      key: 'value',
+      kind: DartDataInputKind.text,
+      graphEditor: DartGraphEditorHints(dataType: 'core.any'),
+    ),
+    DartDataInputSchema(
+      label: 'Matched',
+      key: 'matched',
+      kind: DartDataInputKind.boolean,
+    ),
+    DartDataInputSchema(
+      label: 'Groups',
+      key: 'groups',
+      kind: DartDataInputKind.array,
+    ),
+  ],
+);
+
+const _listOpResult = DartDataInputSchema(
+  label: 'Returns',
+  kind: DartDataInputKind.object,
+  fields: [
+    DartDataInputSchema(
+      label: 'Value',
+      key: 'value',
+      kind: DartDataInputKind.text,
+      graphEditor: DartGraphEditorHints(dataType: 'core.any'),
+    ),
+    DartDataInputSchema(
+      label: 'Found',
+      key: 'found',
+      kind: DartDataInputKind.boolean,
+    ),
+    DartDataInputSchema(
+      label: 'Index',
+      key: 'index',
+      kind: DartDataInputKind.number,
+    ),
+  ],
+);
+
 List<DartActionContract> createShowRunnerDataActions() => [
   ActionSpec<RuntimeMap, RuntimeMap>(
     pluginId: const PluginId('ShowRunner'),
     actionId: const ActionId('math'),
     displayName: 'Math Operation',
     configSchema: _mathSchema,
+    resultSchema: _mathResult,
     invoke: (config, _) async => _runMath(config),
   ),
   ActionSpec<RuntimeMap, RuntimeMap>(
@@ -162,6 +221,7 @@ List<DartActionContract> createShowRunnerDataActions() => [
     actionId: const ActionId('stringOp'),
     displayName: 'String Operation',
     configSchema: _stringOpSchema,
+    resultSchema: _stringOpResult,
     invoke: (config, _) => _runStringOp(config),
   ),
   ActionSpec<RuntimeMap, RuntimeMap>(
@@ -169,6 +229,7 @@ List<DartActionContract> createShowRunnerDataActions() => [
     actionId: const ActionId('listOp'),
     displayName: 'List Operation',
     configSchema: _listOpSchema,
+    resultSchema: _listOpResult,
     invoke: (config, _) async => _runListOp(config),
   ),
 ];

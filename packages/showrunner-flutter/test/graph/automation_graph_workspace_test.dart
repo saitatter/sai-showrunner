@@ -135,7 +135,7 @@ void main() {
       await tester.pumpAndSettle();
       final original = editor.document.subgraphs[id]!.parameters.single;
       expect(original.defaultValue, 42);
-      await tester.tap(find.widgetWithText(ListTile, 'Input'));
+      await tester.tap(find.text('Input'));
       await tester.pumpAndSettle();
       await tester.enterText(
         find.widgetWithText(TextFormField, 'Name'),
@@ -167,11 +167,13 @@ void main() {
       await tester.tap(find.byKey(const ValueKey('graph-add-node')));
       await tester.pumpAndSettle();
       await tester.enterText(
-        find.widgetWithText(TextField, 'Search nodes'),
+        find.byKey(const ValueKey('graph-node-search')),
         'If',
       );
       await tester.pump();
-      await tester.tap(find.widgetWithText(ListTile, 'If'));
+      await tester.tap(
+        find.byKey(const ValueKey('graph-node-choice:showrunner.if')),
+      );
       await tester.pumpAndSettle();
       final node = editor.graph.activeSpace!.nodes.values.single;
       expect(node.type, 'showrunner.if');

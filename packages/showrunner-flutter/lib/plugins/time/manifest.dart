@@ -154,6 +154,7 @@ DartPluginManifest createTimePlugin({DartVariableRuntime? variableRuntime}) =>
             label: 'Current time',
             kind: DartDataInputKind.object,
           ),
+          resultSchema: _currentTimeResult,
           invoke: (_, _) async => _currentTimePayload(DateTime.now().toUtc()),
         ),
       ],
@@ -213,6 +214,63 @@ final _timerChanges = _TimerChanges();
 final class _TimerChanges extends ChangeNotifier {
   void notify() => notifyListeners();
 }
+
+const _currentTimeResult = DartDataInputSchema(
+  label: 'Returns',
+  kind: DartDataInputKind.object,
+  fields: [
+    DartDataInputSchema(
+      label: 'ISO timestamp',
+      key: 'iso',
+      kind: DartDataInputKind.text,
+    ),
+    DartDataInputSchema(
+      label: 'Epoch milliseconds',
+      key: 'epochMs',
+      kind: DartDataInputKind.number,
+    ),
+    DartDataInputSchema(
+      label: 'Epoch seconds',
+      key: 'epochSeconds',
+      kind: DartDataInputKind.number,
+    ),
+    DartDataInputSchema(
+      label: 'Year',
+      key: 'year',
+      kind: DartDataInputKind.number,
+    ),
+    DartDataInputSchema(
+      label: 'Month',
+      key: 'month',
+      kind: DartDataInputKind.number,
+    ),
+    DartDataInputSchema(
+      label: 'Day',
+      key: 'day',
+      kind: DartDataInputKind.number,
+    ),
+    DartDataInputSchema(
+      label: 'Hour',
+      key: 'hour',
+      kind: DartDataInputKind.number,
+    ),
+    DartDataInputSchema(
+      label: 'Minute',
+      key: 'minute',
+      kind: DartDataInputKind.number,
+    ),
+    DartDataInputSchema(
+      label: 'Second',
+      key: 'second',
+      kind: DartDataInputKind.number,
+    ),
+    DartDataInputSchema(
+      label: 'Weekday',
+      key: 'weekday',
+      kind: DartDataInputKind.number,
+    ),
+  ],
+);
 
 RuntimeMap _currentTimePayload(DateTime now) => {
   'iso': now.toIso8601String(),

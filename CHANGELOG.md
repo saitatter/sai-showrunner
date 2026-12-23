@@ -4,6 +4,10 @@
 
 ### Features
 - Make Home customizable: `Customize` reorders widgets by dragging or with buttons, switches them between half and full width, removes them and adds them back, including new optional `YouTube` and `Shortcuts` widgets; the arrangement is saved and `Reset` restores the default.
+- Redesign the automation graph editor: `Add node` opens a searchable, keyboard-driven menu at the cursor that lists built-in nodes (logic, math, text, lists, conversion, variables, time, queues) apart from plugins; nodes show their icon, typed ports and compact fields; the toolbar gains zoom, arrange and connection-style controls next to a graph status line; and the inspector is organized into collapsible cards for details, settings, graph health, subgraphs and the last run.
+- Add node groups to the automation graph: `Ctrl+G`, the toolbar or the canvas menu wraps nodes in a named, coloured area that moves with its contents; drag nodes in or out to change what it holds.
+- Snap dragged connections to the nearest compatible port, preferring the same type, and highlight every port that accepts the connection.
+- Offer each math, text and list operation as its own graph node showing only the inputs it uses.
 - Group `New Automation` templates by integration, with a category list, integration icons and a name that follows the chosen template.
 - Redesign the Chat Command editor dialog into a compact 2-column desktop layout (core fields + tabbed `Options`/`Cooldowns`/`Sources` on the left, `Permissions` with dual-list `Available`/`Allowed` role rules and `Users & Groups` on the right) to eliminate long vertical scrolling.
 - Redesign `Settings` into a flat 2-column desktop layout with a left category/plugin navigation rail (one entry per plugin with settings) and a divider-separated detail pane instead of stacked cards.
@@ -15,6 +19,8 @@
 ### Fixes
 - Restyle switches with the app's violet accent and a constant-size thumb.
 - Use a compact switch in the integrations list, and organize the left sidebar into labelled sections with clearer selection, hover and expand states.
+- Make the node menu's filters list the matching nodes, and hide nodes that belong to disabled integrations.
+- Give math, text, list, random, time and variable actions output ports, so their results can be connected in the graph; values without a fixed type, such as variables, now connect to any basic input.
 - Replace drop-downs and popup menus with compact ones that have no blank space above or below their entries.
 - Flatten Material `Card` elevation/margins across the desktop theme into hairline-bordered studio panes, give dashboard panels an integrated header strip, and use flat divider-separated rows on `About` for a cleaner, less card-heavy desktop look.
 - Show pointer hand cursors on interactive buttons, add a distinct red hover highlight on Twitch tag delete icons, simplify the top system bar by removing `Edit` and `View` dropdowns, and redesign the `About` workspace.
