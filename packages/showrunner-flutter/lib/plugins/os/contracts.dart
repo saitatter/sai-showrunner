@@ -2,19 +2,24 @@ import '../../runtime/expression.dart';
 import '../registry/plugin_contract.dart';
 
 final class OsPowerShellConfig {
-  const OsPowerShellConfig({this.command, this.cwd});
+  const OsPowerShellConfig({this.command, this.input, this.cwd});
 
   factory OsPowerShellConfig.fromRuntime(RuntimeMap value) =>
       OsPowerShellConfig(
         command: _string(value['command']),
+        input: _string(value['input']),
         cwd: _string(value['cwd']),
       );
 
   final String? command;
+
+  /// Untrusted text for the script, exposed as `$env:SHOWRUNNER_INPUT`.
+  final String? input;
   final String? cwd;
 
   RuntimeMap toRuntime() => {
     if (command != null) 'command': command,
+    if (input != null) 'input': input,
     if (cwd != null) 'cwd': cwd,
   };
 }

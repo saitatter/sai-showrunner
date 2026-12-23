@@ -1,3 +1,4 @@
+import '../../services/provider_http_policy.dart';
 import '../../persistence/document_revision.dart';
 import 'dart:convert';
 import 'dart:io';
@@ -118,45 +119,36 @@ final class YouTubeAuthService {
   }
 
   Future<YouTubeProfile> _loadYouTubeProfile(String accessToken) async {
-    final client = HttpClient();
-    try {
-      final request = await client.getUrl(
-        Uri.https('www.googleapis.com', '/youtube/v3/channels', {
-          'part': 'snippet',
-          'mine': 'true',
-        }),
-      );
-      request.headers.set(
-        HttpHeaders.authorizationHeader,
-        'Bearer $accessToken',
-      );
-      final response = await request.close();
-      final body = await utf8.decoder.bind(response).join();
-      if (response.statusCode < 200 || response.statusCode >= 300) {
-        throw HttpException(
-          'YouTube profile request failed (${response.statusCode}): $body',
+    final (:text, statusCode: _) = await sendProviderText(
+      label: 'YouTube profile request',
+      open: (client) async {
+        final request = await client.getUrl(
+          Uri.https('www.googleapis.com', '/youtube/v3/channels', {
+            'part': 'snippet',
+            'mine': 'true',
+          }),
         );
-      }
-      final decoded = jsonDecode(body);
-      if (decoded is! Map || decoded['items'] is! List) {
-        throw const FormatException(
-          'YouTube profile response did not contain a channel.',
-        );
-      }
-      final items = decoded['items'] as List;
-      final first = items.isEmpty ? null : items.first;
-      final snippet = first is Map ? first['snippet'] : null;
-      final channelId = first is Map ? first['id']?.toString() : null;
-      final title = snippet is Map ? snippet['title']?.toString() : null;
-      if (channelId == null || channelId.isEmpty) {
-        throw StateError('No YouTube channel was returned for this account.');
-      }
-      return YouTubeProfile(
-        channelId: channelId,
-        title: title == null || title.isEmpty ? channelId : title,
+        return request
+          ..headers.set(HttpHeaders.authorizationHeader, 'Bearer $accessToken');
+      },
+    );
+    final decoded = jsonDecode(text);
+    if (decoded is! Map || decoded['items'] is! List) {
+      throw const FormatException(
+        'YouTube profile response did not contain a channel.',
       );
-    } finally {
-      client.close(force: true);
     }
+    final items = decoded['items'] as List;
+    final first = items.isEmpty ? null : items.first;
+    final snippet = first is Map ? first['snippet'] : null;
+    final channelId = first is Map ? first['id']?.toString() : null;
+    final title = snippet is Map ? snippet['title']?.toString() : null;
+    if (channelId == null || channelId.isEmpty) {
+      throw StateError('No YouTube channel was returned for this account.');
+    }
+    return YouTubeProfile(
+      channelId: channelId,
+      title: title == null || title.isEmpty ? channelId : title,
+    );
   }
 }

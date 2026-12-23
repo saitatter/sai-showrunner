@@ -79,5 +79,6 @@ extension _ShowRunnerPageWindow on _ShowRunnerPageState {
     }
   }
 
-  Future<bool> _handleUpdateRestart() => _handleWindowClose();
+  // Explicit exits never fall back to the tray; the close button may.
+  Future<bool> _handleExit() => _handleWindowClose(forceClose: true);
 }

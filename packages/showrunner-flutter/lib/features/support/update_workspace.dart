@@ -20,6 +20,7 @@ class UpdateWorkspace extends StatefulWidget {
     this.onRestartRequested,
     this.downloadDirectory,
     this.rollbackDirectory,
+    this.dataDirectory,
   });
 
   final UpdateCheckService? updateService;
@@ -28,6 +29,7 @@ class UpdateWorkspace extends StatefulWidget {
   final Future<bool> Function()? onRestartRequested;
   final Directory? downloadDirectory;
   final Directory? rollbackDirectory;
+  final Directory? dataDirectory;
 
   @override
   State<UpdateWorkspace> createState() => _UpdateWorkspaceState();
@@ -145,16 +147,18 @@ class _UpdateWorkspaceState extends State<UpdateWorkspace> {
     });
     try {
       final executable = File(Platform.resolvedExecutable);
-      await (widget.installService ?? const UpdateInstallService()).install(
+      final pending =
+          await (widget.installService ?? const UpdateInstallService()).install(
         artifact,
         executable: executable,
         installDirectory: executable.parent,
         rollbackDirectory: rollbackDirectory,
+        dataDirectory: widget.dataDirectory,
         backupVersion: _updateInfo.currentVersion,
+        newVersion: normalizeVersion(_updateInfo.latestVersion),
       );
-      if (!mounted) return;
-      _rollbackAvailable = true;
       final restarted = await widget.onRestartRequested?.call() ?? true;
+      if (!restarted) await pending.cancel();
       if (!restarted && mounted) {
         setState(() {
           _installing = false;
@@ -187,13 +191,14 @@ class _UpdateWorkspaceState extends State<UpdateWorkspace> {
     });
     try {
       final executable = File(Platform.resolvedExecutable);
-      await (widget.installService ?? const UpdateInstallService()).rollback(
+      final pending = await (widget.installService ?? const UpdateInstallService()).rollback(
         executable: executable,
         installDirectory: executable.parent,
         rollbackDirectory: directory,
+        dataDirectory: widget.dataDirectory,
       );
-      if (!mounted) return;
       final restarted = await widget.onRestartRequested?.call() ?? true;
+      if (!restarted) await pending.cancel();
       if (!restarted && mounted) {
         setState(() {
           _installing = false;

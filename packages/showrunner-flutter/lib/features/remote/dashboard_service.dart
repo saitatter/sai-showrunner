@@ -1,5 +1,6 @@
 import 'dart:convert';
 import 'dart:io';
+import '../../services/provider_http_policy.dart';
 import '../../services/showrunner_data_service.dart';
 import '../../plugins/twitch/account_runtime.dart';
 
@@ -57,36 +58,30 @@ final class RemoteDashboardService {
     final remoteSettings = await dataService.loadPluginSettings('remote');
     final configured = remoteSettings['apiBase']?.toString().trim() ?? '';
     final base = configured.isEmpty ? 'https://api.ShowRunner.io' : configured;
-    final client = HttpClient();
-    try {
-      final request = await client.getUrl(
-        Uri.parse('$base/api/dashboard-access/remote'),
+    final (:text, statusCode: _) = await sendProviderText(
+      label: 'Remote dashboard discovery',
+      open: (client) async {
+        final request = await client.getUrl(
+          Uri.parse('$base/api/dashboard-access/remote'),
+        );
+        return request
+          ..headers.set(HttpHeaders.authorizationHeader, 'Bearer $token');
+      },
+    );
+    final decoded = text.isEmpty ? const <dynamic>[] : jsonDecode(text);
+    if (decoded is! List) {
+      throw const FormatException(
+        'Remote dashboard discovery must return a list.',
       );
-      request.headers.set(HttpHeaders.authorizationHeader, 'Bearer $token');
-      final response = await request.close();
-      final text = await utf8.decoder.bind(response).join();
-      if (response.statusCode < 200 || response.statusCode >= 300) {
-        throw HttpException(
-          'Remote dashboard discovery failed (${response.statusCode}): $text',
-        );
-      }
-      final decoded = text.isEmpty ? const <dynamic>[] : jsonDecode(text);
-      if (decoded is! List) {
-        throw const FormatException(
-          'Remote dashboard discovery must return a list.',
-        );
-      }
-      final dashboards = <RemoteDashboardInfo>[];
-      for (final item in decoded) {
-        try {
-          dashboards.add(RemoteDashboardInfo.fromJson(item));
-        } on FormatException {
-          // One malformed dashboard must not hide all valid dashboard entries.
-        }
-      }
-      return dashboards;
-    } finally {
-      client.close(force: true);
     }
+    final dashboards = <RemoteDashboardInfo>[];
+    for (final item in decoded) {
+      try {
+        dashboards.add(RemoteDashboardInfo.fromJson(item));
+      } on FormatException {
+        // One malformed dashboard must not hide all valid dashboard entries.
+      }
+    }
+    return dashboards;
   }
 }

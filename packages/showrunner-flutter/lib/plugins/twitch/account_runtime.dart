@@ -1,3 +1,4 @@
+import '../../services/provider_http_policy.dart';
 import '../../persistence/document_revision.dart';
 import 'package:showrunner_flutter/schema/identifiers.dart';
 import 'dart:io';
@@ -175,39 +176,31 @@ String _accountId(String value) {
 }
 
 Future<JsonMap> _loadTwitchIdentity(String accessToken, String clientId) async {
-  final client = HttpClient();
-  try {
-    final request = await client.getUrl(
-      Uri.parse('https://api.twitch.tv/helix/users'),
-    );
-    request.headers
-      ..set(HttpHeaders.authorizationHeader, 'Bearer $accessToken')
-      ..set('Client-Id', clientId);
-    final response = await request.close();
-    final body = await response.transform(utf8.decoder).join();
-    if (response.statusCode < 200 || response.statusCode >= 300) {
-      throw HttpException(
-        'Twitch identity request failed (${response.statusCode}): $body',
+  final (:text, statusCode: _) = await sendProviderText(
+    label: 'Twitch identity request',
+    open: (client) async {
+      final request = await client.getUrl(
+        Uri.parse('https://api.twitch.tv/helix/users'),
       );
-    }
-    final decoded = jsonDecode(body);
-    if (decoded is! Map ||
-        decoded['data'] is! List ||
-        decoded['data'].isEmpty) {
-      throw const FormatException('Twitch identity response was empty.');
-    }
-    final first = decoded['data'].first;
-    if (first is! Map) {
-      throw const FormatException('Twitch identity response was invalid.');
-    }
-    return {
-      ...Map<String, dynamic>.from(first),
-      'displayName': first['display_name'],
-      'broadcasterType': first['broadcaster_type'],
-    };
-  } finally {
-    client.close(force: true);
+      request.headers
+        ..set(HttpHeaders.authorizationHeader, 'Bearer $accessToken')
+        ..set('Client-Id', clientId);
+      return request;
+    },
+  );
+  final decoded = jsonDecode(text);
+  if (decoded is! Map || decoded['data'] is! List || decoded['data'].isEmpty) {
+    throw const FormatException('Twitch identity response was empty.');
   }
+  final first = decoded['data'].first;
+  if (first is! Map) {
+    throw const FormatException('Twitch identity response was invalid.');
+  }
+  return {
+    ...Map<String, dynamic>.from(first),
+    'displayName': first['display_name'],
+    'broadcasterType': first['broadcaster_type'],
+  };
 }
 
 /// Resolves the account resources used by the reference Twitch plugin.

@@ -1,6 +1,7 @@
 import 'dart:convert';
 import 'dart:io';
 
+import '../../services/provider_http_policy.dart';
 import '../../schema/data_input.dart';
 import '../../runtime/expression.dart';
 import 'resources.dart';
@@ -52,7 +53,7 @@ final class BlueskyHttpTransport {
       'repo': did,
       'collection': 'app.bsky.feed.post',
       'record': {
-        r'\$type': 'app.bsky.feed.post',
+        r'$type': 'app.bsky.feed.post',
         'text': text,
         'createdAt': DateTime.now().toUtc().toIso8601String(),
       },
@@ -72,7 +73,7 @@ final class BlueskyHttpTransport {
       'repo': did,
       'collection': 'app.bsky.feed.post',
       'record': {
-        r'\$type': 'app.bsky.feed.post',
+        r'$type': 'app.bsky.feed.post',
         'text': text,
         'createdAt': DateTime.now().toUtc().toIso8601String(),
       },
@@ -86,32 +87,25 @@ final class BlueskyHttpTransport {
     String? accessToken,
   }) async {
     final uri = Uri.parse(baseUrl).resolve(path);
-    final client = HttpClient();
-    try {
-      final request = await client.postUrl(uri);
-      request.headers.contentType = ContentType.json;
-      if (accessToken?.isNotEmpty == true) {
-        request.headers.set(
-          HttpHeaders.authorizationHeader,
-          'Bearer $accessToken',
-        );
-      }
-      request.write(jsonEncode(body));
-      final response = await request.close();
-      final responseText = await utf8.decoder.bind(response).join();
-      if (response.statusCode < 200 || response.statusCode >= 300) {
-        throw HttpException(
-          'Bluesky request failed (${response.statusCode}): $responseText',
-        );
-      }
-      if (responseText.isEmpty) return <String, dynamic>{};
-      final decoded = jsonDecode(responseText);
-      return decoded is Map
-          ? Map<String, dynamic>.from(decoded)
-          : <String, dynamic>{};
-    } finally {
-      client.close(force: true);
-    }
+    final (:text, statusCode: _) = await sendProviderText(
+      label: 'Bluesky request',
+      open: (client) async {
+        final request = await client.postUrl(uri);
+        request.headers.contentType = ContentType.json;
+        if (accessToken?.isNotEmpty == true) {
+          request.headers.set(
+            HttpHeaders.authorizationHeader,
+            'Bearer $accessToken',
+          );
+        }
+        return request..write(jsonEncode(body));
+      },
+    );
+    if (text.isEmpty) return <String, dynamic>{};
+    final decoded = jsonDecode(text);
+    return decoded is Map
+        ? Map<String, dynamic>.from(decoded)
+        : <String, dynamic>{};
   }
 }
 

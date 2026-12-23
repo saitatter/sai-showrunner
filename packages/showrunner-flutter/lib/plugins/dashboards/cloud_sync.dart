@@ -1,6 +1,7 @@
 import 'dart:convert';
 import 'dart:io';
 
+import '../../services/provider_http_policy.dart';
 import '../../schema/resource.dart';
 import '../../services/showrunner_data_service.dart';
 import '../twitch/account_runtime.dart';
@@ -90,26 +91,18 @@ final class DashboardCloudSyncService {
     required String accessToken,
     Object? body,
   }) async {
-    final client = HttpClient();
-    try {
-      final request = await client.openUrl(method, uri);
-      request.headers
-        ..set(HttpHeaders.authorizationHeader, 'Bearer $accessToken')
-        ..contentType = ContentType.json;
-      if (body != null) request.write(jsonEncode(body));
-      final response = await request.close();
-      final text = await utf8.decoder.bind(response).join();
-      if (response.statusCode < 200 || response.statusCode >= 300) {
-        throw HttpException(
-          'Dashboard sharing request failed (${response.statusCode}): $text',
-          uri: uri,
-        );
-      }
-      if (text.trim().isEmpty) return null;
-      return jsonDecode(text);
-    } finally {
-      client.close(force: true);
-    }
+    final (:text, statusCode: _) = await sendProviderText(
+      label: 'Dashboard sharing request',
+      open: (client) async {
+        final request = await client.openUrl(method, uri);
+        request.headers
+          ..set(HttpHeaders.authorizationHeader, 'Bearer $accessToken')
+          ..contentType = ContentType.json;
+        if (body != null) request.write(jsonEncode(body));
+        return request;
+      },
+    );
+    return text.trim().isEmpty ? null : jsonDecode(text);
   }
 }
 

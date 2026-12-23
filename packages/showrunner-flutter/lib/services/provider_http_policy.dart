@@ -33,3 +33,22 @@ Future<String> readProviderHttpText(
   HttpClientResponse response,
   ProviderOperationPolicy policy,
 ) => readHttpText(response, maxBytes: policy.maxResponseBytes);
+
+/// One bounded text exchange for providers without a long-lived client.
+/// Response bodies can echo credentials, so failures report only the status.
+Future<({int statusCode, String text})> sendProviderText({
+  required String label,
+  required Future<HttpClientRequest> Function(HttpClient client) open,
+  ProviderOperationPolicy policy = const ProviderOperationPolicy(),
+}) => runProviderHttp(
+  scope: ProviderOperationScope(),
+  policy: policy,
+  send: (client) async {
+    final response = await (await open(client)).close();
+    final text = await readProviderHttpText(response, policy);
+    if (response.statusCode < 200 || response.statusCode >= 300) {
+      throw HttpException('$label failed (${response.statusCode}).');
+    }
+    return (statusCode: response.statusCode, text: text);
+  },
+);

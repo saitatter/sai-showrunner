@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
+import 'package:showrunner_flutter/runtime/cancellation.dart';
 import 'package:showrunner_flutter/plugins/http/manifest.dart';
 import 'package:showrunner_flutter/plugins/http/contracts.dart';
 import 'package:showrunner_flutter/runtime/expression.dart';
@@ -172,6 +173,48 @@ void main() {
       }
     },
   );
+
+  group('HTTP request action', () {
+    late HttpServer server;
+    setUp(() async {
+      server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
+      server.listen((request) async {
+        if (request.uri.path == '/hang') return;
+        request.response
+          ..statusCode = 404
+          ..write('missing');
+        await request.response.close();
+      });
+    });
+    tearDown(() => server.close(force: true));
+    Future<Object?> send(
+      String path, {
+      bool fail = false,
+      DartCancellationToken? token,
+    }) => createHttpPlugin().actions.single.invokeFromRuntime({
+      'url': 'http://127.0.0.1:${server.port}$path',
+      'failOnHttpError': fail,
+    }, EvaluationContext(cancellationToken: token));
+
+    test('cancellation aborts an unresponsive request', () async {
+      final token = DartCancellationToken();
+      final result = expectLater(
+        send('/hang', token: token).timeout(const Duration(seconds: 3)),
+        throwsA(isA<DartCancelledException>()),
+      );
+      await Future<void>.delayed(const Duration(milliseconds: 100));
+      token.cancel();
+      await result;
+    });
+
+    test('error statuses can stop the automation', () async {
+      expect(await send('/missing'), 'missing');
+      await expectLater(
+        send('/missing', fail: true),
+        throwsA(isA<HttpException>()),
+      );
+    });
+  });
 
   test('HTTP request action decodes a typed request contract', () {
     final config = createHttpPlugin().actions.single.decodeConfig({
