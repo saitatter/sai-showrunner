@@ -25,6 +25,10 @@ typedef TwitchIdentityLoader =
 /// Twitch's implicit flow does not require users to provide an app secret.
 const twitchPublicClientId = 'g2l2srew0pu08cdk8zdu7lrw8abwbo';
 
+/// Earlier versions saved this bundled CastMate ID in the user's settings.
+/// Twitch rejects ShowRunner's callback for it, so it is never a user choice.
+const _retiredPublicClientId = 'qnybd4aoxlom3u3wjbsstsp5yd2sdl';
+
 /// Signs in and persists one of the reference Twitch account resources.
 ///
 /// The channel and bot accounts deliberately share the configured OAuth app,
@@ -49,7 +53,9 @@ final class TwitchAccountAuthService {
     final normalizedId = _accountId(accountId);
     final settings = await dataService.loadPluginSettings('twitch');
     final configuredClientId = settings['clientId']?.toString().trim() ?? '';
-    final clientId = configuredClientId.isEmpty
+    final clientId =
+        configuredClientId.isEmpty ||
+            configuredClientId == _retiredPublicClientId
         ? twitchPublicClientId
         : configuredClientId;
     final clientSecret = settings['clientSecret']?.toString().trim() ?? '';
