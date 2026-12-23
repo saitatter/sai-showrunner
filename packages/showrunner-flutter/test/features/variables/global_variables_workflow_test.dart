@@ -75,7 +75,9 @@ void main() {
     await tester.runAsync(() => tester.tap(find.byTooltip('Reset to default')));
     await _settleIo(tester, () => runtime.valueOf('counter') == 10);
     expect(runtime.valueOf('counter'), 10);
-    await tester.tap(find.byTooltip('Edit variable'));
+    // Saving continues in the zone of the tap that opened the dialog. In fake
+    // time each of its many file operations would wait for another pump.
+    await tester.runAsync(() => tester.tap(find.byTooltip('Edit variable')));
     await _settleIo(tester, () => true);
     final current = find.descendant(
       of: find.byType(AlertDialog),
@@ -102,7 +104,7 @@ void main() {
     addTearDown(restarted.dispose);
     await tester.runAsync(restarted.load);
     expect(restarted.valueOf('counter'), 10);
-    await tester.tap(find.byTooltip('Delete variable'));
+    await tester.runAsync(() => tester.tap(find.byTooltip('Delete variable')));
     await _settleIo(tester, () => true);
     await tester.runAsync(
       () => tester.tap(find.widgetWithText(FilledButton, 'Delete')),
