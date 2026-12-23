@@ -78,7 +78,3 @@ Capture only the frozen overlay without replacing historical references:
 $env:SHOWRUNNER_REFERENCE_OUTPUT = '.tmp/visual/electron'
 yarn visual:main --overlay-only
 ```
-
-The side-by-side inspector review is saved in
-`docs/ui-comparison/overlay-inspector.html` with real images and the
-Flutter capture taken before the adjustments.

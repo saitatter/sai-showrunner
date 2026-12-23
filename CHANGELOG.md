@@ -43,6 +43,7 @@
 - Remove unused Dart barrel files and the unbound queue-history adapter.
 
 ### Docs
+- Rewrite contributor notes for the current project and drop superseded captures and historical test-run logs.
 
 ### CI & Build
 - Refresh the shared-controls golden for the current desktop theme and record the intentional Edit/View menu removal in the product inventory, restoring the required CI gates.
