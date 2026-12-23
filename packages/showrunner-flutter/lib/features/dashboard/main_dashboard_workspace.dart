@@ -3,7 +3,9 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 
 import '../../app/workspace_registry.dart';
+import '../../app/feedback.dart';
 import '../../design_system/dashboard_card.dart';
+import '../../design_system/tokens/tokens.dart';
 import '../../design_system/workspace_notice.dart';
 import '../../plugins/registry/plugin_registry.dart';
 import '../../plugins/registry/plugin_ui_registry.dart';
@@ -12,7 +14,12 @@ import '../../runtime/action_queue.dart';
 import '../../runtime/automation_queue_manager.dart';
 import '../../schema/queue.dart';
 import '../../services/showrunner_data_service.dart';
+import '../plugins/plugin_icon_tile.dart';
+import '../settings/interface_preferences.dart';
+import 'dashboard_grid.dart';
+import 'layout.dart';
 import 'queue_dashboard_card.dart';
+import 'shortcuts_card.dart';
 
 typedef QueueCatalogEntry = ({
   String fileName,
@@ -36,6 +43,7 @@ class MainDashboardWorkspace extends StatefulWidget {
     required this.onOpenWorkspace,
     this.onOpenPlugin,
     this.queuesLoader,
+    this.preferences,
     this.isActive = true,
     this.catalogRevision = 0,
   });
@@ -48,6 +56,9 @@ class MainDashboardWorkspace extends StatefulWidget {
   final ValueChanged<WorkspaceId> onOpenWorkspace;
   final ValueChanged<String>? onOpenPlugin;
   final Future<List<QueueCatalogEntry>> Function()? queuesLoader;
+
+  /// Stores the user's arrangement; without it Home shows its defaults.
+  final FlutterInterfacePreferences? preferences;
   final bool isActive;
   final int catalogRevision;
 
@@ -65,6 +76,7 @@ final class _DashboardLoadResult {
 class _MainDashboardWorkspaceState extends State<MainDashboardWorkspace> {
   late Future<_DashboardLoadResult> _loadFuture;
   int _refreshRevision = 0;
+  bool _editing = false;
 
   @override
   void initState() {
@@ -131,102 +143,204 @@ class _MainDashboardWorkspaceState extends State<MainDashboardWorkspace> {
         onOpenPlugin: widget.onOpenPlugin,
         refreshRevision: _refreshRevision,
       );
-      final topWidgets = data.registry.dashboardWidgetsForSlot(
-        DashboardCardSlot.top,
-      );
-      final mainWidgets = data.registry.dashboardWidgetsForSlot(
-        DashboardCardSlot.main,
-      );
-      final bottomWidgets = data.registry.dashboardWidgetsForSlot(
-        DashboardCardSlot.bottom,
-      );
-      return DashboardScroll(
-        children: [
-          for (final contribution in topWidgets) ...[
-            KeyedSubtree(
-              key: ValueKey('dashboard-widget-${contribution.id}'),
-              child: contribution.builder(context, host),
-            ),
-            const SizedBox(height: 8),
-          ],
-          if (mainWidgets.isNotEmpty) ...[
-            _buildMainSlot(context, mainWidgets, host),
-            const SizedBox(height: 8),
-          ],
-          _buildQueueSection(data.queues),
-          for (final contribution in bottomWidgets) ...[
-            const SizedBox(height: 8),
-            KeyedSubtree(
-              key: ValueKey('dashboard-widget-${contribution.id}'),
-              child: contribution.builder(context, host),
-            ),
-          ],
-        ],
-      );
+      final items = _items(data, host);
+      final preferences = widget.preferences;
+      return preferences == null
+          ? _buildHome(items, null)
+          : ListenableBuilder(
+              listenable: preferences,
+              builder: (context, _) => _buildHome(items, preferences),
+            );
     },
   );
 
-  Widget _buildMainSlot(
-    BuildContext context,
-    List<DartPluginDashboardContribution> contributions,
+  List<DashboardItem> _items(
+    _DashboardLoadResult data,
     DartPluginDashboardContext host,
   ) {
-    final built = [
-      for (final contribution in contributions)
-        KeyedSubtree(
-          key: ValueKey('dashboard-widget-${contribution.id}'),
-          child: contribution.builder(context, host),
+    List<DashboardItem> contributed(DashboardCardSlot slot) => [
+      for (final (pluginId, contribution)
+          in data.registry.dashboardWidgetsForSlot(slot))
+        DashboardItem(
+          option: DashboardWidgetOption(
+            id: contribution.id,
+            defaultWidth: slot == DashboardCardSlot.main
+                ? DashboardWidgetWidth.half
+                : DashboardWidgetWidth.full,
+            shownByDefault: contribution.shownByDefault,
+          ),
+          title: contribution.title,
+          icon: PluginIconTile.plugin(pluginId.value, size: 24),
+          builder: (context) => contribution.builder(context, host),
         ),
     ];
-    if (built.length == 1) return built.first;
-    return LayoutBuilder(
-      builder: (context, constraints) {
-        if (constraints.maxWidth < 760) {
-          return Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              for (var i = 0; i < built.length; i++) ...[
-                if (i > 0) const SizedBox(height: 8),
-                built[i],
-              ],
-            ],
-          );
-        }
-        return Row(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            for (var i = 0; i < built.length; i++) ...[
-              if (i > 0) const SizedBox(width: 8),
-              Expanded(child: built[i]),
-            ],
-          ],
-        );
-      },
-    );
-  }
-
-  Widget _buildQueueSection(List<QueueCatalogEntry> queues) {
-    final validQueues = queues.where((entry) => entry.config != null).toList();
-    if (validQueues.isEmpty) {
-      return const SizedBox.shrink();
-    }
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        for (final entry in validQueues)
-          Padding(
-            padding: const EdgeInsets.only(bottom: 8),
-            child: QueueDashboardCard(
-              name: entry.config!.name.isEmpty
-                  ? entry.fileName
-                  : entry.config!.name,
+    return [
+      ...contributed(DashboardCardSlot.top),
+      ...contributed(DashboardCardSlot.main),
+      for (final entry in data.queues)
+        if (entry.config case final config?)
+          DashboardItem(
+            option: DashboardWidgetOption(id: 'queue:${entry.fileName}'),
+            title: config.name.isEmpty ? entry.fileName : config.name,
+            icon: const PluginIconTile.icon(
+              Icons.queue_music,
+              color: ShowRunnerColors.accentText,
+              size: 24,
+            ),
+            builder: (context) => QueueDashboardCard(
+              name: config.name.isEmpty ? entry.fileName : config.name,
               queueId: entry.fileName,
               queueManager: widget.queueManager,
               queue: widget.actionQueue,
               onOpen: () => widget.onOpenWorkspace(WorkspaceIds.queues),
             ),
           ),
+      ...contributed(DashboardCardSlot.bottom),
+      DashboardItem(
+        option: const DashboardWidgetOption(
+          id: 'home.shortcuts',
+          shownByDefault: false,
+        ),
+        title: 'Shortcuts',
+        icon: const PluginIconTile.icon(
+          Icons.near_me_outlined,
+          color: ShowRunnerColors.accentText,
+          size: 24,
+        ),
+        builder: (context) =>
+            ShortcutsDashboardCard(onOpenWorkspace: widget.onOpenWorkspace),
+      ),
+    ];
+  }
+
+  Widget _buildHome(
+    List<DashboardItem> items,
+    FlutterInterfacePreferences? preferences,
+  ) {
+    final layout = (preferences?.dashboardLayout ?? DashboardLayout())
+        .withAvailable([for (final item in items) item.option]);
+    final byId = {for (final item in items) item.id: item};
+    final placed = [
+      for (final placement in layout.placements)
+        if (byId[placement.id] case final item?) (item, placement.width),
+    ];
+    final shown = {for (final (item, _) in placed) item.id};
+    final available = [
+      for (final item in items)
+        if (!shown.contains(item.id)) item,
+    ];
+    void save(DashboardLayout? next) {
+      if (preferences != null) unawaited(_saveLayout(preferences, next));
+    }
+
+    return DashboardScroll(
+      children: [
+        if (preferences != null) ...[
+          _HomeHeader(
+            editing: _editing,
+            available: available,
+            onEdit: () => setState(() => _editing = true),
+            onDone: () => setState(() => _editing = false),
+            onReset: preferences.dashboardLayout == null
+                ? null
+                : () => save(null),
+            onAdd: (item) => save(layout.add(item.option)),
+          ),
+          const SizedBox(height: 10),
+        ],
+        if (placed.isEmpty)
+          const WorkspaceNotice(
+            title: 'Home is empty',
+            message: 'Choose Customize, then Add widget to fill this page.',
+          )
+        else
+          DashboardGrid(
+            items: placed,
+            editing: _editing && preferences != null,
+            onMove: (id, target) => save(layout.moveTo(id, target)),
+            onRemove: (id) => save(layout.remove(id)),
+            onToggleWidth: (id) => save(layout.toggleWidth(id)),
+          ),
       ],
     );
   }
+
+  Future<void> _saveLayout(
+    FlutterInterfacePreferences preferences,
+    DashboardLayout? layout,
+  ) async {
+    try {
+      await preferences.setDashboardLayout(layout);
+    } catch (_) {
+      if (!mounted) return;
+      showShowRunnerFeedback(
+        context,
+        'Home layout could not be saved. Check storage access and try again.',
+        severity: ShowRunnerFeedbackSeverity.error,
+      );
+    }
+  }
+}
+
+class _HomeHeader extends StatelessWidget {
+  const _HomeHeader({
+    required this.editing,
+    required this.available,
+    required this.onEdit,
+    required this.onDone,
+    required this.onReset,
+    required this.onAdd,
+  });
+
+  final bool editing;
+  final List<DashboardItem> available;
+  final VoidCallback onEdit;
+  final VoidCallback onDone;
+  final VoidCallback? onReset;
+  final ValueChanged<DashboardItem> onAdd;
+
+  @override
+  Widget build(BuildContext context) => Row(
+    children: [
+      Expanded(
+        child: Text(
+          editing ? 'Customize Home' : 'Home',
+          style: Theme.of(
+            context,
+          ).textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w600),
+        ),
+      ),
+      if (!editing)
+        OutlinedButton.icon(
+          onPressed: onEdit,
+          icon: const Icon(Icons.dashboard_customize_outlined, size: 17),
+          label: const Text('Customize'),
+        )
+      else ...[
+        MenuAnchor(
+          menuChildren: [
+            if (available.isEmpty)
+              const MenuItemButton(
+                child: Text('Every widget is already on Home'),
+              ),
+            for (final item in available)
+              MenuItemButton(
+                leadingIcon: item.icon,
+                onPressed: () => onAdd(item),
+                child: Text(item.title),
+              ),
+          ],
+          builder: (context, menu, _) => OutlinedButton.icon(
+            onPressed: () => menu.isOpen ? menu.close() : menu.open(),
+            icon: const Icon(Icons.add, size: 17),
+            label: const Text('Add widget'),
+          ),
+        ),
+        const SizedBox(width: 8),
+        TextButton(onPressed: onReset, child: const Text('Reset')),
+        const SizedBox(width: 8),
+        FilledButton(onPressed: onDone, child: const Text('Done')),
+      ],
+    ],
+  );
 }

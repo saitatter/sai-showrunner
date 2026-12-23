@@ -65,17 +65,17 @@ extension FlutterPluginRegistry on DartPluginRegistry {
     list.add(contribution);
   }
 
-  List<DartPluginDashboardContribution> dashboardWidgetsForSlot(
+  /// Contributions with their owner, in default order within [slot].
+  List<(PluginId, DartPluginDashboardContribution)> dashboardWidgetsForSlot(
     DashboardCardSlot slot,
   ) {
-    final store = _dashboardStores[this];
-    if (store == null) return const <DartPluginDashboardContribution>[];
-    final items = <DartPluginDashboardContribution>[
-      for (final entries in store.values)
+    final items = [
+      for (final MapEntry(key: plugin, value: entries)
+          in (_dashboardStores[this] ?? const {}).entries)
         for (final item in entries)
-          if (item.slot == slot) item,
+          if (item.slot == slot) (plugin, item),
     ];
-    items.sort((a, b) => a.order.compareTo(b.order));
+    items.sort((a, b) => a.$2.order.compareTo(b.$2.order));
     return List.unmodifiable(items);
   }
 }

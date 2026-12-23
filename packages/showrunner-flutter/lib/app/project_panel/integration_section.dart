@@ -135,7 +135,7 @@ class _IntegrationSectionState extends State<IntegrationSection> {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         Padding(
-          padding: const EdgeInsets.fromLTRB(22, 4, 8, 6),
+          padding: const EdgeInsets.fromLTRB(16, 4, 12, 6),
           child: TextField(
             controller: _searchController,
             onChanged: (value) => _updateSearch(value, registry),
@@ -158,7 +158,7 @@ class _IntegrationSectionState extends State<IntegrationSection> {
         ),
         if (plugins.isEmpty)
           const Padding(
-            padding: EdgeInsets.fromLTRB(22, 4, 8, 8),
+            padding: EdgeInsets.fromLTRB(20, 4, 12, 8),
             child: Text('No integrations match this search.'),
           ),
         for (final group in _integrationGroups)
@@ -343,31 +343,17 @@ class _IntegrationShortcutGroupView extends StatelessWidget {
   Widget build(BuildContext context) => Column(
     crossAxisAlignment: CrossAxisAlignment.stretch,
     children: [
-      InkWell(
-        mouseCursor: SystemMouseCursors.click,
-        onTap: onToggle,
-        hoverColor: ShowRunnerColors.highlight,
-        child: SizedBox(
-          height: compact ? 25 : 32,
-          child: Row(
-            children: [
-              const SizedBox(width: 36),
-              Icon(
-                expanded ? Icons.keyboard_arrow_down : Icons.chevron_right,
-                size: 18,
-              ),
-              Icon(group.icon, size: 17),
-              const SizedBox(width: 7),
-              Expanded(
-                child: Text(
-                  group.title,
-                  overflow: TextOverflow.ellipsis,
-                  style: TextStyle(fontSize: compact ? 13.5 : 15.5),
-                ),
-              ),
-            ],
-          ),
+      _SidebarRow(
+        leading: Icon(group.icon, size: 15, color: ShowRunnerColors.textMuted),
+        title: Text(
+          group.title,
+          overflow: TextOverflow.ellipsis,
+          style: _SidebarRow.textStyle(compact: compact),
         ),
+        compact: compact,
+        indent: 16,
+        onTap: onToggle,
+        trailing: [_SidebarChevron(expanded: expanded)],
       ),
       if (expanded) ...[
         for (final shortcut in group.shortcuts)
@@ -458,31 +444,18 @@ class _IntegrationCategoryHeader extends StatelessWidget {
   final VoidCallback onTap;
 
   @override
-  Widget build(BuildContext context) => InkWell(
-    mouseCursor: SystemMouseCursors.click,
-    onTap: onTap,
-    hoverColor: ShowRunnerColors.highlight,
-    child: SizedBox(
-      height: compact ? 25 : 32,
-      child: Row(
-        children: [
-          const SizedBox(width: 20),
-          Icon(
-            expanded ? Icons.keyboard_arrow_down : Icons.chevron_right,
-            size: 18,
-          ),
-          Icon(icon, size: 17),
-          const SizedBox(width: 7),
-          Expanded(
-            child: Text(
-              title,
-              overflow: TextOverflow.ellipsis,
-              style: TextStyle(fontSize: compact ? 13.5 : 15.5),
-            ),
-          ),
-        ],
-      ),
+  Widget build(BuildContext context) => _SidebarRow(
+    leading: Icon(icon, size: 15, color: ShowRunnerColors.textMuted),
+    title: Text(
+      title,
+      overflow: TextOverflow.ellipsis,
+      style: _SidebarRow.textStyle(
+        compact: compact,
+      ).copyWith(color: ShowRunnerColors.textMuted, fontSize: 12.5),
     ),
+    compact: compact,
+    onTap: onTap,
+    trailing: [_SidebarChevron(expanded: expanded)],
   );
 }
 
@@ -508,60 +481,37 @@ class _IntegrationPluginRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final enabled = registry.isPluginEnabledId(plugin.id);
-    return Material(
-      color: selected
-          ? ShowRunnerColors.highlight
-          : query.trim().isNotEmpty
-          ? ShowRunnerColors.highlight.withAlpha(70)
-          : Colors.transparent,
-      child: InkWell(
-        mouseCursor: SystemMouseCursors.click,
-        onTap: () => onSelected(plugin.id.value),
-        hoverColor: ShowRunnerColors.highlight,
-        child: SizedBox(
-          height: preferences.compactProjectSidebar ? 25 : 32,
-          child: Padding(
-            padding: const EdgeInsets.only(left: 54, right: 6),
-            child: Row(
-              children: [
-                pluginIconWidgetFor(
-                  plugin.id.value,
-                  size: 16,
-                  color: enabled
-                      ? pluginColorFor(plugin.id.value)
-                      : Colors.white38,
-                ),
-                const SizedBox(width: 7),
-                Expanded(
-                  child: _HighlightedIntegrationName(
-                    name: plugin.name,
-                    query: query,
-                    selected: selected,
-                    compact: preferences.compactProjectSidebar,
-                  ),
-                ),
-                if (preferences.showPluginSwitches)
-                  SizedBox(
-                    width: 32,
-                    child: Transform.scale(
-                      scale: 0.65,
-                      child: Switch(
-                        value: enabled,
-                        onChanged: (value) => onToggle(plugin.id.value, value),
-                      ),
-                    ),
-                  )
-                else
-                  Icon(
-                    enabled ? Icons.power : Icons.power_off,
-                    size: 15,
-                    color: enabled ? Colors.tealAccent : Colors.white38,
-                  ),
-              ],
-            ),
-          ),
-        ),
+    return _SidebarRow(
+      leading: pluginIconWidgetFor(
+        plugin.id.value,
+        size: 16,
+        color: enabled ? pluginColorFor(plugin.id.value) : Colors.white38,
       ),
+      title: _HighlightedIntegrationName(
+        name: plugin.name,
+        query: query,
+        selected: selected,
+        enabled: enabled,
+        compact: preferences.compactProjectSidebar,
+      ),
+      compact: preferences.compactProjectSidebar,
+      selected: selected,
+      indent: 16,
+      onTap: () => onSelected(plugin.id.value),
+      trailing: [
+        if (preferences.showPluginSwitches)
+          SrCompactSwitch(
+            value: enabled,
+            label: enabled ? 'Disable ${plugin.name}' : 'Enable ${plugin.name}',
+            onChanged: (value) => onToggle(plugin.id.value, value),
+          )
+        else
+          Icon(
+            enabled ? Icons.power : Icons.power_off,
+            size: 15,
+            color: enabled ? ShowRunnerColors.accentText : Colors.white38,
+          ),
+      ],
     );
   }
 }
@@ -571,20 +521,22 @@ class _HighlightedIntegrationName extends StatelessWidget {
     required this.name,
     required this.query,
     required this.selected,
+    required this.enabled,
     required this.compact,
   });
 
   final String name;
   final String query;
   final bool selected;
+  final bool enabled;
   final bool compact;
 
   @override
   Widget build(BuildContext context) {
-    final baseStyle = TextStyle(
-      color: selected ? ShowRunnerColors.highlightText : ShowRunnerColors.text,
-      fontSize: compact ? 13.5 : 15.5,
-    );
+    final style = _SidebarRow.textStyle(compact: compact, selected: selected);
+    final baseStyle = enabled || selected
+        ? style
+        : style.copyWith(color: ShowRunnerColors.textMuted);
     final needle = query.trim();
     if (needle.isEmpty) {
       return Text(name, overflow: TextOverflow.ellipsis, style: baseStyle);
@@ -602,8 +554,8 @@ class _HighlightedIntegrationName extends StatelessWidget {
           TextSpan(
             text: name.substring(match, match + needle.length),
             style: TextStyle(
-              color: selected ? ShowRunnerColors.highlightText : Colors.white,
-              backgroundColor: ShowRunnerColors.highlight,
+              color: Colors.white,
+              backgroundColor: ShowRunnerColors.accentSoft,
               fontWeight: FontWeight.w700,
             ),
           ),

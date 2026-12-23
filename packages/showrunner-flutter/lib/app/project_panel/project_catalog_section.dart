@@ -20,7 +20,7 @@ class ProjectCatalogSection extends StatelessWidget {
     builder: (context, snapshot) {
       if (snapshot.connectionState == ConnectionState.waiting) {
         return Padding(
-          padding: EdgeInsets.only(left: compact ? 46 : 54, top: 4, bottom: 4),
+          padding: EdgeInsets.only(left: 54, top: 4, bottom: 4),
           child: const Align(
             alignment: Alignment.centerLeft,
             child: SizedBox.square(
@@ -32,11 +32,11 @@ class ProjectCatalogSection extends StatelessWidget {
       }
       if (snapshot.hasError) {
         return Padding(
-          padding: EdgeInsets.fromLTRB(compact ? 46 : 54, 4, 8, 4),
+          padding: EdgeInsets.fromLTRB(54, 4, 8, 4),
           child: Text(
             'Unable to load project items',
             style: TextStyle(
-              color: ShowRunnerColors.secondary,
+              color: ShowRunnerColors.textMuted,
               fontSize: compact ? 11.5 : 12.5,
             ),
           ),
@@ -47,11 +47,11 @@ class ProjectCatalogSection extends StatelessWidget {
       final items = builder(catalog);
       return items.isEmpty
           ? Padding(
-              padding: EdgeInsets.fromLTRB(compact ? 46 : 54, 3, 8, 5),
+              padding: EdgeInsets.fromLTRB(54, 3, 8, 5),
               child: Text(
                 emptyLabel,
                 style: TextStyle(
-                  color: ShowRunnerColors.secondary,
+                  color: ShowRunnerColors.textMuted,
                   fontSize: compact ? 11.5 : 12.5,
                 ),
               ),
@@ -93,6 +93,97 @@ class _ResourceCatalogEntries extends StatelessWidget {
   );
 }
 
+/// Caption separating the navigation areas of the sidebar.
+class _ProjectSectionLabel extends StatelessWidget {
+  const _ProjectSectionLabel(this.title);
+
+  final String title;
+
+  @override
+  Widget build(BuildContext context) => Padding(
+    padding: const EdgeInsets.fromLTRB(20, 14, 12, 5),
+    child: Text(
+      title,
+      style: const TextStyle(
+        color: ShowRunnerColors.textMuted,
+        fontSize: 11.5,
+        fontWeight: FontWeight.w600,
+      ),
+    ),
+  );
+}
+
+/// Shared row surface: inset rounded highlight, leading icon and aligned text.
+class _SidebarRow extends StatelessWidget {
+  const _SidebarRow({
+    required this.leading,
+    required this.title,
+    required this.compact,
+    required this.onTap,
+    this.selected = false,
+    this.indent = 0,
+    this.onSecondaryTap,
+    this.trailing = const [],
+  });
+
+  final Widget leading;
+  final Widget title;
+  final bool compact;
+  final bool selected;
+  final double indent;
+  final VoidCallback onTap;
+  final VoidCallback? onSecondaryTap;
+  final List<Widget> trailing;
+
+  static double fontSize({required bool compact}) => compact ? 13 : 14;
+
+  static TextStyle textStyle({required bool compact, bool selected = false}) =>
+      TextStyle(
+        color: selected ? Colors.white : const Color(0xffd3d8e4),
+        fontSize: fontSize(compact: compact),
+        fontWeight: selected ? FontWeight.w600 : FontWeight.w500,
+      );
+
+  @override
+  Widget build(BuildContext context) => Padding(
+    padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 1),
+    child: Material(
+      color: selected ? ShowRunnerColors.accentSoft : Colors.transparent,
+      borderRadius: BorderRadius.circular(6),
+      clipBehavior: Clip.antiAlias,
+      child: InkWell(
+        mouseCursor: SystemMouseCursors.click,
+        onTap: onTap,
+        onSecondaryTap: onSecondaryTap,
+        hoverColor: ShowRunnerColors.rowHover,
+        child: SizedBox(
+          height: compact ? 26 : 32,
+          child: Row(
+            children: [
+              Container(
+                width: 3,
+                height: compact ? 14 : 18,
+                decoration: BoxDecoration(
+                  color: selected
+                      ? ShowRunnerColors.accentHover
+                      : Colors.transparent,
+                  borderRadius: BorderRadius.circular(2),
+                ),
+              ),
+              SizedBox(width: 9 + indent),
+              SizedBox(width: 18, child: Center(child: leading)),
+              const SizedBox(width: 10),
+              Expanded(child: title),
+              ...trailing,
+              const SizedBox(width: 6),
+            ],
+          ),
+        ),
+      ),
+    ),
+  );
+}
+
 class _ProjectGroupBlock extends StatelessWidget {
   const _ProjectGroupBlock({
     required this.id,
@@ -118,45 +209,47 @@ class _ProjectGroupBlock extends StatelessWidget {
   Widget build(BuildContext context) => Column(
     crossAxisAlignment: CrossAxisAlignment.stretch,
     children: [
-      InkWell(
-        mouseCursor: SystemMouseCursors.click,
-        onTap: () => onToggle(id),
-        child: SizedBox(
-          height: compact ? 25 : 32,
-          child: Row(
-            children: [
-              const SizedBox(width: 4),
-              Icon(
-                expanded ? Icons.keyboard_arrow_down : Icons.chevron_right,
-                size: 18,
-              ),
-              Icon(icon, size: 17),
-              const SizedBox(width: 7),
-              Expanded(
-                child: Text(
-                  title,
-                  overflow: TextOverflow.ellipsis,
-                  style: TextStyle(fontSize: compact ? 13.5 : 15.5),
-                ),
-              ),
-              if (onCreate != null)
-                IconButton(
-                  tooltip: 'Create $title',
-                  onPressed: () => onCreate!.call(),
-                  icon: const Icon(Icons.add, size: 18),
-                  padding: EdgeInsets.zero,
-                  constraints: const BoxConstraints.tightFor(
-                    width: 32,
-                    height: 30,
-                  ),
-                  splashRadius: 16,
-                ),
-            ],
-          ),
+      _SidebarRow(
+        leading: Icon(icon, size: 17, color: ShowRunnerColors.textMuted),
+        title: Text(
+          title,
+          overflow: TextOverflow.ellipsis,
+          style: _SidebarRow.textStyle(compact: compact),
         ),
+        compact: compact,
+        onTap: () => onToggle(id),
+        trailing: [
+          if (onCreate != null)
+            IconButton(
+              tooltip: 'Create $title',
+              onPressed: () => onCreate!.call(),
+              icon: const Icon(Icons.add, size: 16),
+              color: ShowRunnerColors.textMuted,
+              padding: EdgeInsets.zero,
+              constraints: const BoxConstraints.tightFor(width: 24, height: 24),
+              style: IconButton.styleFrom(
+                tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+              ),
+            ),
+          const SizedBox(width: 2),
+          _SidebarChevron(expanded: expanded),
+        ],
       ),
       if (expanded) ...children,
     ],
+  );
+}
+
+class _SidebarChevron extends StatelessWidget {
+  const _SidebarChevron({required this.expanded});
+
+  final bool expanded;
+
+  @override
+  Widget build(BuildContext context) => Icon(
+    expanded ? Icons.keyboard_arrow_down : Icons.chevron_right,
+    size: 17,
+    color: ShowRunnerColors.textMuted,
   );
 }
 
@@ -182,44 +275,27 @@ class _ProjectItemRow extends StatelessWidget {
   final FutureOr<void> Function()? onDelete;
 
   @override
-  Widget build(BuildContext context) {
-    final textColor = selected
-        ? ShowRunnerColors.highlightText
-        : ShowRunnerColors.text;
-    return Material(
-      color: selected ? ShowRunnerColors.highlight : Colors.transparent,
-      child: InkWell(
-        mouseCursor: SystemMouseCursors.click,
-        onTap: onTap,
-        onSecondaryTap: onRename == null && onDelete == null
-            ? null
-            : () => unawaited(_showContextMenu(context)),
-        hoverColor: ShowRunnerColors.highlight,
-        child: SizedBox(
-          height: compact ? 25 : 32,
-          child: Padding(
-            padding: EdgeInsets.only(left: 22.0 + indent * 16, right: 8),
-            child: Row(
-              children: [
-                Icon(icon, size: 17, color: textColor),
-                const SizedBox(width: 7),
-                Expanded(
-                  child: Text(
-                    title,
-                    overflow: TextOverflow.ellipsis,
-                    style: TextStyle(
-                      color: textColor,
-                      fontSize: compact ? 13.5 : 15.5,
-                    ),
-                  ),
-                ),
-              ],
-            ),
-          ),
-        ),
-      ),
-    );
-  }
+  Widget build(BuildContext context) => _SidebarRow(
+    leading: Icon(
+      icon,
+      size: indent == 0 ? 17 : 15,
+      color: selected
+          ? ShowRunnerColors.accentText
+          : ShowRunnerColors.textMuted,
+    ),
+    title: Text(
+      title,
+      overflow: TextOverflow.ellipsis,
+      style: _SidebarRow.textStyle(compact: compact, selected: selected),
+    ),
+    compact: compact,
+    selected: selected,
+    indent: indent * 16,
+    onTap: onTap,
+    onSecondaryTap: onRename == null && onDelete == null
+        ? null
+        : () => unawaited(_showContextMenu(context)),
+  );
 
   Future<void> _showContextMenu(BuildContext context) async {
     final action = await showDialog<String>(

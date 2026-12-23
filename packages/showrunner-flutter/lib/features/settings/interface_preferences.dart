@@ -2,6 +2,7 @@ import 'package:flutter/foundation.dart';
 
 import '../../plugins/registry/plugin_registry.dart';
 import '../../services/showrunner_data_service.dart';
+import '../dashboard/layout.dart';
 import '../plugins/visibility.dart';
 
 enum WindowCloseBehavior {
@@ -45,6 +46,7 @@ final class FlutterInterfacePreferences extends ChangeNotifier {
   final Map<String, bool> _values = Map<String, bool>.from(_defaults);
   double _projectSidebarWidth = defaultProjectSidebarWidth;
   WindowCloseBehavior _windowCloseBehavior = WindowCloseBehavior.ask;
+  DashboardLayout? _dashboardLayout;
   bool _loading = true;
   final _writes = <Future<void>>{};
   Future<void>? _loadFuture;
@@ -66,6 +68,9 @@ final class FlutterInterfacePreferences extends ChangeNotifier {
   double get projectSidebarWidth => _projectSidebarWidth;
   WindowCloseBehavior get windowCloseBehavior => _windowCloseBehavior;
 
+  /// The user's Home arrangement, or null while Home uses its defaults.
+  DashboardLayout? get dashboardLayout => _dashboardLayout;
+
   Future<void> load() => _loadFuture ??= _load();
   Future<void> _load() async {
     try {
@@ -79,6 +84,9 @@ final class FlutterInterfacePreferences extends ChangeNotifier {
       _windowCloseBehavior =
           WindowCloseBehavior.fromStored(settings['windowCloseBehavior']) ??
           WindowCloseBehavior.ask;
+      _dashboardLayout = DashboardLayout.fromStored(
+        settings['dashboardLayout'],
+      );
       final sidebarWidth = settings['projectSidebarWidth'];
       if (sidebarWidth is num && sidebarWidth.isFinite) {
         _projectSidebarWidth = _clampProjectSidebarWidth(
@@ -145,6 +153,19 @@ final class FlutterInterfacePreferences extends ChangeNotifier {
     }
   }
 
+  Future<void> setDashboardLayout(DashboardLayout? layout) async {
+    final previous = _dashboardLayout;
+    _dashboardLayout = layout;
+    notifyListeners();
+    try {
+      await _saveValues();
+    } catch (_) {
+      _dashboardLayout = previous;
+      notifyListeners();
+      rethrow;
+    }
+  }
+
   Future<void> setWindowCloseBehavior(WindowCloseBehavior behavior) async {
     if (behavior == _windowCloseBehavior) return;
     final previous = _windowCloseBehavior;
@@ -178,6 +199,7 @@ final class FlutterInterfacePreferences extends ChangeNotifier {
       ..._values,
       'windowCloseBehavior': _windowCloseBehavior.name,
       'projectSidebarWidth': _projectSidebarWidth,
+      'dashboardLayout': _dashboardLayout?.toStored(),
     });
     _writes.add(operation);
     notifyListeners();
