@@ -1,5 +1,6 @@
 import 'dart:async';
 import 'dart:convert';
+import 'dart:io';
 
 import '../../services/plugin_event_hub.dart';
 import '../../services/bounded_event_stream.dart';
@@ -25,7 +26,8 @@ final class TwitchEventSubWorker {
     required this.eventHub,
     this.socketFactory = connectEventSubSocket,
     this.reconnectDelay = const Duration(seconds: 2),
-    this.maxReconnectAttempts = 5,
+    this.maxReconnectAttempts,
+    this.keepaliveGrace = const Duration(seconds: 5),
     this.onStatusChanged,
     List<String>? subscriptionTypes,
     List<TwitchEventSubSubscription>? subscriptions,
@@ -56,7 +58,12 @@ final class TwitchEventSubWorker {
   final DartPluginEventHub eventHub;
   final EventSubSocketFactory socketFactory;
   final Duration reconnectDelay;
-  final int maxReconnectAttempts;
+
+  /// Null keeps retrying with capped backoff until the worker is stopped.
+  final int? maxReconnectAttempts;
+
+  /// Allows for delivery jitter around Twitch's own keepalive interval.
+  final Duration keepaliveGrace;
   final void Function()? onStatusChanged;
   final bool ignoreSubscriptionErrors;
   final Duration adSchedulePollInterval;
@@ -89,7 +96,9 @@ final class TwitchEventSubWorker {
   List<String> get subscriptionTypes =>
       _subscriptions.map((subscription) => subscription.type).toList();
 
-  Future<void> start() async {
+  /// With [retryConnection], a network failure on the first attempt enters the
+  /// normal reconnect loop. Rejected credentials are still reported directly.
+  Future<void> start({bool retryConnection = false}) async {
     if (isRunning || _state == ProviderWorkerState.starting || _reconnecting) {
       return;
     }
@@ -105,6 +114,11 @@ final class TwitchEventSubWorker {
       lastError = error;
       await _disposeConnection();
       if (_stopping) return;
+      if (retryConnection &&
+          (error is IOException || error is TimeoutException)) {
+        unawaited(_reconnect());
+        return;
+      }
       _setState(ProviderWorkerState.error);
       rethrow;
     }
@@ -298,7 +312,7 @@ final class TwitchEventSubWorker {
     try {
       for (
         var attempt = 0;
-        attempt < maxReconnectAttempts &&
+        attempt < (maxReconnectAttempts ?? attempt + 1) &&
             !_stopping &&
             generation == _generation;
         attempt++
@@ -319,7 +333,7 @@ final class TwitchEventSubWorker {
           if (generation != _generation) return;
           lastError = error;
           await _disposeConnection();
-          _setState(ProviderWorkerState.error);
+          _setState(ProviderWorkerState.reconnecting);
         }
       }
     } finally {
@@ -459,7 +473,7 @@ final class TwitchEventSubWorker {
     _keepaliveTimer?.cancel();
     final timeout = _keepaliveTimeout;
     if (timeout != null && !_stopping) {
-      _keepaliveTimer = Timer(timeout, () {
+      _keepaliveTimer = Timer(timeout + keepaliveGrace, () {
         lastError = TimeoutException(
           'Twitch EventSub keepalive timed out.',
           timeout,

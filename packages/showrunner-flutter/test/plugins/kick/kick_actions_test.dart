@@ -1,6 +1,8 @@
 import 'dart:async';
 
 import 'package:flutter_test/flutter_test.dart';
+import 'package:showrunner_flutter/plugins/kick/contracts.dart';
+import 'package:showrunner_flutter/plugins/kick/webhook_receiver.dart';
 import 'package:showrunner_flutter/plugins/kick/actions.dart';
 import 'package:showrunner_flutter/plugins/kick/event_worker.dart';
 import 'package:showrunner_flutter/runtime/expression.dart';
@@ -79,6 +81,59 @@ void main() {
     },
   );
 
+  test('channel webhooks decode for every advertised trigger', () {
+    RuntimeMap user(int id, String name) => {
+      'is_anonymous': false,
+      'user_id': id,
+      'username': name,
+    };
+    KickWebhookEvent decode(String type, RuntimeMap body) =>
+        KickWebhookEvent.decode(type, {'broadcaster': user(7, 'me'), ...body});
+    const dates = {
+      'created_at': '2026-01-14T16:08:06Z',
+      'expires_at': '2026-02-14T16:08:06Z',
+    };
+    final events = [
+      decode('channel.followed', {'follower': user(8, 'fan')}),
+      decode('channel.subscription.renewal', {
+        'subscriber': user(9, 'sub'),
+        'duration': 3,
+        ...dates,
+      }),
+      decode('channel.subscription.gifts', {
+        'gifter': {'is_anonymous': true, 'user_id': null, 'username': null},
+        'giftees': [user(8, 'fan'), user(9, 'sub')],
+        ...dates,
+      }),
+      decode('livestream.status.updated', {
+        'is_live': true,
+        'title': 'Hello',
+        'started_at': '2026-01-01T11:00:00+11:00',
+        'ended_at': null,
+      }),
+    ];
+    expect(events.map((event) => event.type), [
+      'kickChannelFollowed',
+      'kickChannelSubscribed',
+      'kickChannelGiftedSub',
+      'kickLivestreamStatusChanged',
+    ]);
+    final [follow, sub, gift, live] = [for (final e in events) e.payload];
+    expect((follow['viewerId'], follow['viewerName']), ('8', 'fan'));
+    expect((sub['isRenewal'], sub['months']), (true, 3));
+    expect((gift['viewerName'], gift['giftCount']), ('Anonymous', 2));
+    expect(gift['recipients'], ['fan', 'sub']);
+    expect(
+      (live['isLive'], live['startedAt']),
+      (true, '2026-01-01T00:00:00.000Z'),
+    );
+    expect(live.containsKey('endedAt'), isFalse);
+    expect(
+      () => decode('livestream.status.updated', {'is_live': 'yes'}),
+      throwsFormatException,
+    );
+  });
+
   test(
     'worker reuses existing subscriptions and removes only its own',
     () async {
@@ -141,12 +196,21 @@ void main() {
       addTearDown(worker.stop);
       await Future.wait([worker.start(), worker.start()]);
       expect(worker.state, 'listening');
-      expect(calls.where((call) => call['method'] == 'POST').single['body'], {
+      // Channel events are optional: this server granted none of them.
+      final posts = calls.where((call) => call['method'] == 'POST').toList();
+      expect(posts, hasLength(2));
+      expect(posts.first['body'], {
         'method': 'webhook',
         'events': [
           {'name': 'moderation.banned', 'version': 1},
         ],
       });
+      expect(
+        ((posts.last['body'] as Map)['events'] as List).map(
+          (event) => (event as Map)['name'],
+        ),
+        kickChannelEventTypes,
+      );
       await worker.stop();
       expect(worker.state, 'stopped');
       expect(

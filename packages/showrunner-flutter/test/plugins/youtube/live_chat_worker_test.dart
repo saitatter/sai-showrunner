@@ -8,6 +8,142 @@ import 'package:showrunner_flutter/plugins/runtime/provider_event.dart';
 import 'package:showrunner_flutter/services/bounded_event_stream.dart';
 
 void main() {
+  test('first page history is not replayed as new events', () async {
+    final hub = DartPluginEventHub();
+    addTearDown(hub.dispose);
+    final ids = <Object?>[];
+    hub.stream('chatMessage').listen((event) => ids.add(event['messageId']));
+    var page = 0;
+    RuntimeMap message(String id, String at) => {
+      'id': id,
+      'snippet': {'type': 'textMessageEvent', 'publishedAt': at},
+    };
+    final worker = YouTubeLiveChatWorker(
+      liveChatId: 'room',
+      eventHub: hub,
+      now: () => DateTime.utc(2026, 10, 20, 12),
+      request: (_, _, _, _) async => {
+        'nextPageToken': 'next',
+        'items': page++ == 0
+            ? [
+                message('old', '2026-10-20T11:59:00Z'),
+                message('new', '2026-10-20T12:00:01Z'),
+              ]
+            // Later pages are always new, even when clocks disagree.
+            : [message('later', '2026-10-20T11:59:59Z')],
+      },
+    );
+    await worker.pollOnce();
+    await worker.pollOnce();
+    await Future<void>.delayed(Duration.zero);
+    expect(ids, ['new', 'later']);
+  });
+
+  test('moderation and gift events reach their own triggers', () async {
+    final hub = DartPluginEventHub();
+    addTearDown(hub.dispose);
+    final events = <String, List<RuntimeMap>>{};
+    for (final id in [
+      'chatMessage',
+      'membership',
+      'youtubeMessageDeleted',
+      'youtubeUserBanned',
+    ]) {
+      events[id] = [];
+      hub.stream(id).listen(events[id]!.add);
+    }
+    final worker = YouTubeLiveChatWorker(
+      liveChatId: 'room',
+      eventHub: hub,
+      request: (_, _, _, _) async => {
+        'items': [
+          {
+            'id': 'm1',
+            'snippet': {'type': 'textMessageEvent'},
+          },
+          {
+            'id': 'm1',
+            'snippet': {'type': 'tombstone', 'authorChannelId': 'author'},
+          },
+          {
+            'id': 'b1',
+            'snippet': {
+              'type': 'userBannedEvent',
+              'userBannedDetails': {
+                'bannedUserDetails': {
+                  'channelId': 'spammer',
+                  'displayName': 'Spammer',
+                },
+                'banType': 'temporary',
+                'banDurationSeconds': '300',
+              },
+            },
+            'authorDetails': {'channelId': 'mod', 'displayName': 'Mod'},
+          },
+          {
+            'id': 'g1',
+            'snippet': {
+              'type': 'membershipGiftingEvent',
+              'membershipGiftingDetails': {
+                'giftMembershipsCount': 5,
+                'giftMembershipsLevelName': 'Fans',
+              },
+            },
+            'authorDetails': {'channelId': 'gifter', 'displayName': 'Gifter'},
+          },
+          {
+            'id': 's1',
+            'snippet': {
+              'type': 'memberMilestoneChatEvent',
+              'memberMilestoneChatDetails': {
+                'memberLevelName': 'Fans',
+                'memberMonth': 7,
+                'userComment': 'hello',
+              },
+            },
+          },
+          {
+            'id': 'p1',
+            'snippet': {'type': 'pollEvent'},
+          },
+        ],
+      },
+    );
+    await worker.pollOnce();
+    await Future<void>.delayed(Duration.zero);
+    expect(events['chatMessage'], hasLength(1));
+    expect(events['youtubeMessageDeleted']!.single['messageId'], 'm1');
+    expect(events['youtubeMessageDeleted']!.single['viewerId'], 'author');
+    final ban = events['youtubeUserBanned']!.single;
+    expect(ban['viewerId'], 'spammer');
+    expect(ban['banDurationSeconds'], 300);
+    final [gift, milestone] = events['membership']!;
+    expect(gift['giftCount'], 5);
+    expect(gift['memberLevelName'], 'Fans');
+    expect(milestone['memberMonth'], 7);
+    expect(milestone['message'], 'hello');
+  });
+
+  test('polling honours the server interval and stops when offline', () async {
+    final hub = DartPluginEventHub();
+    addTearDown(hub.dispose);
+    var requests = 0;
+    final worker = YouTubeLiveChatWorker(
+      liveChatId: 'room',
+      eventHub: hub,
+      interval: const Duration(milliseconds: 1),
+      request: (_, _, _, _) async => ++requests < 2
+          ? {'pollingIntervalMillis': 200, 'items': []}
+          : {'offlineAt': '2026-10-20T12:00:00Z', 'items': []},
+    );
+    worker.start();
+    await Future<void>.delayed(const Duration(milliseconds: 100));
+    expect(requests, 1);
+    await Future<void>.delayed(const Duration(milliseconds: 400));
+    expect(requests, 2);
+    expect(worker.state, ProviderWorkerState.stopped);
+  });
+
   test(
     'overload preserves the page cursor and resumes without replaying accepted IDs',
     () async {
@@ -20,6 +156,7 @@ void main() {
       final worker = YouTubeLiveChatWorker(
         liveChatId: 'room',
         eventHub: hub,
+        now: () => DateTime.utc(2026, 10, 20, 11),
         interval: const Duration(hours: 1),
         request: (_, _, query, _) async {
           requests++;

@@ -54,13 +54,14 @@ final class TwitchEventSession {
         )) {
       return;
     }
-    await _startTwitch(settings, generation);
+    await _startTwitch(settings, generation, retryConnection: optional);
   }
 
   Future<void> _startTwitch(
     Map<String, dynamic> settings,
-    int generation,
-  ) async {
+    int generation, {
+    required bool retryConnection,
+  }) async {
     final token = settings['accessToken'] as String?;
     final clientId = settings['clientId'] as String?;
     final broadcasterId = settings['broadcasterId'] as String?;
@@ -90,7 +91,7 @@ final class TwitchEventSession {
     );
     twitch = worker;
     try {
-      await worker.start();
+      await worker.start(retryConnection: retryConnection);
       if (!_currentTwitch(generation)) return;
       final bot = await TwitchAccountAuthService(
         dataService: dataService,
@@ -122,7 +123,7 @@ final class TwitchEventSession {
           ],
         );
         botWhispers = botWorker;
-        await botWorker.start();
+        await botWorker.start(retryConnection: retryConnection);
       }
     } catch (_) {
       if (!_currentTwitch(generation)) return;

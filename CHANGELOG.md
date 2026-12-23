@@ -23,6 +23,10 @@
 - Accept Sunday as `7` in cron weekday ranges such as `5-7`, and run on either day field when both day-of-month and day-of-week are restricted, as standard cron does.
 - Keep variable updates made while definitions reload instead of replacing them with older stored values.
 - Keep ShowRunner running when one integration cannot start (for example an occupied HTTP port or an offline DonorDrive campaign); the failure is announced and listed in Diagnostics.
+- Keep retrying Twitch EventSub with capped backoff during longer outages and at startup without a connection, and allow for keepalive delivery jitter.
+- Stop replaying YouTube chat history as new messages after connecting, follow the polling interval requested by YouTube and stop polling when the broadcast ends.
+- Deliver YouTube deletions, bans, milestones and gifted memberships to their own triggers instead of empty chat messages.
+- Subscribe to and decode the Kick follow, subscription, gifted subscription and livestream status events behind their existing triggers.
 
 ### Refactors
 - Move provider dashboard cards (`ObsConnectionDashboardCard`, `TwitchDashboardCard`, `StreamPlanDashboardCard`) into their respective plugin UI modules (`lib/plugins/<provider>/ui/`) and contribute them through `FlutterPluginRegistry.registerDashboardWidget` so `MainDashboardWorkspace` stays completely plugin-agnostic.

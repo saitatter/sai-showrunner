@@ -287,18 +287,68 @@ DartPluginManifest createKickPlugin(
         listen: () => eventHub?.stream(entry.value.$1) ?? const Stream.empty(),
         eventEncoder: (event) => event,
         eventSchema: _object('Kick event', [
-          const DartDataInputSchema(
-            label: 'Viewer ID',
-            key: 'viewerId',
-            kind: DartDataInputKind.text,
-            required: true,
-          ),
-          const DartDataInputSchema(
-            label: 'Viewer name',
-            key: 'viewerName',
-            kind: DartDataInputKind.text,
-            required: true,
-          ),
+          if (entry.key != 'livestreamStatusChanged') ...const [
+            DartDataInputSchema(
+              label: 'Viewer ID',
+              key: 'viewerId',
+              kind: DartDataInputKind.text,
+              required: true,
+            ),
+            DartDataInputSchema(
+              label: 'Viewer name',
+              key: 'viewerName',
+              kind: DartDataInputKind.text,
+              required: true,
+            ),
+          ],
+          ...switch (entry.key) {
+            'channelSubscribed' => const [
+              DartDataInputSchema(
+                label: 'Renewal',
+                key: 'isRenewal',
+                kind: DartDataInputKind.boolean,
+                required: true,
+              ),
+              DartDataInputSchema(
+                label: 'Months',
+                key: 'months',
+                kind: DartDataInputKind.number,
+              ),
+            ],
+            'channelGiftedSub' => const [
+              DartDataInputSchema(
+                label: 'Gifted subscriptions',
+                key: 'giftCount',
+                kind: DartDataInputKind.number,
+                required: true,
+              ),
+            ],
+            'livestreamStatusChanged' => const [
+              DartDataInputSchema(
+                label: 'Live',
+                key: 'isLive',
+                kind: DartDataInputKind.boolean,
+                required: true,
+              ),
+              DartDataInputSchema(
+                label: 'Title',
+                key: 'title',
+                kind: DartDataInputKind.text,
+                required: true,
+              ),
+              DartDataInputSchema(
+                label: 'Started at',
+                key: 'startedAt',
+                kind: DartDataInputKind.text,
+              ),
+              DartDataInputSchema(
+                label: 'Ended at',
+                key: 'endedAt',
+                kind: DartDataInputKind.text,
+              ),
+            ],
+            _ => const <DartDataInputSchema>[],
+          },
           const DartDataInputSchema(
             label: 'Broadcaster ID',
             key: 'broadcasterId',
@@ -354,12 +404,19 @@ DartPluginManifest createKickPlugin(
               kind: DartDataInputKind.text,
             ),
           ],
-          const DartDataInputSchema(
-            label: 'Created at',
-            key: 'createdAt',
-            kind: DartDataInputKind.text,
-            required: true,
-          ),
+          if (const {
+            'chatMessage',
+            'userBanned',
+            'userTimedOut',
+            'channelSubscribed',
+            'channelGiftedSub',
+          }.contains(entry.key))
+            const DartDataInputSchema(
+              label: 'Created at',
+              key: 'createdAt',
+              kind: DartDataInputKind.text,
+              required: true,
+            ),
           if (entry.key == 'userTimedOut')
             const DartDataInputSchema(
               label: 'Expires at',

@@ -37,6 +37,20 @@ String validateKickMessage(Object? value) {
   return value;
 }
 
+/// Webhook events required by unified chat and moderation.
+const kickChatEventTypes = {'chat.message.sent', 'moderation.banned'};
+
+/// Channel events are requested separately so an unavailable one cannot
+/// disable chat.
+const kickChannelEventTypes = {
+  'channel.followed',
+  'channel.subscription.new',
+  'channel.subscription.renewal',
+  'channel.subscription.gifts',
+  'livestream.status.updated',
+};
+const kickEventTypes = {...kickChatEventTypes, ...kickChannelEventTypes};
+
 enum KickChatAccount { user, bot }
 
 final class KickSendChatConfig {

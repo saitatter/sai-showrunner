@@ -1,3 +1,4 @@
+import '../../services/structured_logger.dart';
 import 'actions.dart';
 import 'contracts.dart';
 import 'webhook_receiver.dart';
@@ -90,20 +91,20 @@ final class KickEventWorker {
       if (rows is! List || rows.length > 1000) {
         throw const FormatException('Kick returned invalid subscriptions.');
       }
-      const types = {'chat.message.sent', 'moderation.banned'};
       final bindings = <String, String>{};
       for (final row in rows) {
         if (row is! Map ||
             row['method'] != 'webhook' ||
             row['version'] != 1 ||
             row['broadcaster_user_id'] != broadcasterId ||
-            !types.contains(row['event'])) {
+            !kickEventTypes.contains(row['event'])) {
           continue;
         }
         bindings[kickMessageId(row['id'])] = row['event'] as String;
       }
-      final missing = types.difference(bindings.values.toSet());
-      if (missing.isNotEmpty) {
+      Future<void> subscribe(Set<String> types) async {
+        final missing = types.difference(bindings.values.toSet());
+        if (missing.isEmpty) return;
         final created = await request(
           'POST',
           '/public/v1/events/subscriptions',
@@ -136,9 +137,21 @@ final class KickEventWorker {
           }
         }
         _requireOpen();
-        if (!bindings.values.toSet().containsAll(types)) {
-          throw StateError('Kick did not subscribe to all chat events.');
-        }
+      }
+
+      await subscribe(kickChatEventTypes);
+      if (!bindings.values.toSet().containsAll(kickChatEventTypes)) {
+        throw StateError('Kick did not subscribe to all chat events.');
+      }
+      try {
+        await subscribe(kickChannelEventTypes);
+      } catch (error) {
+        _requireOpen();
+        ShowRunnerLogger.instance.warning(
+          'kick',
+          'Kick channel events are unavailable; chat remains connected.',
+          details: {'errorType': error.runtimeType.toString()},
+        );
       }
       receiver.setSubscriptions(bindings);
       _ready = true;

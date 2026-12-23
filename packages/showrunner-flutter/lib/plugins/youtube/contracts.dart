@@ -181,6 +181,7 @@ final class YouTubeMembershipEvent extends YouTubeChatEvent {
     this.eventType,
     this.memberLevelName,
     this.memberMonth,
+    this.giftCount,
   });
 
   factory YouTubeMembershipEvent.fromRuntime(RuntimeMap value) =>
@@ -198,11 +199,15 @@ final class YouTubeMembershipEvent extends YouTubeChatEvent {
         memberMonth: value['memberMonth'] is num
             ? (value['memberMonth'] as num).toInt()
             : null,
+        giftCount: value['giftCount'] is num
+            ? (value['giftCount'] as num).toInt()
+            : null,
       );
 
   final String? eventType;
   final String? memberLevelName;
   final int? memberMonth;
+  final int? giftCount;
 
   @override
   RuntimeMap toRuntime() => {
@@ -210,6 +215,7 @@ final class YouTubeMembershipEvent extends YouTubeChatEvent {
     if (eventType != null) 'eventType': eventType,
     if (memberLevelName != null) 'memberLevelName': memberLevelName,
     if (memberMonth != null) 'memberMonth': memberMonth,
+    if (giftCount != null) 'giftCount': giftCount,
   };
 }
 
