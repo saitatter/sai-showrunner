@@ -221,10 +221,12 @@ final class WorkspaceSupportPorts {
     this.updateService,
     this.installService,
     this.onRestartRequested,
+    this.onProjectImported,
   });
   final UpdateCheckService? updateService;
   final UpdateInstallService? installService;
   final Future<bool> Function()? onRestartRequested;
+  final VoidCallback? onProjectImported;
 }
 
 final class WorkspaceHostContext {
