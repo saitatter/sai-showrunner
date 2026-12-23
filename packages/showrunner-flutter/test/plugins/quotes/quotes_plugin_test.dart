@@ -8,6 +8,29 @@ import 'package:showrunner_flutter/runtime/expression.dart';
 import 'package:showrunner_flutter/services/plugin_event_hub.dart';
 
 void main() {
+  test('an empty author falls back to the viewer who triggered it', () async {
+    final root = await Directory.systemTemp.createTemp('quotes-author-');
+    addTearDown(() => root.delete(recursive: true));
+    final db = SqlitePluginDataStore(root);
+    addTearDown(db.close);
+    final registry = DartPluginRegistry()
+      ..register(
+        createQuotesPlugin(store: db.forPlugin(const PluginId('quotes'))),
+      );
+    await registry.start();
+    addTearDown(registry.close);
+
+    Future<Object?> author(String configured) async =>
+        ((await registry.invokeAction('quotes', 'addQuote', {
+              'text': 'GG',
+              'author': configured,
+            }, context: EvaluationContext(contextState: {'viewerName': 'Ada'})))
+            as RuntimeMap)['author'];
+
+    expect(await author(' '), 'Ada');
+    expect(await author('Sai'), 'Sai');
+  });
+
   test(
     'Quotes plugin persists quotes in SQLite PluginDataStore and emits quoteAdded',
     () async {
