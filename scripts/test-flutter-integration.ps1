@@ -1,9 +1,15 @@
-﻿param([string]$CaptureDirectory = '')
+﻿param(
+  [string]$CaptureDirectory = '',
+  [ValidateSet('all', 'workflows', 'visual')]
+  [string]$Suite = 'all'
+)
 
 $ErrorActionPreference = 'Stop'
 $repositoryRoot = [IO.Path]::GetFullPath((Join-Path $PSScriptRoot '..'))
 $previousCapture = $env:SHOWRUNNER_VISUAL_CAPTURE
 $previousOutput = $env:SHOWRUNNER_VISUAL_OUTPUT
+$previousSuite = $env:SHOWRUNNER_NATIVE_SUITE
+$env:SHOWRUNNER_NATIVE_SUITE = $Suite
 if ($CaptureDirectory) {
   $env:SHOWRUNNER_VISUAL_CAPTURE = '1'
   $env:SHOWRUNNER_VISUAL_OUTPUT = [IO.Path]::GetFullPath((Join-Path $repositoryRoot $CaptureDirectory))
@@ -18,4 +24,5 @@ try {
   Pop-Location
   $env:SHOWRUNNER_VISUAL_CAPTURE = $previousCapture
   $env:SHOWRUNNER_VISUAL_OUTPUT = $previousOutput
+  $env:SHOWRUNNER_NATIVE_SUITE = $previousSuite
 }

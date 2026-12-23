@@ -83,7 +83,7 @@ describe("Manual release policy", () => {
   it("separates production startup from integration and requires both Windows gates", async () => {
     const ci = parse(await readFile(resolve(repositoryRoot, ".github/workflows/ci.yml"), "utf8"))
     const steps = ci.jobs["windows-build"].steps
-    const build = steps.findIndex(step => step.name === "Build Flutter Windows debug and release")
+    const build = steps.findIndex(step => step.name === "Build Flutter Windows")
     const startup = steps.findIndex(step => step.name === "Smoke Flutter Windows startup")
     expect(build).toBeGreaterThan(-1)
     expect(startup).toBeGreaterThan(build)
@@ -91,6 +91,15 @@ describe("Manual release policy", () => {
     expect(steps.some(step => step.name === "Run Flutter integration gate")).toBe(false)
     const updateSmoke = steps.find(step => step.name === "Smoke Flutter Windows updater classification")
     expect(updateSmoke.run).toContain("-Configuration Release -Scenario updates")
+    expect(ci.jobs["windows-build"].strategy.matrix.configuration).toEqual(["debug", "release"])
+    expect(ci.jobs["windows-integration"].strategy.matrix.suite).toEqual(["workflows", "visual"])
+    const shards = ci.jobs["flutter-verify"].strategy.matrix.shard
+    expect(shards).toEqual(shards.map((_, index) => index + 1))
+    expect(ci.jobs["flutter-verify"].steps.some(step => step.run?.includes(`-TestShards ${shards.length}`))).toBe(true)
+    for (const job of ["flutter-verify", "windows-build", "windows-integration"]) expect(ci.jobs[job].strategy["fail-fast"]).toBe(false)
+    const parity = steps.find(step => step.run?.includes("-Stage Parity"))
+    expect(parity.if).toBe("matrix.configuration == 'debug'")
+    expect(steps.find(step => step.uses?.startsWith("actions/checkout")).with["fetch-depth"]).toBe(0)
 
     expect(ci.jobs["test-windows"].needs.sort()).toEqual(["flutter-verify", "windows-build", "windows-integration"])
     expect(ci.jobs["test-windows"].if).toContain("always()")

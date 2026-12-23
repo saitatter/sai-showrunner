@@ -3,6 +3,8 @@ on:
   pull_request:
     paths:
       - 'packages/showrunner-flutter/**'
+      - '!packages/showrunner-flutter/test/**'
+      - '!packages/showrunner-flutter/integration_test/**'
       - 'packages/showrunner-obs-overlay/**'
       - 'libs/showrunner-overlay-core/**'
       - 'plugins/**'
