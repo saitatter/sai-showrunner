@@ -4,7 +4,10 @@ import { resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 export function verifiedMainCi(run, jobs, commit, repository) {
-  const required = ['test-windows', 'flutter-verify', 'windows-build', 'windows-integration', 'scripts-ubuntu', 'release-dry-run'];
+  const required = ['test-windows', 'scripts-ubuntu', 'release-dry-run',
+    'flutter-verify (1)', 'flutter-verify (2)', 'flutter-verify (3)',
+    'windows-build (debug)', 'windows-build (release)',
+    'windows-integration (workflows)', 'windows-integration (visual)'];
   return run.status === 'completed' && run.conclusion === 'success' &&
     run.event === 'push' && run.head_branch === 'main' && run.head_sha === commit &&
     run.path === '.github/workflows/ci.yml' && Number.isSafeInteger(run.id) && run.id > 0 &&

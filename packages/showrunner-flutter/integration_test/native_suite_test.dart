@@ -1,3 +1,5 @@
+import 'dart:io';
+
 import 'package:flutter_test/flutter_test.dart';
 import 'package:integration_test/integration_test.dart';
 
@@ -30,6 +32,16 @@ import 'visual/workspace_catalog_test.dart' as workspace_catalog;
 // One native executable retains every lifecycle fixture and its scoped hooks.
 void main() {
   IntegrationTestWidgetsFlutterBinding.ensureInitialized();
+  // CI runs the two halves on separate runners; the default runs everything.
+  final suite = Platform.environment['SHOWRUNNER_NATIVE_SUITE'] ?? 'all';
+  if (!const {'all', 'workflows', 'visual'}.contains(suite)) {
+    throw ArgumentError.value(suite, 'SHOWRUNNER_NATIVE_SUITE');
+  }
+  if (suite != 'visual') _workflows();
+  if (suite != 'workflows') _visual();
+}
+
+void _workflows() {
   group('application/document_lifecycle', document_lifecycle.main);
   group('application/creation_lifecycle', creation_lifecycle.main);
   group('application/document_edit_save_close', document_edit_save_close.main);
@@ -49,6 +61,9 @@ void main() {
   );
   group('resources/sound_live_local', sound_live_local.main);
   group('schema/strict_schema_restart', strict_schema_restart.main);
+}
+
+void _visual() {
   group('visual/app_surface', app_surface.main);
   group('visual/overlay_popup_rendering', overlay_popup_rendering.main);
   group('visual/overlay_alignment', overlay_alignment.main);

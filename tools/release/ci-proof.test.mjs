@@ -1,10 +1,17 @@
+import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
+import { parse } from 'yaml';
 import { findMainCi, verifiedMainCi } from './ci-proof.mjs';
 
 const commit = 'a'.repeat(40);
 const repository = 'owner/showrunner';
 const run = { id: 12, status: 'completed', conclusion: 'success', event: 'push', head_branch: 'main', head_sha: commit, path: '.github/workflows/ci.yml', repository: { full_name: repository }, head_repository: { full_name: repository } };
-const jobs = ['test-windows', 'flutter-verify', 'windows-build', 'windows-integration', 'scripts-ubuntu', 'release-dry-run'].map(name => ({ name, status: 'completed', conclusion: 'success' }));
+// Taken from the workflow, so a renamed or added matrix job cannot escape the proof.
+const workflow = parse(readFileSync(new URL('../../.github/workflows/ci.yml', import.meta.url), 'utf8'));
+const jobs = Object.entries(workflow.jobs).flatMap(([name, job]) => {
+  const values = Object.values(job.strategy?.matrix ?? {})[0];
+  return values ? values.map(value => `${name} (${value})`) : [name];
+}).map(name => ({ name, status: 'completed', conclusion: 'success' }));
 
 describe('trusted main CI proof', () => {
   it('reuses only the exact successful main commit with all gates passed', () => {

@@ -41,6 +41,7 @@
 - Split the setup page, Twitch contracts and Twitch workspace into focused files.
 - Remove the legacy TypeScript schema and Twitch packages and unused overlay helpers, shrinking the OBS overlay script from 425 KB to 127 KB.
 - Remove unused Dart barrel files and the unbound queue-history adapter.
+- Split the Windows CI checks across parallel runners and stop restoring the Pub cache twice; every check still runs.
 
 ### Docs
 - Rewrite contributor notes for the current project and drop superseded captures and historical test-run logs.

@@ -300,11 +300,18 @@ run directly, and the standalone capture command uses a smaller grouped entrypoi
 CI also builds Windows Debug/Release, tests signing helpers with isolated fixtures,
 runs startup smokes, and exercises the production overlay in Chromium.
 
-GitHub runs flutter-verify (analysis and unit tests), windows-build (production
-Debug/Release, startup and signing-helper proofs) and windows-integration
-(contracts, one native suite, captured visual comparisons and Chromium) in parallel.
-Flutter verification uses the same local `-Stage Flutter` command and uploads its
-raw `.tmp/ci/flutter-tests.jsonl` report, including after test failures.
+GitHub splits the Windows work across parallel runners:
+
+- flutter-verify runs the unit-test files in three shards
+  (`ci-check.ps1 -Stage Flutter -TestShard 1 -TestShards 3`); shard 1 also checks
+  formatting and analysis. Each shard uploads its raw
+  `.tmp/ci/flutter-tests.jsonl` report, including after test failures.
+- windows-build builds Debug and Release separately. Debug also runs contract parity
+  and Chromium; Release runs the signing-helper and updater proofs.
+- windows-integration runs the `workflows` and `visual` halves of the native suite
+  (`test-flutter-integration.ps1 -Suite visual`); `visual` compares the captures.
+
+Without these arguments the local commands run everything.
 The required test-windows check is an aggregate that runs even after a dependency
 failure and accepts only success from all three jobs. The other required names remain scripts-ubuntu and
 release-dry-run. No fixture, assertion, screenshot region or tolerance is dropped.
