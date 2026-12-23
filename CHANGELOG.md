@@ -30,6 +30,8 @@
 - Bound HTTP Request actions and provider calls with a timeout, response limit and cancellation, and optionally stop an automation when the server reports an error.
 - Add a PowerShell `Input` field that passes viewer text as data through `$env:SHOWRUNNER_INPUT`, honour its working directory, and refuse shell syntax in launched app arguments.
 - Send the correct `$type` field in Bluesky posts.
+- Make `File > Exit`, `Install and Restart` and update rollback actually exit instead of hiding to the tray, and cancel the pending update when the restart is cancelled.
+- Update portable copies without touching their user data, keep the Windows uninstaller and installed version entry intact, relaunch after a failed update and show why it failed.
 
 ### Refactors
 - Move provider dashboard cards (`ObsConnectionDashboardCard`, `TwitchDashboardCard`, `StreamPlanDashboardCard`) into their respective plugin UI modules (`lib/plugins/<provider>/ui/`) and contribute them through `FlutterPluginRegistry.registerDashboardWidget` so `MainDashboardWorkspace` stays completely plugin-agnostic.
