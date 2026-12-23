@@ -6,7 +6,8 @@ the ownership boundaries and [testing](docs/testing.md) the full check matrix.
 ## Setup
 
 Use Flutter 3.47.7 / Dart 3.13.5, Node 22 and Yarn 4.1.0. Node and Yarn build the OBS
-browser overlay and run the repository tools.
+browser overlay and run the repository tools. Windows builds also need `nuget.exe` on
+`PATH` for the text-to-speech plugin.
 
 ```powershell
 corepack enable
