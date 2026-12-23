@@ -65,6 +65,16 @@ void main() {
             'id': 'm1',
             'snippet': {'type': 'tombstone', 'authorChannelId': 'author'},
           },
+          for (final type in ['messageDeletedEvent', 'tombstone'])
+            {
+              'id': type == 'tombstone' ? 'm2' : 'd1',
+              'snippet': {
+                'type': type,
+                if (type == 'messageDeletedEvent')
+                  'messageDeletedDetails': {'deletedMessageId': 'm2'},
+              },
+              'authorDetails': {'channelId': 'mod', 'displayName': 'Mod'},
+            },
           {
             'id': 'b1',
             'snippet': {
@@ -112,8 +122,12 @@ void main() {
     await worker.pollOnce();
     await Future<void>.delayed(Duration.zero);
     expect(events['chatMessage'], hasLength(1));
-    expect(events['youtubeMessageDeleted']!.single['messageId'], 'm1');
-    expect(events['youtubeMessageDeleted']!.single['viewerId'], 'author');
+    final [tombstone, moderated] = events['youtubeMessageDeleted']!;
+    expect(tombstone['messageId'], 'm1');
+    expect(tombstone['viewerId'], 'author');
+    expect(moderated['messageId'], 'm2');
+    expect(moderated['viewerId'], '');
+    expect(moderated['viewerName'], '');
     final ban = events['youtubeUserBanned']!.single;
     expect(ban['viewerId'], 'spammer');
     expect(ban['banDurationSeconds'], 300);

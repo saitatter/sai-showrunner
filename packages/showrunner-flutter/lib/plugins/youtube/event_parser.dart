@@ -23,7 +23,12 @@ RuntimeMap flattenYouTubeEvent(Map<String, dynamic> item, {String? eventType}) {
   };
   final gifting = details('membershipGiftingDetails');
   final ban = details('userBannedDetails');
-  final banned = ban['bannedUserDetails'] is Map
+  final deletedMessageId = details('messageDeletedDetails')['deletedMessageId'];
+  // The event author is the acting moderator, not the affected viewer. YouTube
+  // does not say who wrote a message that a moderator deleted.
+  final Map<String, dynamic> viewer = deletedMessageId != null
+      ? const {'channelId': ''}
+      : ban['bannedUserDetails'] is Map
       ? Map<String, dynamic>.from(ban['bannedUserDetails'] as Map)
       : author;
   final levelName =
@@ -39,11 +44,11 @@ RuntimeMap flattenYouTubeEvent(Map<String, dynamic> item, {String? eventType}) {
       levelName ??
       '';
   final normalized = <String, dynamic>{
-    'viewerId': banned['channelId'] ?? snippet['authorChannelId'] ?? '',
-    'viewerName': banned['displayName'] ?? '',
+    'viewerId': viewer['channelId'] ?? snippet['authorChannelId'] ?? '',
+    'viewerName': viewer['displayName'] ?? '',
     'message': message,
-    'messageId': item['id'] ?? '',
-    'avatarUrl': banned['profileImageUrl'] ?? '',
+    'messageId': deletedMessageId ?? item['id'] ?? '',
+    'avatarUrl': viewer['profileImageUrl'] ?? '',
     'isModerator': author['isChatModerator'] == true,
     'isMember': author['isChatSponsor'] == true,
     'isOwner': author['isChatOwner'] == true,
@@ -81,7 +86,7 @@ String? youTubeDomainEventType(String? type) {
     'newSponsorEvent' ||
     'membershipGiftingEvent' ||
     'giftMembershipReceivedEvent' => 'membership',
-    'tombstone' => 'youtubeMessageDeleted',
+    'tombstone' || 'messageDeletedEvent' => 'youtubeMessageDeleted',
     'userBannedEvent' => 'youtubeUserBanned',
     _ => null,
   };

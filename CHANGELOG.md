@@ -26,7 +26,7 @@
 - Keep ShowRunner running when one integration cannot start (for example an occupied HTTP port or an offline DonorDrive campaign); the failure is announced and listed in Diagnostics.
 - Keep retrying Twitch EventSub with capped backoff during longer outages and at startup without a connection, and allow for keepalive delivery jitter.
 - Stop replaying YouTube chat history as new messages after connecting, follow the polling interval requested by YouTube and stop polling when the broadcast ends.
-- Deliver YouTube deletions, bans, milestones and gifted memberships to their own triggers instead of empty chat messages.
+- Deliver YouTube deletions (including those made by moderators), bans, milestones and gifted memberships to their own triggers instead of empty chat messages.
 - Subscribe to and decode the Kick follow, subscription, gifted subscription and livestream status events behind their existing triggers.
 - Bound HTTP Request actions and provider calls with a timeout, response limit and cancellation, and optionally stop an automation when the server reports an error.
 - Add a PowerShell `Input` field that passes viewer text as data through `$env:SHOWRUNNER_INPUT`, honour its working directory, and refuse shell syntax in launched app arguments.
