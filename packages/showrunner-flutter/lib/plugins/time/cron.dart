@@ -1,5 +1,5 @@
 /// Standard 5-field cron expression parser/matcher:
-/// `minute hour day-of-month month day-of-week` (0-59, 0-23, 1-31, 1-12, 0-6 where 0=Sunday).
+/// `minute hour day-of-month month day-of-week` (0-59, 0-23, 1-31, 1-12, 0-7 where 0 and 7 are Sunday).
 final class CronSchedule {
   CronSchedule._({
     required this.minutes,
@@ -7,6 +7,7 @@ final class CronSchedule {
     required this.daysOfMonth,
     required this.months,
     required this.daysOfWeek,
+    required this.eitherDayMatches,
   });
 
   factory CronSchedule.parse(String expression) {
@@ -28,10 +29,10 @@ final class CronSchedule {
       daysOfWeek: _parseField(
         parts[4],
         0,
-        6,
+        7,
         'day-of-week',
-        allowSevenAsZero: true,
-      ),
+      ).map((day) => day % 7).toSet(),
+      eitherDayMatches: !parts[2].startsWith('*') && !parts[4].startsWith('*'),
     );
   }
 
@@ -41,26 +42,24 @@ final class CronSchedule {
   final Set<int> months;
   final Set<int> daysOfWeek;
 
+  /// Standard cron runs on either day field when both are restricted.
+  final bool eitherDayMatches;
+
   bool matches(DateTime time) {
     final dow = time.weekday % 7; // DateTime.sunday (7) -> 0
+    final dayOfMonth = daysOfMonth.contains(time.day);
+    final dayOfWeek = daysOfWeek.contains(dow);
     return minutes.contains(time.minute) &&
         hours.contains(time.hour) &&
-        daysOfMonth.contains(time.day) &&
         months.contains(time.month) &&
-        daysOfWeek.contains(dow);
+        (eitherDayMatches ? dayOfMonth || dayOfWeek : dayOfMonth && dayOfWeek);
   }
 }
 
 bool matchesCronExpression(String expression, DateTime time) =>
     CronSchedule.parse(expression).matches(time);
 
-Set<int> _parseField(
-  String raw,
-  int min,
-  int max,
-  String name, {
-  bool allowSevenAsZero = false,
-}) {
+Set<int> _parseField(String raw, int min, int max, String name) {
   final values = <int>{};
   for (final token in raw.split(',')) {
     final trimmed = token.trim();
@@ -101,8 +100,6 @@ Set<int> _parseField(
       start = single;
       end = stepParts.length == 2 ? max : single;
     }
-    if (allowSevenAsZero && start == 7) start = 0;
-    if (allowSevenAsZero && end == 7) end = 6;
     if (start < min || end > max || start > end) {
       throw FormatException('Cron $name value out of range: "$trimmed".');
     }

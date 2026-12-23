@@ -63,4 +63,43 @@ void main() {
       await reopened.close();
     },
   );
+
+  test('reloads never discard values accepted while they read', () async {
+    final root = await Directory.systemTemp.createTemp('var-reload-race-');
+    addTearDown(() => root.delete(recursive: true));
+    final directory = Directory('${root.path}/variables');
+    final repo = ResourceRepository(directory);
+    for (var i = 0; i < 10; i++) {
+      await repo.save(
+        ResourceData(
+          id: 'v$i',
+          config: {'type': 'number', 'defaultValue': 0, 'persistent': true},
+        ),
+      );
+    }
+    final store = InMemoryPluginDataStore().forPlugin(
+      const PluginId('variables'),
+    );
+    final runtime = DartVariableRuntime(
+      directory: directory,
+      repository: repo,
+      valueStore: store,
+    );
+    await runtime.load();
+    var writing = true;
+    final reloads = () async {
+      while (writing) {
+        await Future.wait([runtime.reload(), runtime.reload()]);
+      }
+    }();
+    for (var i = 0; i < 50; i++) {
+      await runtime.offsetValue('v0', 1);
+      await Future<void>.delayed(const Duration(milliseconds: 2));
+    }
+    writing = false;
+    await reloads;
+    expect(runtime.valueOf('v0'), 50);
+    expect(await store.get('v0', namespace: 'values'), 50);
+    await runtime.close();
+  });
 }

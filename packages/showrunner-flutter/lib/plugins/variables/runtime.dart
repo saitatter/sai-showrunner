@@ -47,6 +47,13 @@ final class DartVariableRuntime extends ChangeNotifier {
   final Map<String, DartVariableDefinition> _definitions = {};
   bool _loaded = false;
   Future<void>? _loading;
+  Future<void>? _reading;
+  Future<void>? _queuedRead;
+  int _writeSequence = 0;
+
+  /// Last accepted write per variable, and writes not yet persisted.
+  final _writes = <String, int>{};
+  final _unpersisted = <String, int>{};
   final _variableTails = <String, Future<void>>{};
   bool _disposed = false;
   Future<void>? _closing;
@@ -60,9 +67,30 @@ final class DartVariableRuntime extends ChangeNotifier {
   DartVariableDefinition? definitionOf(String id) => _find(id);
 
   Future<void> load() => _track(_load);
-  Future<void> _load() async {
-    await _loadFromDisk();
-    _loaded = true;
+
+  /// Loads persisted definitions once without rereading an open runtime.
+  Future<void> ensureLoaded() => _track(_ensureLoaded);
+
+  /// Reads run one at a time so an older snapshot cannot replace a newer one.
+  /// Callers arriving during a read share the single read queued after it.
+  Future<void> _load() {
+    final running = _reading;
+    if (running == null) return _reading = _read();
+    return _queuedRead ??= running.then<void>((_) {}, onError: (_, _) {}).then((
+      _,
+    ) {
+      _queuedRead = null;
+      return _reading = _read();
+    });
+  }
+
+  Future<void> _read() async {
+    try {
+      await _loadFromDisk();
+      _loaded = true;
+    } finally {
+      _reading = null;
+    }
     _publishAll();
   }
 
@@ -183,6 +211,8 @@ final class DartVariableRuntime extends ChangeNotifier {
   }
 
   Future<void> _loadFromDisk() async {
+    final startedAt = _writeSequence;
+    final unpersisted = _unpersisted.keys.toSet();
     final storedValues = valueStore == null
         ? const <String, Object?>{}
         : await valueStore!.getAll(namespace: 'values');
@@ -197,6 +227,15 @@ final class DartVariableRuntime extends ChangeNotifier {
         storedValues,
       );
       if (definition != null) next[definition.id] = definition;
+    }
+    // A value accepted while reading is newer than the bytes just read.
+    for (final definition in next.values) {
+      final current = _definitions[definition.id];
+      if (current?.type == definition.type &&
+          (unpersisted.contains(definition.id) ||
+              (_writes[definition.id] ?? 0) > startedAt)) {
+        definition.currentValue = current!.currentValue;
+      }
     }
 
     _definitions
@@ -244,6 +283,18 @@ final class DartVariableRuntime extends ChangeNotifier {
   }
 
   Future<void> _persist(DartVariableDefinition definition) async {
+    final id = definition.id;
+    _writes[id] = ++_writeSequence;
+    _unpersisted[id] = (_unpersisted[id] ?? 0) + 1;
+    try {
+      await _writeValue(definition);
+    } finally {
+      final left = _unpersisted[id]! - 1;
+      left == 0 ? _unpersisted.remove(id) : _unpersisted[id] = left;
+    }
+  }
+
+  Future<void> _writeValue(DartVariableDefinition definition) async {
     if (!definition.persistent) return;
     final store = valueStore;
     if (store != null) {

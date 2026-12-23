@@ -351,6 +351,8 @@ final class DartProfileRuntime {
       onDisposed: () => _sessions.remove(session),
     );
     _sessions.add(session);
+    void onStreamError(Object error, StackTrace stack) =>
+        _reportTriggerFailure(profileId, error, stack);
     final parent = context?.cancellationToken;
     parent?.addListener(session.cancellation.cancel);
     if (parent != null) {
@@ -470,7 +472,7 @@ final class DartProfileRuntime {
                   onNodeExit: onNodeExit,
                 ),
               );
-            }),
+            }, onError: onStreamError),
           );
         } else {
           sharedTargets
@@ -502,7 +504,7 @@ final class DartProfileRuntime {
                 onNodeExit: onNodeExit,
               ),
             );
-          }),
+          }, onError: onStreamError),
         );
       }
       return session;
