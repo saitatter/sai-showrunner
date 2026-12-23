@@ -25,6 +25,16 @@ final class WorkspaceNavigationSnapshot {
   final List<String> automations;
   final String? selectedAutomation;
 
+  WorkspaceNavigationSnapshot withTabs(Iterable<WorkspaceId> tabs) =>
+      WorkspaceNavigationSnapshot(
+        tabs: tabs,
+        selected: selected,
+        resourceType: resourceType,
+        resourceId: resourceId,
+        automations: automations,
+        selectedAutomation: selectedAutomation,
+      );
+
   static bool isSafeResourceId(String value) =>
       value.isNotEmpty &&
       value != '.' &&
@@ -148,9 +158,13 @@ final class WorkspaceNavigationController extends ChangeNotifier {
     bool Function(WorkspaceId) isAvailable,
   ) async {
     try {
-      final saved = WorkspaceNavigationSnapshot.fromSettings(
+      final stored = WorkspaceNavigationSnapshot.fromSettings(
         await dataService.loadPluginSettings('showrunner-flutter'),
       );
+      // Navigation has no tab bar, so rebuilding every workspace visited in
+      // earlier sessions would only cost startup time and memory.
+      final visible = stored.selected ?? stored.tabs.firstOrNull;
+      final saved = stored.withTabs([?visible]);
       await restoreDocuments(saved);
       documents.restore(
         openWorkspaces: saved.tabs.where(isAvailable),

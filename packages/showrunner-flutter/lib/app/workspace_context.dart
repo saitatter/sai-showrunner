@@ -101,11 +101,6 @@ final class WorkspaceNavigationState {
     required this.selectedWorkspace,
     List<WorkspaceId> openWorkspaces = const [WorkspaceIds.graph],
     required this.onDestinationSelected,
-    this.onTabSelected,
-    this.onTabClosed,
-    this.onCloseOtherTabs,
-    this.onCloseAllTabs,
-    this.onTabReordered,
     this.selectedPluginId,
     this.onPluginSelected,
     this.selectedResourceType,
@@ -114,11 +109,6 @@ final class WorkspaceNavigationState {
   final WorkspaceId selectedWorkspace;
   final List<WorkspaceId> openWorkspaces;
   final ValueChanged<WorkspaceId> onDestinationSelected;
-  final ValueChanged<WorkspaceId>? onTabSelected;
-  final FutureOr<void> Function(WorkspaceId)? onTabClosed;
-  final FutureOr<void> Function(WorkspaceId)? onCloseOtherTabs;
-  final FutureOr<void> Function()? onCloseAllTabs;
-  final void Function(int oldPosition, int newPosition)? onTabReordered;
   final String? selectedPluginId;
   final ValueChanged<String>? onPluginSelected;
   final String? selectedResourceType;

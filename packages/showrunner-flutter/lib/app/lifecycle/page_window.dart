@@ -18,8 +18,12 @@ extension _ShowRunnerPageWindow on _ShowRunnerPageState {
       await tray.hideWindow();
       return true;
     } catch (error, stackTrace) {
-      stderr.writeln('ShowRunner could not hide to tray: $error');
-      stderr.writeln(stackTrace);
+      ShowRunnerLogger.instance.error(
+        'tray',
+        'ShowRunner could not hide to tray',
+        error: error,
+        stackTrace: stackTrace,
+      );
       return false;
     }
   }

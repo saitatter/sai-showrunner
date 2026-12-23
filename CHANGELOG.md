@@ -36,6 +36,7 @@
 
 ### Refactors
 - Move provider dashboard cards (`ObsConnectionDashboardCard`, `TwitchDashboardCard`, `StreamPlanDashboardCard`) into their respective plugin UI modules (`lib/plugins/<provider>/ui/`) and contribute them through `FlutterPluginRegistry.registerDashboardWidget` so `MainDashboardWorkspace` stays completely plugin-agnostic.
+- Remove leftover workspace tab-bar code, rebuild only the last visible workspace at startup, and record tray, shutdown and profile failures in the application log.
 
 ### Docs
 
