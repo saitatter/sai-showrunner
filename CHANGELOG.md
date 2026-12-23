@@ -26,6 +26,7 @@
 ### Docs
 
 ### CI & Build
+- Refresh the shared-controls golden for the current desktop theme and record the intentional Edit/View menu removal in the product inventory, restoring the required CI gates.
 
 ## 2.2.1 - 2026-12-20
 

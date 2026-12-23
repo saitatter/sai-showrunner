@@ -491,25 +491,13 @@
     },
     "edit": {
       "main": "Edit menu",
-      "flutter": "Edit menu",
-      "status": "equivalent",
-      "flutterEvidence": [
-        {
-          "path": "packages/showrunner-flutter/lib/app/system_bar.dart",
-          "marker": "Edit"
-        }
-      ]
+      "status": "intentionally_removed",
+      "reason": "Undo, redo, clipboard and delete remain registered keyboard commands and graph toolbar actions; the duplicate menu was removed to simplify the system bar."
     },
     "view": {
       "main": "View menu",
-      "flutter": "View menu",
-      "status": "equivalent",
-      "flutterEvidence": [
-        {
-          "path": "packages/showrunner-flutter/lib/app/system_bar.dart",
-          "marker": "View"
-        }
-      ]
+      "status": "intentionally_removed",
+      "reason": "Workspaces open directly from the sidebar and canvas framing stays in the graph toolbar; the duplicate menu was removed to simplify the system bar."
     },
     "help": {
       "main": "Help menu",
