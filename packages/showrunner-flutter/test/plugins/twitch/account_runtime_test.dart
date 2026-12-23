@@ -61,6 +61,45 @@ void main() {
     },
   );
 
+  test('sign-in replaces only the retired bundled client ID', () async {
+    for (final (saved, expected) in [
+      ('qnybd4aoxlom3u3wjbsstsp5yd2sdl', twitchPublicClientId),
+      ('', twitchPublicClientId),
+      ('own-client-id', 'own-client-id'),
+    ]) {
+      final root = await Directory.systemTemp.createTemp('showrunner-twitch-');
+      addTearDown(() => root.delete(recursive: true));
+      Future<List<int>> cipher(List<int> bytes) async =>
+          bytes.map((byte) => byte ^ 0x5a).toList();
+      final dataService = ShowRunnerDataService(
+        root,
+        secretSettings: SecretSettingsStore(
+          directory: Directory('${root.path}/secrets'),
+          encrypt: cipher,
+          decrypt: cipher,
+        ),
+      );
+      await dataService.savePluginSettings('twitch', {'clientId': saved});
+      String? used;
+      await TwitchAccountAuthService(
+        dataService: dataService,
+        authorize:
+            ({
+              required clientId,
+              required clientSecret,
+              required scopes,
+            }) async {
+              used = clientId;
+              return OAuthTokenSet(accessToken: 'token');
+            },
+        loadIdentity: (_, _) async => {'id': '1', 'displayName': 'Channel'},
+      ).authorizeAccount('channel');
+      expect(used, expected);
+      final settings = await dataService.loadPluginSettings('twitch');
+      expect(settings['clientId'], expected);
+    }
+  });
+
   test('authorizes and persists channel and bot account resources', () async {
     final root = await Directory.systemTemp.createTemp(
       'showrunner-twitch-auth-',

@@ -19,7 +19,7 @@
 - Register the `edit.delete` command in `AppCommandRegistrar` so opening the top `Edit` menu no longer throws `Command is not registered: edit.delete`.
 - Allow cancelling pending Twitch and YouTube browser OAuth sign-ins directly from First-run setup (and release loopback callback servers immediately on cancel, Back, Skip or dialog close) instead of waiting for the 5-minute timeout when the browser tab is closed.
 - Improve First-run setup wizard visual contrast with distinct dark-slate surface layers, clearly visible step progress track and labels (`Twitch`, `YouTube`, `OBS Studio`, `Done`), bordered account cards and styled status callouts.
-- Use ShowRunner's own public Twitch OAuth Client ID registered for `http://localhost:17563/oauth/callback` instead of the legacy upstream CastMate Client ID, fixing `redirect_mismatch` errors during Twitch Channel and Bot sign-in.
+- Use ShowRunner's own public Twitch OAuth Client ID registered for `http://localhost:17563/oauth/callback` instead of the legacy upstream CastMate Client ID, fixing `redirect_mismatch` errors during Twitch Channel and Bot sign-in, including when an earlier version saved the old ID in the settings.
 - Release `timer`, `repeat` and `cron` triggers immediately when a profile stops, so they no longer block profile changes or closing ShowRunner, and react to timer changes without polling variables.
 - Accept Sunday as `7` in cron weekday ranges such as `5-7`, and run on either day field when both day-of-month and day-of-week are restricted, as standard cron does.
 - Keep variable updates made while definitions reload instead of replacing them with older stored values.
