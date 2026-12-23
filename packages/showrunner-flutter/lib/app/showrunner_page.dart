@@ -316,7 +316,27 @@ class _ShowRunnerPageState extends State<ShowRunnerPage> with WindowListener {
   }
 
   Future<void> _initializeApplication() async {
-    await _application.start();
+    try {
+      await _application.start();
+    } catch (_) {
+      if (mounted && !_disposed) {
+        showShowRunnerFeedback(
+          context,
+          'ShowRunner could not start its services. Check the logs, then restart.',
+          severity: ShowRunnerFeedbackSeverity.error,
+        );
+      }
+      rethrow;
+    }
+    final failed = (await _pluginRegistryFuture).failedPlugins;
+    if (failed.isNotEmpty && mounted && !_disposed) {
+      showShowRunnerFeedback(
+        context,
+        'Could not start: ${failed.map((plugin) => plugin.name).join(', ')}. '
+        'See Diagnostics.',
+        severity: ShowRunnerFeedbackSeverity.warning,
+      );
+    }
     if (mounted && !_disposed && !_windowClose.isInProgress) {
       await _openFirstRunSetupIfNeeded();
     }

@@ -5,6 +5,7 @@ import 'dart:io';
 import '../../schema/data_input.dart';
 import '../../runtime/expression.dart';
 import '../../services/plugin_event_hub.dart';
+import '../../services/structured_logger.dart';
 import '../registry/plugin_contract.dart';
 import 'contracts.dart';
 
@@ -70,11 +71,29 @@ final class DonorDriveRuntime {
   int? _lastDonationCount;
   double? _lastTotal;
   bool _polling = false;
+  bool _failing = false;
 
   Future<void> start() async {
     stop();
-    await poll();
-    _timer = Timer.periodic(pollInterval, (_) => unawaited(poll()));
+    _timer = Timer.periodic(pollInterval, (_) => unawaited(_pollSafely()));
+    unawaited(_pollSafely());
+  }
+
+  /// An unreachable campaign is retried on the next interval; it must neither
+  /// block application startup nor surface as an unhandled timer error.
+  Future<void> _pollSafely() async {
+    try {
+      await poll();
+      _failing = false;
+    } catch (error) {
+      if (_failing) return;
+      _failing = true;
+      ShowRunnerLogger.instance.warning(
+        'donordrive',
+        'DonorDrive is unavailable; polling continues.',
+        details: {'errorType': error.runtimeType.toString()},
+      );
+    }
   }
 
   void stop() {
