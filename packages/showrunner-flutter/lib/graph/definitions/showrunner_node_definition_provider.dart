@@ -3,6 +3,7 @@ import '../../plugins/registry/plugin_registry.dart';
 import '../../schema/data_input.dart';
 import '../domain/automation_document.dart';
 import 'showrunner_graph_types.dart';
+import 'showrunner_node_catalog.dart';
 
 ResolvedPort flowPort(String id, GraphPortDirection direction, String label) =>
     ResolvedPort(
@@ -150,11 +151,11 @@ final class ShowrunnerNodeDefinitionProvider {
   NodeDefinition _action(String type, DartActionContract action) {
     final config = schemaFields(action.configSchema),
         results = schemaFields(action.resultSchema);
-    return DeclarativeNodeDefinition(
+    final definition = DeclarativeNodeDefinition(
       type: type,
       displayName: action.displayName ?? action.actionId.value,
       visualStyle: NodeVisualStyle(
-        color: 0xffa78bfa,
+        color: AutomationNodeCategory.of(type)?.color ?? 0xff9b7bff,
         category: action.pluginId.value,
       ),
       ports: [
@@ -199,6 +200,10 @@ final class ShowrunnerNodeDefinitionProvider {
       ],
       fields: [StaticFieldFamily(config.map(schemaField))],
     );
+    final operations = dataOperationsOf(type);
+    return operations == null
+        ? definition
+        : DataOperationNodeDefinition(definition, operations);
   }
 
   NodeDefinition _trigger(
@@ -208,7 +213,7 @@ final class ShowrunnerNodeDefinitionProvider {
     type: type,
     displayName: trigger.displayName,
     visualStyle: NodeVisualStyle(
-      color: 0xff60a5fa,
+      color: 0xffe9aaff,
       category: trigger.pluginId.value,
     ),
     ports: [
@@ -248,7 +253,7 @@ final class ShowrunnerNodeDefinitionProvider {
         type: 'showrunner.variable',
         displayName: 'Variable',
         visualStyle: const NodeVisualStyle(
-          color: 0xff34d399,
+          color: 0xff90a4ae,
           category: 'Variables',
         ),
         ports: [
@@ -290,8 +295,13 @@ final class ShowrunnerNodeDefinitionProvider {
         DeclarativeNodeDefinition(
           type: 'showrunner.$kind',
           displayName: label,
-          visualStyle: const NodeVisualStyle(
-            color: 0xffeab308,
+          visualStyle: NodeVisualStyle(
+            color: switch (kind) {
+              'for' || 'forEach' || 'while' => 0xff68d391,
+              'break' || 'continue' => 0xffef9a9a,
+              'return' => 0xffffab91,
+              _ => 0xff64b5f6,
+            },
             category: 'Control flow',
           ),
           ports: [

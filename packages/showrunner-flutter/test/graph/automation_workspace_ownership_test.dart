@@ -83,17 +83,13 @@ void main() {
       await tester.pumpWidget(app(second));
       await tester.pumpAndSettle();
       await tester.enterText(
-        find.widgetWithText(TextField, 'Search nodes'),
+        find.byKey(const ValueKey('graph-node-search')),
         'If',
       );
       await tester.pump();
-      final choice = find
-          .descendant(
-            of: find.byType(AlertDialog),
-            matching: find.byType(ListTile),
-          )
-          .first;
-      await tester.tap(choice);
+      await tester.tap(
+        find.byKey(const ValueKey('graph-node-choice:showrunner.if')),
+      );
       await tester.pumpAndSettle();
       expect(second.graph.activeSpace!.nodes, isEmpty);
       expect(first.graph.activeSpace!.nodes, isEmpty);
