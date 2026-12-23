@@ -818,3 +818,20 @@ zero differing pixels in both reviewed inspector regions. Kick filter/history
 and browser overlay/dock captures were inspected; no baselines were replaced.
 The separate browser smoke also verified a three-platform send retaining exactly
 two failed destinations, followed by a retry that excludes the successful one.
+
+## Inspector baselines after tab-bar removal
+
+The direct sidebar navigation removed the 42 px workspace tab bar, so both
+reviewed inspector regions moved up by 42 px and keep their size, channel
+threshold (3) and maximum difference (0.5%). With the regions aligned, the old
+and new captures differ by 1.93% (label) and 0.24% (font): segmented buttons now
+have theme borders and the widget list starts lower. No inspector field changed.
+The captures use Flutter 3.47.7 / Dart 3.13.5 at 1440x900, DPR 1; two
+consecutive runs had zero differing pixels in both regions. The per-session
+overlay URL below the regions is masked in the committed images. Frozen Electron
+references are unchanged.
+
+`ci-check.ps1` stages Scripts, Flutter (1,460 tests, 10 opt-in skips) and Parity
+pass, with 102 native Windows scenarios (one opt-in audio skip) and the real
+Dart/Chromium transport smoke. Twitch, YouTube and Kick event changes use
+isolated fixtures only; live accounts were not exercised.
