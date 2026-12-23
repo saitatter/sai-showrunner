@@ -18,6 +18,11 @@ const _powerShellConfigSchema = DartDataInputSchema(
       defaultValue: '',
     ),
     DartDataInputSchema(
+      label: r'Input (viewer text; read it as $env:SHOWRUNNER_INPUT)',
+      key: 'input',
+      kind: DartDataInputKind.multilineText,
+    ),
+    DartDataInputSchema(
       label: 'Working Directory',
       key: 'cwd',
       kind: DartDataInputKind.filePath,
@@ -97,7 +102,15 @@ Future<Object?> _runPowershell(
     return {'executed': false, 'reason': 'Windows required'};
   }
   context.cancellationToken?.throwIfCancelled();
-  final process = await Process.start('powershell.exe', ['-Command', command]);
+  final directory = config.cwd?.trim() ?? '';
+  // Text inserted into the command itself is parsed as code. Viewer-provided
+  // values belong in the environment, where PowerShell treats them as data.
+  final process = await Process.start(
+    'powershell.exe',
+    ['-Command', command],
+    workingDirectory: directory.isEmpty ? null : directory,
+    environment: {'SHOWRUNNER_INPUT': config.input ?? ''},
+  );
   void abort() {
     process.kill();
   }
@@ -133,14 +146,27 @@ Future<Object?> _launchProcess(
   final workingDirectory = configuredDirectory.isEmpty
       ? File(path).absolute.parent.path
       : configuredDirectory;
+  // Bare names stay with `start`, which also resolves registered apps.
+  final executable =
+      path.toLowerCase().endsWith('.exe') && path.contains(RegExp(r'[\\/]'));
+  if (!executable &&
+      [path, ...args].any((value) => _shellSyntax.hasMatch(value))) {
+    throw ArgumentError(
+      'Shell characters are only supported with a full path to an .exe.',
+    );
+  }
   await Process.start(
-    'cmd.exe',
-    ['/c', 'start', 'ShowRunner Launch', path, ...args],
+    executable ? path : 'cmd.exe',
+    executable ? args : ['/c', 'start', 'ShowRunner Launch', path, ...args],
     workingDirectory: workingDirectory,
     mode: ProcessStartMode.detached,
   );
   return {'launched': true, 'path': path, 'args': args};
 }
+
+/// `cmd /c start` resolves documents and registered apps, but would execute
+/// these characters when they arrive through an interpolated argument.
+final _shellSyntax = RegExp(r'[&|<>^%"\r\n]');
 
 Future<bool> isProcessRunning(String application) async {
   if (!Platform.isWindows || application.trim().isEmpty) return false;

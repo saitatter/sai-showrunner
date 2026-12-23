@@ -20,6 +20,7 @@ Widget buildUpdatesWorkspace(BuildContext context, WorkspaceHostContext host) =>
       downloadDirectory: Directory(
         '${host.runtime.dataService.userDirectory.path}/updates',
       ),
+      dataDirectory: host.runtime.dataService.userDirectory,
       rollbackDirectory: Directory(
         '${host.runtime.dataService.userDirectory.path}/updates/rollback',
       ),

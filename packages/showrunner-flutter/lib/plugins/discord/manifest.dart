@@ -1,6 +1,8 @@
 import 'dart:convert';
 import 'dart:io';
 
+import '../../services/provider_http_policy.dart';
+import '../runtime/provider_operation_policy.dart';
 import '../../schema/data_input.dart';
 import '../../runtime/expression.dart';
 import 'resources.dart';
@@ -32,16 +34,11 @@ final class DiscordHttpTransport {
     if (uri.scheme != 'https' && uri.scheme != 'http') {
       throw ArgumentError('Discord webhook URL must use HTTP or HTTPS.');
     }
-    final client = HttpClient();
-    try {
+    return _sendDiscord((client) async {
       final request = await client.postUrl(uri);
       request.headers.contentType = ContentType.json;
-      request.write(jsonEncode(body));
-      final response = await request.close();
-      return await _readDiscordResponse(response);
-    } finally {
-      client.close(force: true);
-    }
+      return request..write(jsonEncode(body));
+    });
   }
 
   Future<RuntimeMap> requestWithFiles(
@@ -68,8 +65,7 @@ final class DiscordHttpTransport {
 
     final boundary =
         '----ShowRunnerDiscord${DateTime.now().microsecondsSinceEpoch}';
-    final client = HttpClient();
-    try {
+    return _sendDiscord((client) async {
       final request = await client.postUrl(uri);
       request.headers.set(
         HttpHeaders.contentTypeHeader,
@@ -88,13 +84,8 @@ final class DiscordHttpTransport {
         request.add(attachment.bytes);
         request.write('\r\n');
       }
-      request.write('--$boundary--\r\n');
-
-      final response = await request.close();
-      return await _readDiscordResponse(response);
-    } finally {
-      client.close(force: true);
-    }
+      return request..write('--$boundary--\r\n');
+    }, timeout: const Duration(minutes: 2));
   }
 }
 
@@ -117,17 +108,16 @@ String _attachmentName(String path) {
   return safeName.isEmpty ? 'attachment' : safeName;
 }
 
-Future<RuntimeMap> _readDiscordResponse(HttpClientResponse response) async {
-  final responseBody = await utf8.decoder.bind(response).join();
-  if (response.statusCode < 200 || response.statusCode >= 300) {
-    throw HttpException(
-      'Discord webhook failed (${response.statusCode}): $responseBody',
-    );
-  }
-  return {
-    'statusCode': response.statusCode,
-    if (responseBody.isNotEmpty) 'body': responseBody,
-  };
+Future<RuntimeMap> _sendDiscord(
+  Future<HttpClientRequest> Function(HttpClient client) open, {
+  Duration timeout = ProviderOperationPolicy.defaultRequestTimeout,
+}) async {
+  final (:statusCode, :text) = await sendProviderText(
+    label: 'Discord webhook',
+    open: open,
+    policy: ProviderOperationPolicy(requestTimeout: timeout),
+  );
+  return {'statusCode': statusCode, if (text.isNotEmpty) 'body': text};
 }
 
 const _messageSchema = DartDataInputSchema(

@@ -9,6 +9,7 @@ final class HttpRequestConfig {
     this.contentType,
     this.headers,
     this.body,
+    this.failOnHttpError = false,
   });
 
   factory HttpRequestConfig.fromRuntime(RuntimeMap value) => HttpRequestConfig(
@@ -18,6 +19,7 @@ final class HttpRequestConfig {
     contentType: _string(value['contentType']),
     headers: _string(value['headers']),
     body: _string(value['body']),
+    failOnHttpError: value['failOnHttpError'] == true,
   );
 
   final String? url;
@@ -26,6 +28,7 @@ final class HttpRequestConfig {
   final String? contentType;
   final String? headers;
   final String? body;
+  final bool failOnHttpError;
 
   RuntimeMap toRuntime() => {
     if (url != null) 'url': url,
@@ -34,6 +37,7 @@ final class HttpRequestConfig {
     if (contentType != null) 'contentType': contentType,
     if (headers != null) 'headers': headers,
     if (body != null) 'body': body,
+    if (failOnHttpError) 'failOnHttpError': true,
   };
 }
 

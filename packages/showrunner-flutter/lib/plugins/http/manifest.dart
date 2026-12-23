@@ -2,6 +2,8 @@ import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 
+import '../../services/provider_http_policy.dart';
+import '../runtime/provider_operation_policy.dart';
 import '../../schema/data_input.dart';
 import '../../runtime/expression.dart';
 import '../../services/plugin_event_hub.dart';
@@ -335,6 +337,12 @@ const _requestSchema = DartDataInputSchema(
       key: 'body',
       kind: DartDataInputKind.multilineText,
     ),
+    DartDataInputSchema(
+      label: 'Stop when the server reports an error',
+      key: 'failOnHttpError',
+      kind: DartDataInputKind.boolean,
+      defaultValue: false,
+    ),
   ],
 );
 
@@ -408,49 +416,82 @@ Future<Object?> _httpRequest(
       ? uri
       : _appendQuery(uri, query);
   final method = (config.method ?? 'GET').toUpperCase();
-  final client = HttpClient();
+  final token = context.cancellationToken;
+  token?.throwIfCancelled();
+  final scope = ProviderOperationScope();
+  void abort() => unawaited(scope.close());
+  token?.addListener(abort);
   try {
-    final request = await client.openUrl(method, requestUri);
-    final contentType = config.contentType;
-    final body = config.body;
-    if (body != null &&
-        body.isNotEmpty &&
-        contentType != null &&
-        contentType.isNotEmpty) {
-      request.headers.contentType = ContentType.parse(contentType);
-    }
-    final rawHeaders = config.headers;
-    if (rawHeaders != null && rawHeaders.isNotEmpty) {
-      try {
-        final decoded = jsonDecode(rawHeaders);
-        if (decoded is! Map) {
-          throw FormatException('HTTP headers must be a JSON object.');
-        }
-        for (final entry in decoded.entries) {
-          request.headers.add(entry.key.toString(), entry.value.toString());
-        }
-      } on FormatException {
-        rethrow;
-      }
-    }
-    if (body != null && body.isNotEmpty) {
-      request.write(body);
-    }
-    final response = await request.close();
-    final responseBody = await utf8.decoder.bind(response).join();
-    final responseContentType = response.headers.contentType?.mimeType;
-    if (responseContentType == 'application/json' ||
-        responseContentType == 'text/json') {
-      try {
-        return jsonDecode(responseBody);
-      } on FormatException {
-        return responseBody;
-      }
-    }
-    return responseBody;
+    return await runProviderHttp(
+      scope: scope,
+      policy: const ProviderOperationPolicy(),
+      send: (client) => _exchange(client, method, requestUri, config),
+    );
+  } catch (_) {
+    token?.throwIfCancelled();
+    rethrow;
   } finally {
-    client.close();
+    token?.removeListener(abort);
   }
+}
+
+Future<Object?> _exchange(
+  HttpClient client,
+  String method,
+  Uri requestUri,
+  HttpRequestConfig config,
+) async {
+  final request = await client.openUrl(method, requestUri);
+  final contentType = config.contentType;
+  final body = config.body;
+  if (body != null &&
+      body.isNotEmpty &&
+      contentType != null &&
+      contentType.isNotEmpty) {
+    request.headers.contentType = ContentType.parse(contentType);
+  }
+  final rawHeaders = config.headers;
+  if (rawHeaders != null && rawHeaders.isNotEmpty) {
+    try {
+      final decoded = jsonDecode(rawHeaders);
+      if (decoded is! Map) {
+        throw FormatException('HTTP headers must be a JSON object.');
+      }
+      for (final entry in decoded.entries) {
+        request.headers.add(entry.key.toString(), entry.value.toString());
+      }
+    } on FormatException {
+      rethrow;
+    }
+  }
+  if (body != null && body.isNotEmpty) {
+    request.write(body);
+  }
+  final response = await request.close();
+  final responseBody = await readProviderHttpText(
+    response,
+    const ProviderOperationPolicy(),
+  );
+  if (response.statusCode >= 400) {
+    if (config.failOnHttpError) {
+      throw HttpException('HTTP request failed (${response.statusCode}).');
+    }
+    ShowRunnerLogger.instance.warning(
+      'http',
+      'HTTP request returned an error status.',
+      details: {'statusCode': response.statusCode, 'host': requestUri.host},
+    );
+  }
+  final responseContentType = response.headers.contentType?.mimeType;
+  if (responseContentType == 'application/json' ||
+      responseContentType == 'text/json') {
+    try {
+      return jsonDecode(responseBody);
+    } on FormatException {
+      return responseBody;
+    }
+  }
+  return responseBody;
 }
 
 Uri _appendQuery(Uri uri, String rawQuery) {

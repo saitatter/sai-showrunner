@@ -1,7 +1,7 @@
 import 'dart:async';
 import 'dart:convert';
-import 'dart:io';
 
+import '../../services/provider_http_policy.dart';
 import '../../schema/data_input.dart';
 import '../../runtime/expression.dart';
 import '../../services/plugin_event_hub.dart';
@@ -34,21 +34,11 @@ final class DonorDriveHttpTransport {
             ...query.map((key, value) => MapEntry(key, '$value')),
           },
         );
-    final client = HttpClient();
-    try {
-      final response = await client
-          .getUrl(uri)
-          .then((request) => request.close());
-      final text = await utf8.decoder.bind(response).join();
-      if (response.statusCode < 200 || response.statusCode >= 300) {
-        throw HttpException(
-          'DonorDrive request failed (${response.statusCode}): $text',
-        );
-      }
-      return text.isEmpty ? null : jsonDecode(text);
-    } finally {
-      client.close(force: true);
-    }
+    final (:text, statusCode: _) = await sendProviderText(
+      label: 'DonorDrive request',
+      open: (client) => client.getUrl(uri),
+    );
+    return text.isEmpty ? null : jsonDecode(text);
   }
 }
 

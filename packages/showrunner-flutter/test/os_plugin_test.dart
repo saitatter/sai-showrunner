@@ -1,4 +1,7 @@
+import 'dart:io';
+
 import 'package:flutter_test/flutter_test.dart';
+import 'package:showrunner_flutter/runtime/expression.dart';
 import 'package:showrunner_flutter/components/data_inputs/data_input.dart';
 import 'package:showrunner_flutter/plugins/os/manifest.dart';
 import 'package:showrunner_flutter/plugins/os/contracts.dart';
@@ -35,6 +38,7 @@ void main() {
 
     expect(powershell.configSchema?.fields.map((field) => field.key), [
       'command',
+      'input',
       'cwd',
     ]);
     expect(
@@ -48,5 +52,36 @@ void main() {
       'ignoreIfRunning',
     ]);
     expect(launch.configSchema?.fields.last.defaultValue, isTrue);
+  });
+
+  test('PowerShell input is data and the working directory is used', () async {
+    final root = await Directory.systemTemp.createTemp('os-powershell-');
+    addTearDown(() => root.delete(recursive: true));
+    final result =
+        await createOsPlugin().actions
+                .firstWhere((action) => action.actionId.value == 'powershell')
+                .invokeFromRuntime({
+                  'command':
+                      r'Write-Output $env:SHOWRUNNER_INPUT; Write-Output (Get-Location).Path',
+                  'input': r"'; Write-Output $(1+1) #",
+                  'cwd': root.path,
+                }, EvaluationContext())
+            as Map;
+    final output = result['processOutput'] as String;
+    expect(output, contains(r"'; Write-Output $(1+1) #"));
+    expect(output, contains(root.uri.pathSegments.lastWhere((s) => s != '')));
+  }, skip: !Platform.isWindows);
+
+  test('shell characters cannot reach cmd through launch arguments', () async {
+    await expectLater(
+      createOsPlugin().actions
+          .firstWhere((action) => action.actionId.value == 'launch')
+          .invokeFromRuntime({
+            'application': 'showrunner-missing-app',
+            'args': ['x&echo injected'],
+            'ignoreIfRunning': false,
+          }, EvaluationContext()),
+      throwsArgumentError,
+    );
   });
 }

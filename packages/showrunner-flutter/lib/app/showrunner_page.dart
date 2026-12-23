@@ -195,7 +195,7 @@ class _ShowRunnerPageState extends State<ShowRunnerPage> with WindowListener {
     if (Platform.isWindows) {
       final tray = ShowRunnerTrayController(
         onShowRequested: _showWindow,
-        onExitRequested: () => _handleWindowClose(forceClose: true),
+        onExitRequested: _handleExit,
         onOpenWorkspace: _openDestination,
         onOpenLogsFolder: _openLogFolder,
       );
@@ -238,7 +238,7 @@ class _ShowRunnerPageState extends State<ShowRunnerPage> with WindowListener {
       onOpenDestination: _openDestination,
       onCloseWorkspace: _closeTab,
       onCloseOthers: _closeOtherTabs,
-      onExit: _handleWindowClose,
+      onExit: _handleExit,
       canUndo: () => _graphEditor.graph.canUndo,
       canRedo: () => _graphEditor.graph.canRedo,
       onUndo: () => _graphEditor.graph.undo(),
@@ -463,7 +463,7 @@ class _ShowRunnerPageState extends State<ShowRunnerPage> with WindowListener {
         ),
         support: WorkspaceSupportPorts(
           updateService: widget.updateService,
-          onRestartRequested: _handleUpdateRestart,
+          onRestartRequested: _handleExit,
         ),
         interfacePreferences: _interfacePreferences,
         commands: _commandRegistry,
