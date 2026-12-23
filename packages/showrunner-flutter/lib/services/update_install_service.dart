@@ -175,10 +175,14 @@ Future<String?> _preservedEntry(
     throw ArgumentError('User data must not share the install directory.');
   }
   if (!pathIsWithin(install, data)) return null;
-  return data
+  final entry = data
       .substring(install.length)
       .split(RegExp(r'[\\/]'))
       .firstWhere((segment) => segment.isNotEmpty);
+  if (entry.toLowerCase() == 'data') {
+    throw ArgumentError('User data must not share the application data.');
+  }
+  return entry;
 }
 
 List<String> _preserveArguments(String? preserved) => preserved == null

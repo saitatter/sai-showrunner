@@ -54,6 +54,12 @@ Name: "desktopicon"; Description: "{cm:CreateDesktopIcon}"; GroupDescription: "{
 [Files]
 Source: "{#BundleDir}\*"; DestDir: "{app}"; Flags: ignoreversion recursesubdirs createallsubdirs
 
+; In-app updates replace the bundle, so files added later are unknown to the
+; uninstall log. User data is never stored in these locations.
+[UninstallDelete]
+Type: filesandordirs; Name: "{app}\data"
+Type: files; Name: "{app}\*.dll"
+
 [Icons]
 Name: "{group}\ShowRunner"; Filename: "{app}\showrunner_flutter.exe"
 Name: "{group}\{cm:UninstallProgram,ShowRunner}"; Filename: "{uninstallexe}"

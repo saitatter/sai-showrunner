@@ -57,7 +57,15 @@ void main() {
       createHttpPlugin().actions.single.configSchema!.fields.map(
         (field) => field.key,
       ),
-      ['url', 'method', 'query', 'contentType', 'headers', 'body'],
+      [
+        'url',
+        'method',
+        'query',
+        'contentType',
+        'headers',
+        'body',
+        'failOnHttpError',
+      ],
     );
     expect(
       createRandomPlugin().actions.first.configSchema!.fields.map(

@@ -70,7 +70,20 @@ class _UpdateWorkspaceState extends State<UpdateWorkspace> {
     final directory = widget.rollbackDirectory;
     if (directory == null) return;
     final available = await File('${directory.path}/manifest.json').exists();
-    if (mounted) setState(() => _rollbackAvailable = available);
+    final failure = File('${directory.path}-error.txt');
+    String? message;
+    try {
+      if (await failure.exists()) message = await failure.readAsString();
+    } on FileSystemException {
+      message = 'See the update folder for details.';
+    }
+    if (!mounted) return;
+    setState(() {
+      _rollbackAvailable = available;
+      if (message != null) {
+        _downloadError ??= 'The last update was not installed. $message';
+      }
+    });
   }
 
   Future<void> _checkUpdate() async {
@@ -85,14 +98,7 @@ class _UpdateWorkspaceState extends State<UpdateWorkspace> {
 
   Future<void> _openRelease() async {
     final url = _updateInfo.downloadUrl;
-    if (url.isEmpty) return;
-    if (Platform.isWindows) {
-      await Process.start('cmd', ['/c', 'start', '', url]);
-    } else if (Platform.isMacOS) {
-      await Process.start('open', [url]);
-    } else if (Platform.isLinux) {
-      await Process.start('xdg-open', [url]);
-    }
+    if (url.isNotEmpty) await openSupportExternalUrl(Uri.parse(url));
   }
 
   Future<void> _downloadArtifact() async {
@@ -149,14 +155,14 @@ class _UpdateWorkspaceState extends State<UpdateWorkspace> {
       final executable = File(Platform.resolvedExecutable);
       final pending =
           await (widget.installService ?? const UpdateInstallService()).install(
-        artifact,
-        executable: executable,
-        installDirectory: executable.parent,
-        rollbackDirectory: rollbackDirectory,
-        dataDirectory: widget.dataDirectory,
-        backupVersion: _updateInfo.currentVersion,
-        newVersion: normalizeVersion(_updateInfo.latestVersion),
-      );
+            artifact,
+            executable: executable,
+            installDirectory: executable.parent,
+            rollbackDirectory: rollbackDirectory,
+            dataDirectory: widget.dataDirectory,
+            backupVersion: _updateInfo.currentVersion,
+            newVersion: normalizeVersion(_updateInfo.latestVersion),
+          );
       final restarted = await widget.onRestartRequested?.call() ?? true;
       if (!restarted) await pending.cancel();
       if (!restarted && mounted) {
@@ -191,12 +197,14 @@ class _UpdateWorkspaceState extends State<UpdateWorkspace> {
     });
     try {
       final executable = File(Platform.resolvedExecutable);
-      final pending = await (widget.installService ?? const UpdateInstallService()).rollback(
-        executable: executable,
-        installDirectory: executable.parent,
-        rollbackDirectory: directory,
-        dataDirectory: widget.dataDirectory,
-      );
+      final pending =
+          await (widget.installService ?? const UpdateInstallService())
+              .rollback(
+                executable: executable,
+                installDirectory: executable.parent,
+                rollbackDirectory: directory,
+                dataDirectory: widget.dataDirectory,
+              );
       final restarted = await widget.onRestartRequested?.call() ?? true;
       if (!restarted) await pending.cancel();
       if (!restarted && mounted) {
