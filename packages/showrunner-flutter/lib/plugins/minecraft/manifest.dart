@@ -44,7 +44,7 @@ DartPluginManifest createMinecraftPlugin({
       ActionSpec<MinecraftCommandConfig, RuntimeMap>(
         pluginId: PluginId('minecraft'),
         actionId: ActionId('mineCmd'),
-        displayName: 'Minecraft RCON Command',
+        displayName: 'Run Minecraft Command',
         configSchema: _commandSchema,
         configCodec: minecraftCommandConfigCodec,
         invoke: (config, context) => _sendRconCommand(

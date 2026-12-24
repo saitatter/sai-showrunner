@@ -1,5 +1,46 @@
 part of '../actions.dart';
 
+/// Every Twitch trigger, named after what happened on the channel.
+const _twitchTriggerNames = {
+  'chat': 'Chat Message Received',
+  'firstTimeChat': 'First-Time Chat Message Received',
+  'follow': 'Viewer Followed',
+  'subscription': 'Viewer Subscribed',
+  'giftedSub': 'Subscriptions Gifted',
+  'bits': 'Bits Cheered',
+  'redemption': 'Channel Points Redeemed',
+  'watchstreak': 'Watch Streak Shared',
+  'walkon': 'Viewer Walk-On',
+  'raid': 'Incoming Raid',
+  'raidOut': 'Outgoing Raid',
+  'raidStarted': 'Raid Started',
+  'raidCanceled': 'Raid Canceled',
+  'beforeRaid': 'Raid About to Start',
+  'hypeTrainStarted': 'Hype Train Started',
+  'hypeTrainLevelUp': 'Hype Train Progressed',
+  'hypeTrainEnded': 'Hype Train Ended',
+  'pollStarted': 'Poll Started',
+  'pollProgress': 'Poll Updated',
+  'pollEnded': 'Poll Ended',
+  'predictionStarted': 'Prediction Started',
+  'predictionProgress': 'Prediction Updated',
+  'predictionLocked': 'Prediction Locked',
+  'predictionSettled': 'Prediction Ended',
+  'shoutoutSent': 'Shoutout Sent',
+  'shoutoutReceived': 'Shoutout Received',
+  'adSchedule': 'Ad Schedule Updated',
+  'adStarted': 'Ad Break Started',
+  'adEnded': 'Ad Break Ended',
+  'ban': 'Viewer Banned',
+  'timeout': 'Viewer Timed Out',
+  'warningSent': 'Viewer Warned',
+  'warningAcknowledged': 'Warning Acknowledged',
+  'autoModMessageHeld': 'AutoMod Message Held',
+  'autoModMessageUpdated': 'AutoMod Message Updated',
+  'autoModSettingsUpdated': 'AutoMod Settings Updated',
+  'autoModTermsUpdated': 'AutoMod Terms Updated',
+};
+
 DartTriggerContract _twitchTrigger(
   String eventId,
   DartPluginEventHub? eventHub,
@@ -9,7 +50,7 @@ DartTriggerContract _twitchTrigger(
       return TriggerSpec<ChatTriggerFilter, TwitchChatMessageEvent>(
         pluginId: PluginId('twitch'),
         triggerId: TriggerId(eventId),
-        displayName: 'Chat Message',
+        displayName: _twitchTriggerNames[eventId]!,
         configSchema: _twitchObject('Chat filter', [
           DartDataInputSchema(
             label: 'Command',
@@ -62,7 +103,6 @@ DartTriggerContract _twitchTrigger(
     case 'firstTimeChat':
       return _emptyTwitchTrigger(
         eventId,
-        eventId,
         eventHub,
         _chatEventSchema,
         TwitchChatMessageEvent.fromRuntime,
@@ -70,7 +110,6 @@ DartTriggerContract _twitchTrigger(
     case 'ban':
       return _emptyTwitchTrigger(
         eventId,
-        'Viewer Banned',
         eventHub,
         _viewerEventSchema,
         TwitchViewerEvent.fromRuntime,
@@ -78,14 +117,12 @@ DartTriggerContract _twitchTrigger(
     case 'timeout':
       return _emptyTwitchTrigger(
         eventId,
-        'Viewer Timed Out',
         eventHub,
         _viewerEventSchema,
         TwitchViewerEvent.fromRuntime,
       );
     case 'bits':
       return _emptyTwitchTrigger(
-        eventId,
         eventId,
         eventHub,
         _bitsEventSchema,
@@ -94,7 +131,6 @@ DartTriggerContract _twitchTrigger(
     case 'subscription':
       return _emptyTwitchTrigger(
         eventId,
-        eventId,
         eventHub,
         _subscriptionEventSchema,
         TwitchSubscriptionEvent.fromRuntime,
@@ -102,14 +138,12 @@ DartTriggerContract _twitchTrigger(
     case 'giftedSub':
       return _emptyTwitchTrigger(
         eventId,
-        eventId,
         eventHub,
         _giftedSubscriptionEventSchema,
         TwitchGiftedSubscriptionEvent.fromRuntime,
       );
     case 'follow':
       return _emptyTwitchTrigger(
-        eventId,
         eventId,
         eventHub,
         _viewerEventSchema,
@@ -123,7 +157,6 @@ DartTriggerContract _twitchTrigger(
     case 'autoModTermsUpdated':
       return _emptyTwitchTrigger(
         eventId,
-        eventId,
         eventHub,
         _moderationEventSchema,
         TwitchModerationEvent.fromRuntime,
@@ -132,7 +165,7 @@ DartTriggerContract _twitchTrigger(
       return TriggerSpec<TwitchRedemptionTriggerConfig, TwitchRedemptionEvent>(
         pluginId: PluginId('twitch'),
         triggerId: TriggerId(eventId),
-        displayName: eventId,
+        displayName: _twitchTriggerNames[eventId]!,
         listen: () => _twitchEventStream(
           eventHub,
           eventId,
@@ -151,7 +184,6 @@ DartTriggerContract _twitchTrigger(
     case 'predictionSettled':
       return _emptyTwitchTrigger(
         eventId,
-        eventId,
         eventHub,
         _predictionEventSchema,
         TwitchPredictionEvent.fromRuntime,
@@ -161,7 +193,6 @@ DartTriggerContract _twitchTrigger(
     case 'pollEnded':
       return _emptyTwitchTrigger(
         eventId,
-        eventId,
         eventHub,
         _pollEventSchema,
         TwitchPollEvent.fromRuntime,
@@ -169,7 +200,6 @@ DartTriggerContract _twitchTrigger(
     case 'raid':
     case 'raidOut':
       return _emptyTwitchTrigger(
-        eventId,
         eventId,
         eventHub,
         _raidEventSchema,
@@ -179,7 +209,6 @@ DartTriggerContract _twitchTrigger(
     case 'raidCanceled':
       return _emptyTwitchTrigger(
         eventId,
-        eventId,
         eventHub,
         _eventTypeSchema,
         TwitchEventTypeEvent.fromRuntime,
@@ -188,14 +217,12 @@ DartTriggerContract _twitchTrigger(
     case 'shoutoutReceived':
       return _emptyTwitchTrigger(
         eventId,
-        eventId,
         eventHub,
         _viewerEventSchema,
         TwitchViewerEvent.fromRuntime,
       );
     default:
       return _emptyTwitchTrigger(
-        eventId,
         eventId,
         eventHub,
         _twitchEventSchemas[eventId] ?? _eventTypeSchema,
@@ -206,14 +233,13 @@ DartTriggerContract _twitchTrigger(
 
 TriggerSpec<TwitchEmptyConfig, T> _emptyTwitchTrigger<T>(
   String eventId,
-  String displayName,
   DartPluginEventHub? eventHub,
   DartDataInputSchema schema,
   T Function(RuntimeMap) decode,
 ) => TriggerSpec<TwitchEmptyConfig, T>(
   pluginId: PluginId('twitch'),
   triggerId: TriggerId(eventId),
-  displayName: displayName,
+  displayName: _twitchTriggerNames[eventId]!,
   listen: () => _twitchEventStream(eventHub, eventId, decode),
   eventSchema: schema,
   eventDecoder: decode,

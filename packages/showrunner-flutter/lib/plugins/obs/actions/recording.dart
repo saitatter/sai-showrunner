@@ -4,7 +4,7 @@ List<DartActionContract> _obsRecordingActions(ObsTransport transport) => [
   ActionSpec<ObsToggleConfig, RuntimeMap>(
     pluginId: PluginId('obs'),
     actionId: ActionId('recordingStartStop'),
-    displayName: 'Recording Start/Stop',
+    displayName: 'Start or Stop Recording',
     configSchema: _recordingConfigSchema,
     configCodec: obsToggleConfigCodec('recording'),
     invoke: (config, context) async => _toggle(
@@ -18,7 +18,7 @@ List<DartActionContract> _obsRecordingActions(ObsTransport transport) => [
   ActionSpec<ObsToggleConfig, RuntimeMap>(
     pluginId: PluginId('obs'),
     actionId: ActionId('pauseResumeRecord'),
-    displayName: 'Pause/Resume Recording',
+    displayName: 'Pause or Resume Recording',
     configSchema: _toggleConfigSchema(
       label: 'recording pause',
       key: 'paused',
@@ -36,7 +36,7 @@ List<DartActionContract> _obsRecordingActions(ObsTransport transport) => [
   ActionSpec<ObsToggleConfig, RuntimeMap>(
     pluginId: PluginId('obs'),
     actionId: ActionId('replayBufferStartStop'),
-    displayName: 'Replay Buffer Start/Stop',
+    displayName: 'Start or Stop Replay Buffer',
     configSchema: _replayBufferConfigSchema,
     configCodec: obsToggleConfigCodec('replayBuffer'),
     invoke: (config, context) async => _toggle(
@@ -58,7 +58,7 @@ List<DartActionContract> _obsRecordingActions(ObsTransport transport) => [
   ActionSpec<ObsChapterMarkerConfig, RuntimeMap>(
     pluginId: PluginId('obs'),
     actionId: ActionId('chapterMarker'),
-    displayName: 'Chapter Marker',
+    displayName: 'Add Recording Chapter',
     configSchema: _chapterConfigSchema,
     configCodec: obsChapterMarkerConfigCodec,
     invoke: (config, context) => transport.call('CreateRecordChapter', {
@@ -68,7 +68,7 @@ List<DartActionContract> _obsRecordingActions(ObsTransport transport) => [
   ActionSpec<ObsScreenshotConfig, RuntimeMap>(
     pluginId: PluginId('obs'),
     actionId: ActionId('screenshot'),
-    displayName: 'Screenshot Source',
+    displayName: 'Save Source Screenshot',
     configSchema: _screenshotConfigSchema,
     configCodec: obsScreenshotConfigCodec,
     invoke: (config, context) async {

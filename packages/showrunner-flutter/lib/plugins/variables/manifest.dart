@@ -301,7 +301,7 @@ DartPluginManifest createVariablesPlugin({
       ActionSpec<VariableOffsetConfig, RuntimeMap>(
         pluginId: PluginId('variables'),
         actionId: ActionId('offset'),
-        displayName: 'Offset Variable',
+        displayName: 'Add to Variable',
         resultSchema: _offsetVariableResult,
         configSchema: _offsetVariableSchema,
         configCodec: variableOffsetConfigCodec,
@@ -382,7 +382,7 @@ DartPluginManifest createVariablesPlugin({
       ActionSpec<ViewerVariableOffsetConfig, RuntimeMap>(
         pluginId: PluginId('variables'),
         actionId: ActionId('offsetViewerVar'),
-        displayName: 'Offset Viewer Variable',
+        displayName: 'Add to Viewer Variable',
         resultSchema: _viewerVariableResult,
         configSchema: _viewerOffsetSchema,
         configCodec: viewerVariableOffsetConfigCodec,

@@ -412,7 +412,7 @@ DartPluginManifest createWyzePlugin(WyzeTransport transport) =>
         ActionSpec<WyzeActionConfig, Object?>(
           pluginId: PluginId('wyze'),
           actionId: ActionId('login'),
-          displayName: 'Login',
+          displayName: 'Log In to Wyze',
           configSchema: _loginSchema,
           configCodec: wyzeActionConfigCodec,
           invoke: (config, context) => _login(transport, config),

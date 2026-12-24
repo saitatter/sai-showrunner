@@ -379,7 +379,7 @@ DartPluginManifest createHttpPlugin({
       ActionSpec<HttpRequestConfig, Object?>(
         pluginId: PluginId('http'),
         actionId: ActionId('request'),
-        displayName: 'HTTP Request',
+        displayName: 'Send HTTP Request',
         invoke: _httpRequest,
         configSchema: _requestSchema,
         configCodec: httpRequestConfigCodec,
@@ -391,7 +391,7 @@ DartPluginManifest createHttpPlugin({
             TriggerSpec<HttpEndpointConfig, RuntimeMap>(
               pluginId: PluginId('http'),
               triggerId: TriggerId('endpoint'),
-              displayName: 'HTTP Endpoint',
+              displayName: 'HTTP Request Received',
               listen: () => endpointStream ?? const Stream.empty(),
               listenForConfig: endpointService?.register,
               configSchema: _endpointSchema,

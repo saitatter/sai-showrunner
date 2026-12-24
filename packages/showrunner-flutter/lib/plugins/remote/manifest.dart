@@ -151,7 +151,7 @@ DartPluginManifest createRemotePlugin({
           TriggerSpec<RemoteButtonTriggerConfig, RuntimeMap>(
             pluginId: PluginId('remote'),
             triggerId: TriggerId('button'),
-            displayName: 'Remote Button',
+            displayName: 'Remote Button Pressed',
             configSchema: _buttonSchema,
             configCodec: remoteButtonTriggerConfigCodec,
             listen: () => eventHub.stream('remoteButton'),

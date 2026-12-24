@@ -2193,15 +2193,15 @@
           "missing": [],
           "extra": [
             "chat",
-            "predictionProgress",
             "pollProgress",
+            "predictionProgress",
+            "shoutoutReceived",
             "warningSent",
             "warningAcknowledged",
             "autoModMessageHeld",
             "autoModMessageUpdated",
             "autoModSettingsUpdated",
-            "autoModTermsUpdated",
-            "shoutoutReceived"
+            "autoModTermsUpdated"
           ],
           "relocated": [],
           "status": "improved"

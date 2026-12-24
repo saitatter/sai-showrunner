@@ -33,7 +33,7 @@ List<DartActionContract> _obsBrowserActions(ObsTransport transport) => [
   ActionSpec<ObsSourceNameConfig, RuntimeMap>(
     pluginId: PluginId('obs'),
     actionId: ActionId('refreshBrowser'),
-    displayName: 'Refresh Browser',
+    displayName: 'Refresh Browser Source',
     configSchema: _refreshBrowserConfigSchema,
     configCodec: obsSourceNameConfigCodec,
     invoke: (config, context) => transport.call('PressInputPropertiesButton', {
@@ -44,7 +44,7 @@ List<DartActionContract> _obsBrowserActions(ObsTransport transport) => [
   ActionSpec<ObsNamedUrlConfig, RuntimeMap>(
     pluginId: PluginId('obs'),
     actionId: ActionId('setBrowserURL'),
-    displayName: 'Set Browser URL',
+    displayName: 'Set Browser Source URL',
     configSchema: _setBrowserUrlConfigSchema,
     configCodec: obsNamedUrlConfigCodec,
     invoke: (config, context) => transport.call('SetInputSettings', {

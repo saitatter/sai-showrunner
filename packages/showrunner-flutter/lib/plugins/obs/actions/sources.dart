@@ -4,7 +4,7 @@ List<DartActionContract> _obsSourceActions(ObsTransport transport) => [
   ActionSpec<ObsSourceVisibilityConfig, RuntimeMap>(
     pluginId: PluginId('obs'),
     actionId: ActionId('source'),
-    displayName: 'Source Visibility',
+    displayName: 'Show or Hide Source',
     configSchema: _sourceVisibilityConfigSchema,
     configCodec: obsSourceVisibilityConfigCodec,
     invoke: (config, context) async {
@@ -29,7 +29,7 @@ List<DartActionContract> _obsSourceActions(ObsTransport transport) => [
   ActionSpec<ObsSourceNameConfig, RuntimeMap>(
     pluginId: PluginId('obs'),
     actionId: ActionId('getInputSettings'),
-    displayName: 'Get Input Settings',
+    displayName: 'Get Source Settings',
     configSchema: const DartDataInputSchema(
       label: 'Input settings query',
       kind: DartDataInputKind.object,
@@ -49,7 +49,7 @@ List<DartActionContract> _obsSourceActions(ObsTransport transport) => [
   ActionSpec<ObsInputSettingsConfig, RuntimeMap>(
     pluginId: PluginId('obs'),
     actionId: ActionId('setInputSettings'),
-    displayName: 'Set Input Settings',
+    displayName: 'Set Source Settings',
     configSchema: const DartDataInputSchema(
       label: 'Input settings',
       kind: DartDataInputKind.object,
@@ -77,7 +77,7 @@ List<DartActionContract> _obsSourceActions(ObsTransport transport) => [
   ActionSpec<ObsFilterConfig, RuntimeMap>(
     pluginId: PluginId('obs'),
     actionId: ActionId('filter'),
-    displayName: 'Filter Visibility',
+    displayName: 'Turn Filter On or Off',
     configSchema: _filterConfigSchema,
     configCodec: obsFilterConfigCodec,
     invoke: (config, context) async {
@@ -113,7 +113,7 @@ List<DartActionContract> _obsSourceActions(ObsTransport transport) => [
   ActionSpec<ObsMediaActionConfig, RuntimeMap>(
     pluginId: PluginId('obs'),
     actionId: ActionId('mediaAction'),
-    displayName: 'Media Controls',
+    displayName: 'Control Media Source',
     configSchema: _mediaActionConfigSchema,
     configCodec: obsMediaActionConfigCodec,
     invoke: (config, context) => transport.call('TriggerMediaInputAction', {
@@ -124,7 +124,7 @@ List<DartActionContract> _obsSourceActions(ObsTransport transport) => [
   ActionSpec<ObsPlayMediaConfig, Object?>(
     pluginId: PluginId('obs'),
     actionId: ActionId('playMedia'),
-    displayName: 'Play Media',
+    displayName: 'Play Media Source',
     configSchema: _playMediaConfigSchema,
     configCodec: obsPlayMediaConfigCodec,
     invoke: (config, context) async {
@@ -170,7 +170,7 @@ List<DartActionContract> _obsSourceActions(ObsTransport transport) => [
   ActionSpec<ObsImageConfig, RuntimeMap>(
     pluginId: PluginId('obs'),
     actionId: ActionId('setImage'),
-    displayName: 'Set Image Source',
+    displayName: 'Set Image Source File',
     configSchema: _setImageConfigSchema,
     configCodec: obsImageConfigCodec,
     invoke: (config, context) => transport.call('SetInputSettings', {
@@ -181,7 +181,7 @@ List<DartActionContract> _obsSourceActions(ObsTransport transport) => [
   ActionSpec<ObsTransformConfig, RuntimeMap>(
     pluginId: PluginId('obs'),
     actionId: ActionId('transform'),
-    displayName: 'Source Transform',
+    displayName: 'Set Source Transform',
     configSchema: _transformConfigSchema,
     configCodec: obsTransformConfigCodec,
     invoke: (config, context) => transport.call('SetSceneItemTransform', {

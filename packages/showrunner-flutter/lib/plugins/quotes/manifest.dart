@@ -112,7 +112,7 @@ DartPluginManifest createQuotesPlugin({
       ActionSpec<RuntimeMap, RuntimeMap>(
         pluginId: const PluginId('quotes'),
         actionId: const ActionId('randomQuote'),
-        displayName: 'Random Quote',
+        displayName: 'Get Random Quote',
         configSchema: _emptyQuoteSchema,
         invoke: (_, _) async {
           final all = await storage.getAll(namespace: _quotesNamespace);

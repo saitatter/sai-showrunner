@@ -157,7 +157,7 @@ DartPluginManifest createDiscordPlugin({
     ActionSpec<DiscordMessageConfig, RuntimeMap>(
       pluginId: PluginId('discord'),
       actionId: ActionId('discordMessage'),
-      displayName: 'Discord Message',
+      displayName: 'Send Discord Message',
       configSchema: _messageSchema,
       configCodec: discordMessageConfigCodec,
       invoke: (config, context) => _sendDiscordMessage(

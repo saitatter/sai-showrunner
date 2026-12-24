@@ -164,7 +164,7 @@ DartPluginManifest createSoundPlugin({
       ActionSpec<TtsActionConfig, RuntimeMap>(
         pluginId: PluginId('sound'),
         actionId: ActionId('speakTTS'),
-        displayName: 'Speak Text-to-Speech',
+        displayName: 'Speak Text (TTS)',
         configSchema: _speakTtsSchema,
         configCodec: ttsActionConfigCodec,
         invoke: (config, context) => _speakTTS(
@@ -180,7 +180,7 @@ DartPluginManifest createSoundPlugin({
       ActionSpec<TtsActionConfig, RuntimeMap>(
         pluginId: PluginId('sound'),
         actionId: ActionId('tts'),
-        displayName: 'Text to Speech',
+        displayName: 'Speak Text (TTS)',
         configSchema: _speakTtsSchema,
         configCodec: ttsActionConfigCodec,
         invoke: (config, context) => _speakTTS(

@@ -31,7 +31,7 @@ DartPluginManifest createSpellcastPlugin({DartPluginEventHub? eventHub}) {
       TriggerSpec<SpellcastHookConfig, SpellcastHookEvent>(
         pluginId: PluginId('spellcast'),
         triggerId: TriggerId('spellHook'),
-        displayName: 'Spellcast Spell',
+        displayName: 'Spell Cast by Viewer',
         configSchema: const DartDataInputSchema(
           label: 'Spell resource',
           kind: DartDataInputKind.resource,

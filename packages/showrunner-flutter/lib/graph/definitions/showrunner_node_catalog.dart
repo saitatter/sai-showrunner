@@ -42,9 +42,22 @@ enum AutomationNodeCategory {
   }
 }
 
-/// `variables/set` runs the same action as `variables/setVariable`; documents
-/// may use either, but offering both would only show the same entry twice.
-final hiddenNodeTypes = {actionNodeType('variables', 'set')};
+/// Actions that repeat another one under a second id. Documents may use either,
+/// but offering both would only show the same entry twice.
+final hiddenNodeTypes = {
+  for (final (plugin, action) in const [
+    ('ShowRunner', 'cancelQueueItem'),
+    ('obs', 'refreshBrowser'),
+    ('obs', 'setBrowserURL'),
+    ('os', 'launchProcess'),
+    ('philips-hue', 'recallScene'),
+    ('sound', 'speakTTS'),
+    ('twinkly', 'movie'),
+    ('twitch', 'annoucement'),
+    ('variables', 'set'),
+  ])
+    actionNodeType(plugin, action),
+};
 
 /// One operation of a multi-purpose data action, offered as its own node.
 final class DataOperation {

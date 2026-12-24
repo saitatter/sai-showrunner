@@ -219,7 +219,7 @@ List<DartActionContract> createShowRunnerDataActions() => [
   ActionSpec<RuntimeMap, RuntimeMap>(
     pluginId: const PluginId('ShowRunner'),
     actionId: const ActionId('stringOp'),
-    displayName: 'String Operation',
+    displayName: 'Text Operation',
     configSchema: _stringOpSchema,
     resultSchema: _stringOpResult,
     invoke: (config, _) => _runStringOp(config),

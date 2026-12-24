@@ -4,7 +4,7 @@ List<DartActionContract> _obsStreamingActions(ObsTransport transport) => [
   ActionSpec<ObsHotkeyConfig, RuntimeMap>(
     pluginId: PluginId('obs'),
     actionId: ActionId('hotkey'),
-    displayName: 'Hotkey',
+    displayName: 'Trigger OBS Hotkey',
     configSchema: const DartDataInputSchema(
       label: 'Hotkey configuration',
       kind: DartDataInputKind.object,
@@ -23,7 +23,7 @@ List<DartActionContract> _obsStreamingActions(ObsTransport transport) => [
   ActionSpec<ObsToggleConfig, RuntimeMap>(
     pluginId: PluginId('obs'),
     actionId: ActionId('streamStartStop'),
-    displayName: 'Stream Start/Stop',
+    displayName: 'Start or Stop Stream',
     configSchema: _streamConfigSchema,
     configCodec: obsToggleConfigCodec('streaming'),
     invoke: (config, context) async => _toggle(
@@ -37,7 +37,7 @@ List<DartActionContract> _obsStreamingActions(ObsTransport transport) => [
   ActionSpec<ObsToggleConfig, RuntimeMap>(
     pluginId: PluginId('obs'),
     actionId: ActionId('virtualCamStartStop'),
-    displayName: 'Virtual Cam Start/Stop',
+    displayName: 'Start or Stop Virtual Camera',
     configSchema: _virtualCamConfigSchema,
     configCodec: obsToggleConfigCodec('virtualCam'),
     invoke: (config, context) async => _toggle(
@@ -51,7 +51,7 @@ List<DartActionContract> _obsStreamingActions(ObsTransport transport) => [
   ActionSpec<ObsStudioModeConfig, RuntimeMap>(
     pluginId: PluginId('obs'),
     actionId: ActionId('toggleStudioMode'),
-    displayName: 'Toggle Studio Mode',
+    displayName: 'Turn Studio Mode On or Off',
     configSchema: _studioModeConfigSchema,
     configCodec: obsStudioModeConfigCodec,
     invoke: (config, context) async {
@@ -70,7 +70,7 @@ List<DartActionContract> _obsStreamingActions(ObsTransport transport) => [
   ActionSpec<ObsEmptyConfig, RuntimeMap>(
     pluginId: PluginId('obs'),
     actionId: ActionId('triggerStudioModeTransition'),
-    displayName: 'Trigger Studio Mode Transition',
+    displayName: 'Transition Preview to Program',
     configSchema: _emptyConfigSchema,
     configCodec: obsEmptyConfigCodec,
     invoke: (config, context) =>

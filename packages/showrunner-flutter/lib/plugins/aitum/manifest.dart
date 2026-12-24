@@ -66,7 +66,7 @@ DartPluginManifest createAitumPlugin(
     ActionSpec<AitumToggleConfig, RuntimeMap>(
       pluginId: PluginId('aitum'),
       actionId: ActionId('verticalStreamStartStop'),
-      displayName: 'Vertical Stream Start/Stop',
+      displayName: 'Start or Stop Vertical Stream',
       configSchema: _toggleSchema,
       configCodec: aitumToggleConfigCodec,
       invoke: (config, context) => _toggle(transport, config.mode, 'streaming'),
@@ -74,7 +74,7 @@ DartPluginManifest createAitumPlugin(
     ActionSpec<AitumToggleConfig, RuntimeMap>(
       pluginId: PluginId('aitum'),
       actionId: ActionId('verticalRecordingStartStop'),
-      displayName: 'Vertical Recording Start/Stop',
+      displayName: 'Start or Stop Vertical Recording',
       configSchema: _toggleSchema,
       configCodec: aitumToggleConfigCodec,
       invoke: (config, context) => _toggle(transport, config.mode, 'recording'),
@@ -82,7 +82,7 @@ DartPluginManifest createAitumPlugin(
     ActionSpec<AitumToggleConfig, RuntimeMap>(
       pluginId: PluginId('aitum'),
       actionId: ActionId('verticalBacktrackStartStop'),
-      displayName: 'Vertical Backtrack Start/Stop',
+      displayName: 'Start or Stop Vertical Backtrack',
       configSchema: _toggleSchema,
       configCodec: aitumToggleConfigCodec,
       invoke: (config, context) => _toggle(transport, config.mode, 'backtrack'),
@@ -90,14 +90,14 @@ DartPluginManifest createAitumPlugin(
     ActionSpec<AitumEmptyConfig, RuntimeMap>(
       pluginId: PluginId('aitum'),
       actionId: ActionId('saveBacktrack'),
-      displayName: 'Save Backtrack',
+      displayName: 'Save Vertical Backtrack',
       configCodec: aitumEmptyConfigCodec,
       invoke: (config, context) => _call(transport, 'save_backtrack', {}),
     ),
     ActionSpec<AitumChapterConfig, RuntimeMap>(
       pluginId: PluginId('aitum'),
       actionId: ActionId('verticalChapterMarker'),
-      displayName: 'Vertical Chapter Marker',
+      displayName: 'Add Vertical Recording Chapter',
       configSchema: _chapterSchema,
       configCodec: aitumChapterConfigCodec,
       invoke: (config, context) =>

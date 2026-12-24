@@ -38,7 +38,7 @@ List<DartActionContract> _obsSceneActions(
   ActionSpec<ObsEmptyConfig, Object?>(
     pluginId: PluginId('obs'),
     actionId: ActionId('prevScene'),
-    displayName: 'Previous Scene',
+    displayName: 'Return to Previous Scene',
     configSchema: _emptyConfigSchema,
     configCodec: obsEmptyConfigCodec,
     invoke: (config, context) async {

@@ -268,7 +268,7 @@ DartPluginManifest createDonorDrivePlugin(
           TriggerSpec<DonorDriveDonationTriggerConfig, RuntimeMap>(
             pluginId: PluginId('donordrive'),
             triggerId: TriggerId('donation'),
-            displayName: 'DonorDrive Donation',
+            displayName: 'Donation Received',
             configSchema: _donationSchema,
             configCodec: donorDriveDonationTriggerConfigCodec,
             listen: () => (runtime?.eventHub ?? eventHub)!.stream('donation'),
@@ -277,7 +277,7 @@ DartPluginManifest createDonorDrivePlugin(
           TriggerSpec<DonorDriveIdTriggerConfig, RuntimeMap>(
             pluginId: PluginId('donordrive'),
             triggerId: TriggerId('incentive'),
-            displayName: 'DonorDrive Incentive',
+            displayName: 'Incentive Claimed',
             configSchema: _incentiveSchema,
             configCodec: donorDriveIncentiveTriggerConfigCodec,
             listen: () => (runtime?.eventHub ?? eventHub)!.stream('incentive'),
@@ -288,7 +288,7 @@ DartPluginManifest createDonorDrivePlugin(
           TriggerSpec<DonorDriveIdTriggerConfig, RuntimeMap>(
             pluginId: PluginId('donordrive'),
             triggerId: TriggerId('milestone'),
-            displayName: 'DonorDrive Milestone',
+            displayName: 'Milestone Reached',
             configSchema: _milestoneSchema,
             configCodec: donorDriveMilestoneTriggerConfigCodec,
             listen: () => (runtime?.eventHub ?? eventHub)!.stream('milestone'),

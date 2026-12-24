@@ -580,7 +580,7 @@ List<DartTriggerContract> _obsTriggers(DartPluginEventHub? eventHub) {
     ),
     obsEventTrigger(
       id: 'recordStateChanged',
-      displayName: 'Record State Changed',
+      displayName: 'Recording State Changed',
       eventType: 'RecordStateChanged',
       configSchema: outputActiveFilterSchema,
       extraMatch: matchesOptionalOutputActive,

@@ -4,7 +4,7 @@ List<DartActionContract> _twitchStreamActions(TwitchTransport transport) => [
   ActionSpec<TwitchStreamMarkerConfig, RuntimeMap>(
     pluginId: PluginId('twitch'),
     actionId: ActionId('streamMarker'),
-    displayName: 'Place Stream Marker',
+    displayName: 'Create Stream Marker',
     configSchema: _markerSchema,
     configCodec: twitchStreamMarkerConfigCodec,
     invoke: (config, context) =>

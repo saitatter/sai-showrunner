@@ -68,7 +68,7 @@ DartPluginManifest createOsPlugin() => DartPluginManifest(
     ActionSpec<OsPowerShellConfig, Object?>(
       pluginId: PluginId('os'),
       actionId: ActionId('powershell'),
-      displayName: 'PowerShell Command',
+      displayName: 'Run PowerShell Command',
       invoke: _runPowershell,
       configSchema: _powerShellConfigSchema,
       configCodec: osPowerShellConfigCodec,
@@ -76,7 +76,7 @@ DartPluginManifest createOsPlugin() => DartPluginManifest(
     ActionSpec<OsLaunchProcessConfig, Object?>(
       pluginId: PluginId('os'),
       actionId: ActionId('launchProcess'),
-      displayName: 'Launch Process',
+      displayName: 'Launch App',
       invoke: _launchProcess,
       configSchema: _launchConfigSchema,
       configCodec: osLaunchProcessConfigCodec,
