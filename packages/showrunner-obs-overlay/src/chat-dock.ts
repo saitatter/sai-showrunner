@@ -40,22 +40,24 @@ function selectFailed(targets: string[]) {
 const profileDialog = document.createElement("dialog")
 profileDialog.setAttribute("aria-label", "User profile")
 document.body.append(profileDialog)
-function publicProfileImage(url: string | undefined, cssClass: string, title: string) {
+function publicProfileImage(url: string | undefined, cssClass: string, title: string, fallback = "") {
   try {
     const parsed = new URL(url ?? "")
     if (parsed.protocol !== "https:" || parsed.username || parsed.password ||
         (parsed.port && parsed.port !== "443") ||
         !["static-cdn.jtvnw.net", "yt3.ggpht.com", "yt4.ggpht.com", "yt3.googleusercontent.com", "kick.com", "files.kick.com"].includes(parsed.hostname)) return
     const image = document.createElement("img"); image.src = parsed.href; image.className = cssClass; image.alt = title; image.title = title; image.referrerPolicy = "no-referrer"
-    image.addEventListener("error", () => image.replaceWith(document.createTextNode(cssClass === "badge" ? "?" : "")), {once:true})
+    image.addEventListener("error", () => image.replaceWith(document.createTextNode(fallback)), {once:true})
     return image
   } catch { return }
 }
+// Escaped, so that no editor or tool can replace them with question marks.
+const roleGlyphs: Record<string, string> = {broadcaster:"\u{1F4E2}", moderator:"\u{1F6E1}\uFE0F", vip:"\u{1F48E}", subscriber:"\u2605", founder:"\u2605", bot:"\u{1F916}"}
 function appendProfileBadges(parent: HTMLElement, profile?: UserProfile) {
   for (const badge of profile?.badges ?? []) {
     const wrapper = document.createElement("span"); wrapper.className = "role-badge"; wrapper.title = badge.title
-    const image = publicProfileImage(badge.imageUrl, "badge", badge.title)
-    wrapper.append(image ?? document.createTextNode(({broadcaster:"?",moderator:"?",vip:"?",subscriber:"?",bot:"?"} as Record<string,string>)[badge.role] ?? "?"))
+    const glyph = roleGlyphs[badge.role] ?? "\u2713"
+    wrapper.append(publicProfileImage(badge.imageUrl, "badge", badge.title, glyph) ?? document.createTextNode(glyph))
     parent.append(wrapper)
   }
 }
