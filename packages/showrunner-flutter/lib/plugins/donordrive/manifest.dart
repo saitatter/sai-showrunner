@@ -78,7 +78,7 @@ final class DonorDriveRuntime {
     } catch (error) {
       if (_failing) return;
       _failing = true;
-      ShowRunnerLogger.instance.warning(
+      StructuredLogger.instance.warning(
         'donordrive',
         'DonorDrive is unavailable; polling continues.',
         details: {'errorType': error.runtimeType.toString()},

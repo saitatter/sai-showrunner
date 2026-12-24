@@ -1,8 +1,8 @@
 import 'package:sqlite_async/native.dart';
 import 'package:sqlite_async/sqlite_async.dart';
 
-final class ShowrunnerSqliteOpenFactory extends NativeSqliteOpenFactory {
-  ShowrunnerSqliteOpenFactory(String path)
+final class AppSqliteOpenFactory extends NativeSqliteOpenFactory {
+  AppSqliteOpenFactory(String path)
     : super(
         path: path,
         sqliteOptions: const SqliteOptions(

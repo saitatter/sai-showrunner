@@ -8,7 +8,7 @@ void main() {
   test('loads account, channel, and live stream information', () async {
     final directory = await Directory.systemTemp.createTemp('twitch-channel-');
     addTearDown(() => directory.delete(recursive: true));
-    final dataService = ShowRunnerDataService(directory);
+    final dataService = DataService(directory);
     await dataService.savePluginSettings('twitch', {
       'accessToken': 'token',
       'clientId': 'client',
@@ -74,7 +74,7 @@ void main() {
     addTearDown(() => directory.delete(recursive: true));
     var called = false;
     final service = TwitchChannelInfoService(
-      dataService: ShowRunnerDataService(directory),
+      dataService: DataService(directory),
       request: (method, path, query, body) async {
         called = true;
         return <String, dynamic>{};

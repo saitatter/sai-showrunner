@@ -27,7 +27,7 @@ void main() {
     () async {
       final root = await Directory.systemTemp.createTemp('overlay-access-');
       addTearDown(() => root.delete(recursive: true));
-      final data = ShowRunnerDataService(
+      final data = DataService(
         root,
         secretSettings: SecretSettingsStore(
           directory: Directory('${root.path}/secrets'),

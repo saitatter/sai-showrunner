@@ -68,7 +68,7 @@ final class DartProfileRuntime {
   bool hasManagedSession(String profileId) =>
       _managedSessions[profileId]?.isClosed == false;
 
-  bool shouldBeActive(ShowRunnerProfile profile, {EvaluationContext? context}) {
+  bool shouldBeActive(Profile profile, {EvaluationContext? context}) {
     final runtimeContext = _withRegistryState(context);
     return switch (profile.activationMode) {
       'always' || 'automation' => true,
@@ -82,7 +82,7 @@ final class DartProfileRuntime {
 
   Future<InvocationResult?> reconcile(
     String profileId,
-    ShowRunnerProfile profile, {
+    Profile profile, {
     EvaluationContext? context,
     void Function(String nodeId)? onNodeEnter,
     void Function(String nodeId)? onNodeExit,
@@ -108,7 +108,7 @@ final class DartProfileRuntime {
 
   Future<InvocationResult> activate(
     String profileId,
-    ShowRunnerProfile profile, {
+    Profile profile, {
     EvaluationContext? context,
     void Function(String nodeId)? onNodeEnter,
     void Function(String nodeId)? onNodeExit,
@@ -132,7 +132,7 @@ final class DartProfileRuntime {
 
   Future<InvocationResult> deactivate(
     String profileId,
-    ShowRunnerProfile profile, {
+    Profile profile, {
     EvaluationContext? context,
     void Function(String nodeId)? onNodeEnter,
     void Function(String nodeId)? onNodeExit,
@@ -159,7 +159,7 @@ final class DartProfileRuntime {
   /// [watch] separately so its existing close lifecycle remains explicit.
   Future<InvocationResult?> setManagedActive(
     String profileId,
-    ShowRunnerProfile profile, {
+    Profile profile, {
     required bool active,
     EvaluationContext? context,
     void Function(String nodeId)? onNodeEnter,
@@ -207,7 +207,7 @@ final class DartProfileRuntime {
 
   Future<InvocationResult?> _setManagedActive(
     String profileId,
-    ShowRunnerProfile profile, {
+    Profile profile, {
     required bool active,
     EvaluationContext? context,
     void Function(String nodeId)? onNodeEnter,
@@ -243,7 +243,7 @@ final class DartProfileRuntime {
 
   Future<void> replaceManagedSession(
     String profileId,
-    ShowRunnerProfile profile, {
+    Profile profile, {
     EvaluationContext? context,
     void Function(String nodeId)? onNodeEnter,
     void Function(String nodeId)? onNodeExit,
@@ -298,7 +298,7 @@ final class DartProfileRuntime {
 
   Future<InvocationResult?> handleTrigger(
     String profileId,
-    ShowRunnerProfile profile,
+    Profile profile,
     String pluginId,
     String triggerId,
     RuntimeMap payload, {
@@ -334,7 +334,7 @@ final class DartProfileRuntime {
 
   DartProfileSession watch(
     String profileId,
-    ShowRunnerProfile profile, {
+    Profile profile, {
     EvaluationContext? context,
     void Function(String nodeId)? onNodeEnter,
     void Function(String nodeId)? onNodeExit,
@@ -518,9 +518,7 @@ final class DartProfileRuntime {
     }
   }
 
-  Iterable<_ProfileTriggerTarget> _triggerTargets(
-    ShowRunnerProfile profile,
-  ) sync* {
+  Iterable<_ProfileTriggerTarget> _triggerTargets(Profile profile) sync* {
     for (final trigger in profile.triggers) {
       final automation = AutomationDocument.fromJson(
         Map<String, Object?>.from(trigger['automation'] as Map),

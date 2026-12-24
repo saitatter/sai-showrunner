@@ -29,8 +29,8 @@ ResolvedPort valuePort(
   metadata: metadata,
 );
 
-final class ShowrunnerNodeDefinitionProvider {
-  ShowrunnerNodeDefinitionProvider(this.plugins) {
+final class NodeDefinitionProvider {
+  NodeDefinitionProvider(this.plugins) {
     refresh();
     plugins.addListener(refresh);
   }

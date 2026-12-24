@@ -12,7 +12,7 @@ final class AutomationSection extends StatelessWidget {
     required this.callbacks,
   });
 
-  final Future<ShowRunnerProjectCatalog>? future;
+  final Future<ProjectCatalog>? future;
   final bool compact;
   final bool expanded;
   final ValueChanged<String> onToggle;

@@ -19,12 +19,12 @@ void main() {
       'showrunner-first-run-',
     );
     addTearDown(() => directory.delete(recursive: true));
-    final dataService = ShowRunnerDataService(directory);
+    final dataService = DataService(directory);
 
     await tester.pumpWidget(
       MaterialApp(
         debugShowCheckedModeBanner: false,
-        theme: buildShowRunnerTheme(),
+        theme: buildAppTheme(),
         home: Scaffold(
           body: SetupWorkspace(dataService: dataService, onOpenPlugin: (_) {}),
         ),
@@ -58,17 +58,12 @@ void main() {
       tester.view.physicalSize = const Size(1024, 640);
       tester.view.devicePixelRatio = 1;
       addTearDown(tester.view.reset);
-      final directory = await createShowRunnerFixtureDirectory(
-        setupCompleted: false,
-      );
+      final directory = await createFixtureDirectory(setupCompleted: false);
       addTearDown(() => directory.delete(recursive: true));
-      final dataService = ShowRunnerDataService(directory);
+      final dataService = DataService(directory);
 
       await tester.pumpWidget(
-        buildShowRunnerTestApp(
-          dataService: dataService,
-          showGraphEditor: false,
-        ),
+        buildTestApp(dataService: dataService, showGraphEditor: false),
       );
       await _pumpUntilVisible(tester, find.text('First-run setup'));
 
@@ -91,7 +86,7 @@ void main() {
       );
       await _pumpSetup(tester);
       expect(find.text('First-run setup'), findsNothing);
-      await closeShowRunnerTestApp(tester);
+      await closeTestApp(tester);
     },
   );
 }

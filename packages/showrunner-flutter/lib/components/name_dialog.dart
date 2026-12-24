@@ -1,6 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
-Future<String?> showShowRunnerNameDialog(
+Future<String?> showNameDialog(
   BuildContext context, {
   required String title,
   required String initialName,
@@ -8,7 +8,7 @@ Future<String?> showShowRunnerNameDialog(
   String confirmLabel = 'Create',
 }) => showDialog<String>(
   context: context,
-  builder: (context) => _ShowRunnerNameDialog(
+  builder: (context) => _NameDialog(
     title: title,
     initialName: initialName,
     label: label,
@@ -16,8 +16,8 @@ Future<String?> showShowRunnerNameDialog(
   ),
 );
 
-class _ShowRunnerNameDialog extends StatefulWidget {
-  const _ShowRunnerNameDialog({
+class _NameDialog extends StatefulWidget {
+  const _NameDialog({
     required this.title,
     required this.initialName,
     required this.label,
@@ -30,10 +30,10 @@ class _ShowRunnerNameDialog extends StatefulWidget {
   final String confirmLabel;
 
   @override
-  State<_ShowRunnerNameDialog> createState() => _ShowRunnerNameDialogState();
+  State<_NameDialog> createState() => _NameDialogState();
 }
 
-class _ShowRunnerNameDialogState extends State<_ShowRunnerNameDialog> {
+class _NameDialogState extends State<_NameDialog> {
   late final TextEditingController _controller = TextEditingController(
     text: widget.initialName,
   );

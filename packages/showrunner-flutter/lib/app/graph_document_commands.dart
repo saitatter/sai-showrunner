@@ -1,6 +1,6 @@
 part of 'page.dart';
 
-extension _GraphDocumentCommands on _ShowRunnerPageState {
+extension _GraphDocumentCommands on _AppPageState {
   Future<void> _copyGraph({bool cut = false}) async {
     final graph = _graphEditor.graph;
     final selection = graph.selection;
@@ -31,10 +31,10 @@ extension _GraphDocumentCommands on _ShowRunnerPageState {
       _graphEditor.pasteFragment(GraphFragment.decode(data!.text!));
     } catch (error) {
       if (mounted) {
-        showShowRunnerFeedback(
+        showAppFeedback(
           context,
           'Cannot paste nodes: $error',
-          severity: ShowRunnerFeedbackSeverity.error,
+          severity: FeedbackSeverity.error,
         );
       }
     }

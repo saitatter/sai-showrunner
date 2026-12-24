@@ -22,10 +22,10 @@ void main() {
   test(
     'executes a real graph through the production Flutter composition',
     () async {
-      final directory = await createShowRunnerFixtureDirectory();
+      final directory = await createFixtureDirectory();
       addTearDown(() => directory.delete(recursive: true));
-      final services = ShowRunnerServices.create(
-        dataService: ShowRunnerDataService(directory),
+      final services = AppServices.create(
+        dataService: DataService(directory),
         onVariableChanged: (_, _) {},
       );
       addTearDown(services.shutdown);

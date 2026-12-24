@@ -19,7 +19,7 @@ void main() {
     addTearDown(tester.view.reset);
     final hub = DartPluginEventHub();
     final providerEvents = ProviderEventRuntime(
-      dataService: ShowRunnerDataService(
+      dataService: DataService(
         Directory('${Directory.systemTemp.path}/missing-diagnostics-data'),
       ),
       eventHub: hub,

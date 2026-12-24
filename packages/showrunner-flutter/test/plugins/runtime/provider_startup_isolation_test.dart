@@ -14,7 +14,7 @@ void main() {
       final root = await Directory.systemTemp.createTemp(
         'provider-startup-fixture-',
       );
-      final data = ShowRunnerDataService(
+      final data = DataService(
         root,
         secretSettings: SecretSettingsStore(
           directory: Directory('${root.path}/secrets'),

@@ -42,7 +42,7 @@ class _InlineAutomationGraphState extends State<InlineAutomationGraph> {
   Object? error;
   ExecutionTraceService? traceService;
   GraphExecutionEngine? engine;
-  ShowrunnerExecutionVisualAdapter? execution;
+  ExecutionVisualAdapter? execution;
   @override
   void initState() {
     super.initState();
@@ -91,7 +91,7 @@ class _InlineAutomationGraphState extends State<InlineAutomationGraph> {
     final id = widget.editor.graph.document.id;
     execution = traceService == null
         ? null
-        : ShowrunnerExecutionVisualAdapter(
+        : ExecutionVisualAdapter(
             scheduleUpdate: scheduleTraceFrame,
             service: traceService!,
             source: ExecutionTraceSource(type: 'automation', id: id),

@@ -10,7 +10,7 @@ void main() {
   test('maps Twitch reward fields and supports remote CRUD', () async {
     final directory = await Directory.systemTemp.createTemp('twitch-rewards-');
     addTearDown(() => directory.delete(recursive: true));
-    final dataService = ShowRunnerDataService(directory);
+    final dataService = DataService(directory);
     await dataService.savePluginSettings('twitch', {
       'accessToken': 'token',
       'clientId': 'client',

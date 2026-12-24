@@ -48,7 +48,7 @@ class MainDashboardWorkspace extends StatefulWidget {
     this.catalogRevision = 0,
   });
 
-  final ShowRunnerDataService dataService;
+  final DataService dataService;
   final DartActionQueue actionQueue;
   final DartAutomationQueueManager? queueManager;
   final ProviderEventRuntime providerEvents;
@@ -271,10 +271,10 @@ class _MainDashboardWorkspaceState extends State<MainDashboardWorkspace> {
       await preferences.setDashboardLayout(layout);
     } catch (_) {
       if (!mounted) return;
-      showShowRunnerFeedback(
+      showAppFeedback(
         context,
         'Home layout could not be saved. Check storage access and try again.',
-        severity: ShowRunnerFeedbackSeverity.error,
+        severity: FeedbackSeverity.error,
       );
     }
   }

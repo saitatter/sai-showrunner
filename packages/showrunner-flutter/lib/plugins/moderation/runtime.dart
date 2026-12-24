@@ -19,7 +19,7 @@ final class ModerationService {
     : _request = request,
       _usesInjectedRequest = request != null;
 
-  final ShowRunnerDataService dataService;
+  final DataService dataService;
   ModerationRequest? _request;
   final bool _usesInjectedRequest;
   ModerationSettings? _settings;

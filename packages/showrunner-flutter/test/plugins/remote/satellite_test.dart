@@ -14,7 +14,7 @@ void main() {
     () async {
       final directory = await createTemporaryDirectory('satellite-signaling-');
       addTearDown(() => directory.delete(recursive: true));
-      final dataService = ShowRunnerDataService(directory);
+      final dataService = DataService(directory);
       await dataService.savePluginSettings('twitch', {'accessToken': 'token'});
       final socket = _FakeCloudPubSubSocket();
       final signaling = SatelliteSignalingController(
@@ -66,7 +66,7 @@ void main() {
   test('stop invalidates negotiation before a socket can be opened', () async {
     final directory = await createTemporaryDirectory('satellite-stop-');
     addTearDown(() => directory.delete(recursive: true));
-    final data = ShowRunnerDataService(directory);
+    final data = DataService(directory);
     await data.savePluginSettings('twitch', {'accessToken': 'token'});
     final entered = Completer<void>();
     final negotiated = Completer<String>();
@@ -96,7 +96,7 @@ void main() {
   test('close awaits and releases a socket returned after stop', () async {
     final directory = await createTemporaryDirectory('satellite-late-socket-');
     addTearDown(() => directory.delete(recursive: true));
-    final data = ShowRunnerDataService(directory);
+    final data = DataService(directory);
     await data.savePluginSettings('twitch', {'accessToken': 'token'});
     final entered = Completer<void>();
     final opened = Completer<CloudPubSubSocket>();
@@ -129,7 +129,7 @@ void main() {
     final directory = await createTemporaryDirectory('satellite-late-peer-');
     addTearDown(() => directory.delete(recursive: true));
     final signaling = SatelliteSignalingController(
-      dataService: ShowRunnerDataService(directory),
+      dataService: DataService(directory),
     );
     final entered = Completer<void>();
     final opened = Completer<SatellitePeerConnection>();
@@ -174,7 +174,7 @@ void main() {
       );
       addTearDown(() => directory.delete(recursive: true));
       final signaling = SatelliteSignalingController(
-        dataService: ShowRunnerDataService(directory),
+        dataService: DataService(directory),
       );
       final peer = _BlockedOfferPeer();
       final connection = RemoteSatelliteConnection(
@@ -205,7 +205,7 @@ void main() {
   test('overlapping manager connects retain only the latest owner', () async {
     final directory = await createTemporaryDirectory('satellite-manager-');
     addTearDown(() => directory.delete(recursive: true));
-    final data = ShowRunnerDataService(directory);
+    final data = DataService(directory);
     await data.savePluginSettings('twitch', {'accessToken': 'token'});
     final sockets = <_FakeCloudPubSubSocket>[];
     final signaling = SatelliteSignalingController(
@@ -277,7 +277,7 @@ void main() {
     () async {
       final directory = await createTemporaryDirectory('satellite-connection-');
       addTearDown(() => directory.delete(recursive: true));
-      final dataService = ShowRunnerDataService(directory);
+      final dataService = DataService(directory);
       await dataService.savePluginSettings('twitch', {'accessToken': 'token'});
       final socket = _FakeCloudPubSubSocket();
       final signaling = SatelliteSignalingController(
@@ -439,7 +439,7 @@ void main() {
   test('rejects a pending RPC when the control channel closes', () async {
     final directory = await createTemporaryDirectory('satellite-rpc-close-');
     addTearDown(() => directory.delete(recursive: true));
-    final dataService = ShowRunnerDataService(directory);
+    final dataService = DataService(directory);
     await dataService.savePluginSettings('twitch', {'accessToken': 'token'});
     final socket = _FakeCloudPubSubSocket();
     final signaling = SatelliteSignalingController(
@@ -500,7 +500,7 @@ void main() {
   test('survives repeated satellite connection and RPC cycles', () async {
     final directory = await createTemporaryDirectory('satellite-soak-');
     addTearDown(() => directory.delete(recursive: true));
-    final dataService = ShowRunnerDataService(directory);
+    final dataService = DataService(directory);
     await dataService.savePluginSettings('twitch', {'accessToken': 'token'});
     final socket = _FakeCloudPubSubSocket();
     final signaling = SatelliteSignalingController(

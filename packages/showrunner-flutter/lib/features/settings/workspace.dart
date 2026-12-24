@@ -25,7 +25,7 @@ class SettingsWorkspace extends StatefulWidget {
   final Future<bool> Function()? onRestartRequested;
   final FlutterInterfacePreferences preferences;
   final Future<DartPluginRegistry> registryFuture;
-  final ShowRunnerDataService dataService;
+  final DataService dataService;
 
   @override
   State<SettingsWorkspace> createState() => _SettingsWorkspaceState();

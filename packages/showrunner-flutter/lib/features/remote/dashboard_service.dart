@@ -40,7 +40,7 @@ final class RemoteDashboardInfo {
 final class RemoteDashboardService {
   RemoteDashboardService({required this.dataService, this.fetcher});
 
-  final ShowRunnerDataService dataService;
+  final DataService dataService;
   final RemoteDashboardFetcher? fetcher;
 
   Future<List<RemoteDashboardInfo>> listAvailable() async {

@@ -34,7 +34,7 @@ class PluginWorkspace extends StatefulWidget {
     this.onOpenWorkspace,
   });
 
-  final ShowRunnerDataService dataService;
+  final DataService dataService;
   final Future<DartPluginRegistry> registryFuture;
   final ProviderEventRuntime providerEvents;
   final String? selectedPluginId;

@@ -54,10 +54,10 @@ class OverlayBrowserSourcePanel extends StatelessWidget {
                   onPressed: () async {
                     await Clipboard.setData(ClipboardData(text: url));
                     if (context.mounted) {
-                      showShowRunnerFeedback(
+                      showAppFeedback(
                         context,
                         'Browser Source URL copied.',
-                        severity: ShowRunnerFeedbackSeverity.success,
+                        severity: FeedbackSeverity.success,
                       );
                     }
                   },
@@ -76,10 +76,10 @@ class OverlayBrowserSourcePanel extends StatelessWidget {
                       await openOAuthUrlInBrowser(Uri.parse(url));
                     } on Object {
                       if (context.mounted) {
-                        showShowRunnerFeedback(
+                        showAppFeedback(
                           context,
                           'Could not open Browser Source URL. Check the overlay runtime and browser settings.',
-                          severity: ShowRunnerFeedbackSeverity.error,
+                          severity: FeedbackSeverity.error,
                         );
                       }
                     }

@@ -82,7 +82,7 @@ void main() {
     addTearDown(() => directory.delete(recursive: true));
     Future<List<int>> cipher(List<int> bytes) async =>
         bytes.map((byte) => byte ^ 0x5a).toList();
-    final dataService = ShowRunnerDataService(
+    final dataService = DataService(
       directory,
       secretSettings: SecretSettingsStore(
         directory: Directory('${directory.path}/secrets'),

@@ -8,7 +8,7 @@ import 'ui/plugin_ui.dart';
 
 void registerConfiguredModeration(
   DartPluginRegistry registry, {
-  required ShowRunnerDataService dataService,
+  required DataService dataService,
 }) {
   final moderationService = ModerationService(dataService: dataService);
   registry.register(
@@ -25,7 +25,7 @@ void registerConfiguredModeration(
 
 void registerDefaultModeration(DartPluginRegistry registry) {
   final moderationService = ModerationService(
-    dataService: ShowRunnerDataService(Directory.systemTemp),
+    dataService: DataService(Directory.systemTemp),
   );
   registry.register(
     createModerationPlugin(moderationService),

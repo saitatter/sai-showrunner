@@ -107,7 +107,7 @@ void main() {
       final root = await Directory.systemTemp.createTemp(
         'showrunner-audit-dispose-',
       );
-      final data = ShowRunnerDataService(root);
+      final data = DataService(root);
       final hub = DartPluginEventHub();
       final registry = createDefaultPluginRegistry(eventHub: hub);
       final signaling = SatelliteSignalingController(dataService: data);

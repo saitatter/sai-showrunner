@@ -12,7 +12,7 @@ class CommandsWorkspace extends StatefulWidget {
     required this.dataService,
   });
   final ChatCommandManager manager;
-  final ShowRunnerDataService dataService;
+  final DataService dataService;
   @override
   State<CommandsWorkspace> createState() => _CommandsWorkspaceState();
 }

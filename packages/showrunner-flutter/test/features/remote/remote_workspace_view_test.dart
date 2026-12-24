@@ -12,7 +12,7 @@ void main() {
       final root = (await tester.runAsync(
         () => Directory.systemTemp.createTemp('remote-view-'),
       ))!;
-      final data = ShowRunnerDataService(root);
+      final data = DataService(root);
       addTearDown(() => tester.runAsync(() => root.delete(recursive: true)));
       final first = Completer<List<RemoteDashboardInfo>>(),
           second = Completer<List<RemoteDashboardInfo>>();

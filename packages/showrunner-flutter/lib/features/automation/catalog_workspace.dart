@@ -18,7 +18,7 @@ class AutomationCatalogWorkspace extends StatefulWidget {
     this.onDelete,
   });
 
-  final ShowRunnerDataService dataService;
+  final DataService dataService;
   final Future<List<AutomationCatalogEntry>> Function()? entriesLoader;
   final FutureOr<void> Function(AutomationDocument automation, String fileName)?
   onOpen;

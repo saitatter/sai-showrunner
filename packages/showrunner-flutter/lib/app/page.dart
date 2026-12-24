@@ -73,8 +73,8 @@ part 'document_commands.dart';
 part 'project_commands.dart';
 part 'graph_document_commands.dart';
 
-class ShowRunnerPage extends StatefulWidget {
-  const ShowRunnerPage({
+class AppPage extends StatefulWidget {
+  const AppPage({
     super.key,
     required this.dataService,
     this.updateService,
@@ -85,7 +85,7 @@ class ShowRunnerPage extends StatefulWidget {
     this.application,
   });
 
-  final ShowRunnerDataService dataService;
+  final DataService dataService;
   final UpdateCheckService? updateService;
   final bool loadSampleGraph;
   final bool showGraphEditor;
@@ -97,23 +97,23 @@ class ShowRunnerPage extends StatefulWidget {
   final ApplicationController? application;
 
   @override
-  State<ShowRunnerPage> createState() => _ShowRunnerPageState();
+  State<AppPage> createState() => _AppPageState();
 }
 
-class _ShowRunnerPageState extends State<ShowRunnerPage> with WindowListener {
+class _AppPageState extends State<AppPage> with WindowListener {
   late final ApplicationController _application;
   DocumentSessionCoordinator get _documents => _application.documents;
   AutomationEditorController get _scratchEditor => _documents.scratch;
   AutomationEditorController get _graphEditor =>
       _automationDocuments.active?.editor ?? _scratchEditor;
   final _graphCanvasKey = GlobalKey<AutomationGraphWorkspaceState>();
-  late final ShowrunnerExecutionVisualAdapter _graphExecution;
-  ShowRunnerServices get _services => _application.services;
+  late final ExecutionVisualAdapter _graphExecution;
+  AppServices get _services => _application.services;
   FlutterInterfacePreferences get _interfacePreferences =>
       _application.preferences;
   late final AppCommandRegistry _commandRegistry;
   late final AppLifecycleCoordinator _lifecycle;
-  ShowRunnerTrayController? _tray;
+  TrayController? _tray;
   AutomationDocumentSessions get _automationDocuments => _documents.automations;
   final _profileWorkspaceController = ProfileWorkspaceController();
   bool _disposed = false;
@@ -183,7 +183,7 @@ class _ShowRunnerPageState extends State<ShowRunnerPage> with WindowListener {
       windowManager.addListener(this);
       unawaited(windowManager.setPreventClose(true));
     }
-    _graphExecution = ShowrunnerExecutionVisualAdapter(
+    _graphExecution = ExecutionVisualAdapter(
       scheduleUpdate: scheduleTraceFrame,
       service: _services.executionTrace,
       source: ExecutionTraceSource(
@@ -192,7 +192,7 @@ class _ShowRunnerPageState extends State<ShowRunnerPage> with WindowListener {
       ),
     );
     if (Platform.isWindows) {
-      final tray = ShowRunnerTrayController(
+      final tray = TrayController(
         onShowRequested: _showWindow,
         onExitRequested: _handleExit,
         onOpenWorkspace: _openDestination,
@@ -201,7 +201,7 @@ class _ShowRunnerPageState extends State<ShowRunnerPage> with WindowListener {
       _tray = tray;
       unawaited(
         tray.initialize().catchError((error, stackTrace) {
-          ShowRunnerLogger.instance.error(
+          StructuredLogger.instance.error(
             'tray',
             'System tray initialization failed',
             error: error,
@@ -264,7 +264,7 @@ class _ShowRunnerPageState extends State<ShowRunnerPage> with WindowListener {
           _tray = null;
           await tray?.dispose();
         },
-        ShowRunnerLogger.instance.flush,
+        StructuredLogger.instance.flush,
         () async => widget.instanceLock?.release(),
       ],
     );
@@ -274,12 +274,12 @@ class _ShowRunnerPageState extends State<ShowRunnerPage> with WindowListener {
       hide: _hideToTray,
       confirmDocuments: _confirmAllAutomationClose,
       confirmProfile: _profileWorkspaceController.confirmClose,
-      saveWindow: () => saveShowRunnerWindowState(_windowStateFile),
+      saveWindow: () => saveWindowState(_windowStateFile),
       shutdown: () async {
         await _application.prepareShutdown();
-        await ShowRunnerLogger.instance.flush();
+        await StructuredLogger.instance.flush();
       },
-      closeWindow: closeShowRunnerWindow,
+      closeWindow: closeAppWindow,
     );
     _observeBackground(_initializeApplication(), 'Application startup failed');
     if (widget.smokeScenario != null) unawaited(_runSmokeScenario());
@@ -298,7 +298,7 @@ class _ShowRunnerPageState extends State<ShowRunnerPage> with WindowListener {
     final shutdown = _shutdownFuture ??= _lifecycle.shutdown();
     unawaited(
       shutdown.catchError((error, stackTrace) {
-        ShowRunnerLogger.instance.error(
+        StructuredLogger.instance.error(
           'lifecycle',
           'ShowRunner shutdown failed',
           error: error,
@@ -312,7 +312,7 @@ class _ShowRunnerPageState extends State<ShowRunnerPage> with WindowListener {
   void _observeBackground(Future<void> operation, String message) {
     unawaited(
       operation.catchError((Object error, StackTrace stack) {
-        ShowRunnerLogger.instance.error(
+        StructuredLogger.instance.error(
           'application',
           message,
           error: error,
@@ -327,21 +327,21 @@ class _ShowRunnerPageState extends State<ShowRunnerPage> with WindowListener {
       await _application.start();
     } catch (_) {
       if (mounted && !_disposed) {
-        showShowRunnerFeedback(
+        showAppFeedback(
           context,
           'ShowRunner could not start its services. Check the logs, then restart.',
-          severity: ShowRunnerFeedbackSeverity.error,
+          severity: FeedbackSeverity.error,
         );
       }
       rethrow;
     }
     final failed = (await _pluginRegistryFuture).failedPlugins;
     if (failed.isNotEmpty && mounted && !_disposed) {
-      showShowRunnerFeedback(
+      showAppFeedback(
         context,
         'Could not start: ${failed.map((plugin) => plugin.name).join(', ')}. '
         'See Diagnostics.',
-        severity: ShowRunnerFeedbackSeverity.warning,
+        severity: FeedbackSeverity.warning,
       );
     }
     if (mounted && !_disposed && !_windowClose.isInProgress) {
@@ -353,7 +353,7 @@ class _ShowRunnerPageState extends State<ShowRunnerPage> with WindowListener {
     try {
       await _navigation.persist();
     } catch (error, stack) {
-      ShowRunnerLogger.instance.error(
+      StructuredLogger.instance.error(
         'navigation',
         'Could not persist navigation',
         error: error,
@@ -384,7 +384,7 @@ class _ShowRunnerPageState extends State<ShowRunnerPage> with WindowListener {
     return GraphExecutionTraceScope(
       service: _services.executionTrace,
       engine: _services.graphExecutionEngine,
-      child: ShowRunnerShell(
+      child: AppShell(
         runtime: RuntimeStatusSources(
           viewerDataRepository: _services.viewerDataRepository,
           dataService: widget.dataService,
@@ -484,7 +484,7 @@ class _ShowRunnerPageState extends State<ShowRunnerPage> with WindowListener {
     try {
       await (await _profileManagerFuture).refresh();
     } catch (error, stackTrace) {
-      ShowRunnerLogger.instance.error(
+      StructuredLogger.instance.error(
         'profiles',
         'Profile refresh failed',
         error: error,
@@ -558,10 +558,10 @@ class _ShowRunnerPageState extends State<ShowRunnerPage> with WindowListener {
     await _documents.saveResource('StreamPlan', resource);
     if (!mounted) return;
     setState(() => _projectCatalogRevision++);
-    showShowRunnerFeedback(
+    showAppFeedback(
       context,
       'Saved “${resource.name}”',
-      severity: ShowRunnerFeedbackSeverity.success,
+      severity: FeedbackSeverity.success,
     );
     unawaited(_persistNavigation());
   }
@@ -631,10 +631,10 @@ class _ShowRunnerPageState extends State<ShowRunnerPage> with WindowListener {
     if (_services.lifecycleState != ApplicationRuntimeState.running ||
         _workspaceDocuments.selectedWorkspace != WorkspaceIds.graph) {
       if (mounted) {
-        showShowRunnerFeedback(
+        showAppFeedback(
           context,
           'Open an available graph before running it.',
-          severity: ShowRunnerFeedbackSeverity.error,
+          severity: FeedbackSeverity.error,
         );
       }
       return;
@@ -653,7 +653,7 @@ class _ShowRunnerPageState extends State<ShowRunnerPage> with WindowListener {
         entrySpaceId: entrySpaceId,
       );
       if (!mounted) return;
-      showShowRunnerFeedback(
+      showAppFeedback(
         context,
         switch (item.status) {
           'completed' => '“${automation.name}” finished',
@@ -662,15 +662,15 @@ class _ShowRunnerPageState extends State<ShowRunnerPage> with WindowListener {
           _ => '“${automation.name}” was stopped',
         },
         severity: item.status == 'completed'
-            ? ShowRunnerFeedbackSeverity.success
-            : ShowRunnerFeedbackSeverity.info,
+            ? FeedbackSeverity.success
+            : FeedbackSeverity.info,
       );
     } catch (error) {
       if (mounted) {
-        showShowRunnerFeedback(
+        showAppFeedback(
           context,
           'Automation failed: $error',
-          severity: ShowRunnerFeedbackSeverity.error,
+          severity: FeedbackSeverity.error,
         );
       }
     }
@@ -698,10 +698,10 @@ class _ShowRunnerPageState extends State<ShowRunnerPage> with WindowListener {
       }
     } catch (error) {
       if (!mounted) return;
-      showShowRunnerFeedback(
+      showAppFeedback(
         context,
         'Unable to open the log folder: $error',
-        severity: ShowRunnerFeedbackSeverity.error,
+        severity: FeedbackSeverity.error,
       );
     }
   }

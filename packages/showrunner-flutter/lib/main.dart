@@ -15,7 +15,7 @@ import 'services/data_service.dart';
 import 'services/update_check_service.dart';
 
 import 'app/page.dart';
-export 'app/page.dart' show ShowRunnerPage;
+export 'app/page.dart' show AppPage;
 
 Future<void> main(List<String> args) async {
   final smokeMode = args.any((arg) => arg.startsWith('--showrunner-smoke='));
@@ -28,12 +28,12 @@ Future<void> main(List<String> args) async {
   MediaKit.ensureInitialized();
   progress('media ready');
   final portable = args.contains('--portable');
-  final userDirectory = showRunnerUserDirectory(portable: portable);
-  await ShowRunnerLogger.instance.initialize(
+  final userDirectory = appUserDirectory(portable: portable);
+  await StructuredLogger.instance.initialize(
     Directory('${userDirectory.path}/logs'),
   );
   FlutterError.onError = (details) {
-    ShowRunnerLogger.instance.error(
+    StructuredLogger.instance.error(
       'flutter',
       'Flutter framework error',
       error: details.exception,
@@ -42,7 +42,7 @@ Future<void> main(List<String> args) async {
     FlutterError.presentError(details);
   };
   PlatformDispatcher.instance.onError = (error, stackTrace) {
-    ShowRunnerLogger.instance.error(
+    StructuredLogger.instance.error(
       'application',
       'Unhandled asynchronous error',
       error: error,
@@ -64,14 +64,14 @@ Future<void> main(List<String> args) async {
       userDirectory,
     );
     if (restored != null) {
-      ShowRunnerLogger.instance.info(
+      StructuredLogger.instance.info(
         'backup',
         'Project backup restored',
         details: {'files': restored.restoredFiles.length},
       );
     }
   } catch (error, stackTrace) {
-    ShowRunnerLogger.instance.error(
+    StructuredLogger.instance.error(
       'backup',
       'Project backup could not be restored; previous files were kept',
       error: error,
@@ -80,7 +80,7 @@ Future<void> main(List<String> args) async {
   }
   progress('instance lock ready; configuring window');
   try {
-    await configureShowRunnerWindow(
+    await configureAppWindow(
       stateFile: File('${userDirectory.path}/state/window.json'),
     );
   } on Object {
@@ -93,7 +93,7 @@ Future<void> main(List<String> args) async {
     orElse: () => null,
   );
   runApp(
-    ShowRunnerFlutterApp(
+    ShowRunnerApp(
       smokeScenario: smokeArgument?.split('=').last,
       portable: portable,
       userDirectory: userDirectory,
@@ -102,8 +102,8 @@ Future<void> main(List<String> args) async {
   );
 }
 
-class ShowRunnerFlutterApp extends StatelessWidget {
-  const ShowRunnerFlutterApp({
+class ShowRunnerApp extends StatelessWidget {
+  const ShowRunnerApp({
     super.key,
     this.smokeScenario,
     this.portable = false,
@@ -121,15 +121,13 @@ class ShowRunnerFlutterApp extends StatelessWidget {
     return MaterialApp(
       title: 'ShowRunner',
       debugShowCheckedModeBanner: false,
-      theme: buildShowRunnerTheme(),
-      builder: showRunnerAppFrame,
-      home: ShowRunnerPage(
-        dataService: ShowRunnerDataService(
-          userDirectory ?? showRunnerUserDirectory(portable: portable),
+      theme: buildAppTheme(),
+      builder: appFrame,
+      home: AppPage(
+        dataService: DataService(
+          userDirectory ?? appUserDirectory(portable: portable),
         ),
-        updateService: UpdateCheckService(
-          currentVersion: showRunnerFlutterVersion,
-        ),
+        updateService: UpdateCheckService(currentVersion: appVersion),
         smokeScenario: smokeScenario,
         instanceLock: instanceLock,
       ),

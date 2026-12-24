@@ -8,7 +8,7 @@ import 'runtime.dart';
 import 'ui/plugin_ui.dart';
 
 DartVariableRuntime createPluginVariableRuntime({
-  required ShowRunnerDataService dataService,
+  required DataService dataService,
   required DartPluginRegistry registry,
 }) => DartVariableRuntime(
   directory: dataService.storage.location('variables').directory,

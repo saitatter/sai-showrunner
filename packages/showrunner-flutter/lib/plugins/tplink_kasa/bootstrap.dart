@@ -8,7 +8,7 @@ import 'manifest.dart';
 
 Future<void> registerConfiguredKasa(
   DartPluginRegistry registry, {
-  required ShowRunnerDataService dataService,
+  required DataService dataService,
 }) async {
   final scope = ProviderOperationScope();
   final kasaSettings = await dataService.loadPluginSettings('tplink-kasa');

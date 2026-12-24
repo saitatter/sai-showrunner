@@ -180,7 +180,7 @@ SanitizedExecutionResult _sanitize(
   return const SanitizedExecutionResult('<value omitted>', true);
 }
 
-String safeTraceErrorMessage(Object error) => error is ShowRunnerError
+String safeTraceErrorMessage(Object error) => error is AppError
     ? '${error.code}${error.pluginId == null ? '' : ' (${error.pluginId!.value})'}'
     : '${error.runtimeType}: execution failed (details omitted).';
 

@@ -15,15 +15,15 @@ void main() {
   testWidgets('opens, closes, and reopens a persisted automation', (
     tester,
   ) async {
-    final directory = await createShowRunnerFixtureDirectory();
+    final directory = await createFixtureDirectory();
     addTearDown(() => directory.delete(recursive: true));
-    final dataService = ShowRunnerDataService(directory);
+    final dataService = DataService(directory);
     const fileName = 'e2e-automation.yaml';
     await AutomationRepository(
       File('${directory.path}/automations/$fileName'),
     ).save(namedAutomation('E2E Automation'));
 
-    await tester.pumpWidget(buildShowRunnerTestApp(dataService: dataService));
+    await tester.pumpWidget(buildTestApp(dataService: dataService));
     await _pumpApplication(tester);
 
     expect(

@@ -15,7 +15,7 @@ final class SatelliteSignalingController extends ChangeNotifier {
     this.negotiator = _negotiateSatellite,
     this.socketFactory = _connectSatelliteSocket,
   });
-  final ShowRunnerDataService dataService;
+  final DataService dataService;
   final SatelliteSignalingNegotiator negotiator;
   final SatelliteSignalingSocketFactory socketFactory;
   final _messages = StreamController<SatelliteSignalingMessage>.broadcast();

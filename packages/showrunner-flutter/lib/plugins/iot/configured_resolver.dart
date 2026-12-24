@@ -4,7 +4,7 @@ import '../registry/plugin_registry.dart';
 
 IotResourceActionResolver createConfiguredIotResolver({
   required DartPluginRegistry registry,
-  required ShowRunnerDataService dataService,
+  required DataService dataService,
 }) => (resourceType, resourceId, actionConfig, context) async {
   final resource = await dataService.storage
       .resource(ResourceTypeId(resourceType))

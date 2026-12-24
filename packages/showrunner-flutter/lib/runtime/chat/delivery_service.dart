@@ -19,7 +19,7 @@ final class ChatDeliveryService {
     required this.runConfiguredAction,
     required this.markDeleted,
   });
-  final ShowRunnerDataService dataService;
+  final DataService dataService;
   final Future<DartPluginRegistry> registryFuture;
   final bool Function() isClosed;
   final Future<void> Function() refreshIdentities;

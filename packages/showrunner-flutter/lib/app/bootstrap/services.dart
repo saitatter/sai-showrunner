@@ -39,8 +39,8 @@ import '../../features/chat/dock_service.dart';
 /// container owns construction and teardown of the shared runtime graph. It
 /// intentionally is not a service locator: all dependencies are explicit and
 /// the container exposes only the stable application services.
-final class ShowRunnerServices {
-  ShowRunnerServices._({
+final class AppServices {
+  AppServices._({
     required this.dataService,
     required this.actionQueue,
     required this.graphExecutionEngine,
@@ -64,8 +64,8 @@ final class ShowRunnerServices {
     required this.streamPlans,
   });
 
-  factory ShowRunnerServices.create({
-    required ShowRunnerDataService dataService,
+  factory AppServices.create({
+    required DataService dataService,
     required void Function(String id, dynamic value) onVariableChanged,
     ShowRunnerProfileActivation? activateProfile,
     bool smokeMode = false,
@@ -182,7 +182,7 @@ final class ShowRunnerServices {
         registry: registry,
         queueManager: queueManager,
         executionEngine: graphExecutionEngine,
-        onTriggerFailure: (failure) => ShowRunnerLogger.instance.error(
+        onTriggerFailure: (failure) => StructuredLogger.instance.error(
           'profiles',
           'Profile trigger failed',
           error: StateError(
@@ -290,7 +290,7 @@ final class ShowRunnerServices {
       });
     }
 
-    final services = ShowRunnerServices._(
+    final services = AppServices._(
       dataService: dataService,
       actionQueue: actionQueue,
       graphExecutionEngine: graphExecutionEngine,
@@ -318,7 +318,7 @@ final class ShowRunnerServices {
     profileRuntimeFuture.ignore();
     profileManagerFuture.ignore();
     services._runtime = ApplicationRuntime(
-      onFailure: (name, error, stack) => ShowRunnerLogger.instance.error(
+      onFailure: (name, error, stack) => StructuredLogger.instance.error(
         'lifecycle',
         'Failed to stop $name',
         error: error,
@@ -436,7 +436,7 @@ final class ShowRunnerServices {
     return services;
   }
 
-  final ShowRunnerDataService dataService;
+  final DataService dataService;
   final DartActionQueue actionQueue;
   final GraphExecutionEngine graphExecutionEngine;
   final AutomationInvocationService invocations;

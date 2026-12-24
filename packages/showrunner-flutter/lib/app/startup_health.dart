@@ -6,14 +6,14 @@ final class StartupHealthSnapshot {
   const StartupHealthSnapshot({required this.state, this.health, this.error});
 
   final StartupHealthState state;
-  final ShowRunnerHealth? health;
+  final DataServiceHealth? health;
   final Object? error;
 }
 
 final class StartupHealthLoader {
   const StartupHealthLoader(this.dataService);
 
-  final ShowRunnerDataService dataService;
+  final DataService dataService;
 
   Future<StartupHealthSnapshot> load() async {
     try {

@@ -33,7 +33,7 @@ final class RemoteDashboardHost extends ChangeNotifier {
     this.dashboardLoader,
   });
 
-  final ShowRunnerDataService dataService;
+  final DataService dataService;
   final DartPluginRegistry registry;
   final DartPluginEventHub eventHub;
   final SatelliteSignalingController signaling;
@@ -427,7 +427,7 @@ final class RemoteDashboardHost extends ChangeNotifier {
           .close()
           .whenComplete(connection.dispose)
           .catchError((Object error, StackTrace stack) {
-            ShowRunnerLogger.instance.error(
+            StructuredLogger.instance.error(
               'remote',
               'Could not close dashboard connection.',
               error: error,
@@ -605,7 +605,7 @@ final class RemoteDashboardHost extends ChangeNotifier {
     _closed = true;
     unawaited(
       stop().catchError((Object error, StackTrace stack) {
-        ShowRunnerLogger.instance.error(
+        StructuredLogger.instance.error(
           'remote',
           'Dashboard host shutdown failed.',
           error: error,

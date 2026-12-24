@@ -19,7 +19,7 @@ void main() {
   testWidgets(
     'manages commands and shared chat through the Windows application',
     (tester) async {
-      final root = await createShowRunnerFixtureDirectory();
+      final root = await createFixtureDirectory();
       tester.view.physicalSize = const ui.Size(1440, 900);
       tester.view.devicePixelRatio = 1;
       addTearDown(tester.view.reset);
@@ -30,9 +30,7 @@ void main() {
       await tester.pumpWidget(
         RepaintBoundary(
           key: const ValueKey('chat-capture'),
-          child: buildShowRunnerTestApp(
-            dataService: ShowRunnerDataService(root),
-          ),
+          child: buildTestApp(dataService: DataService(root)),
         ),
       );
       await _wait(tester, () => tester.any(find.text('Chat Commands')));

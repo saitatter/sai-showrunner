@@ -3,10 +3,10 @@ import 'package:material_ui/material_ui.dart';
 import '../design_system/tokens/tokens.dart';
 import 'feedback.dart';
 
-const showRunnerWindowSize = Size(1440, 900);
-const showRunnerMinimumWindowSize = Size(1100, 700);
+const defaultWindowSize = Size(1440, 900);
+const minimumWindowSize = Size(1100, 700);
 
-ThemeData buildShowRunnerTheme() {
+ThemeData buildAppTheme() {
   final colorScheme =
       ColorScheme.dark(
         primary: ShowRunnerColors.primary,
@@ -286,11 +286,11 @@ TextStyle? _scaleTextStyle(TextStyle? style) {
   );
 }
 
-Widget showRunnerAppFrame(BuildContext context, Widget? child) {
+Widget appFrame(BuildContext context, Widget? child) {
   return Semantics(
     container: true,
     label: 'ShowRunner desktop application',
-    child: ShowRunnerToastHost(
+    child: ToastHost(
       child: FocusTraversalGroup(
         policy: OrderedTraversalPolicy(),
         child: FocusScope(

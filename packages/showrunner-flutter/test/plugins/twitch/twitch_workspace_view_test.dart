@@ -15,7 +15,7 @@ void main() {
       final root = (await tester.runAsync(
         () => Directory.systemTemp.createTemp('twitch-view-'),
       ))!;
-      final data = ShowRunnerDataService(root);
+      final data = DataService(root);
       final hub = DartPluginEventHub();
       final events = ProviderEventRuntime(dataService: data, eventHub: hub);
       var healthReads = 0, builds = 0;

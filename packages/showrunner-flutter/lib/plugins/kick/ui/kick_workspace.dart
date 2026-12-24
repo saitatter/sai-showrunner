@@ -15,7 +15,7 @@ class KickWorkspace extends StatefulWidget {
     required this.providerEvents,
     required this.registryFuture,
   });
-  final ShowRunnerDataService dataService;
+  final DataService dataService;
   final ProviderEventRuntime providerEvents;
   final Future<DartPluginRegistry> registryFuture;
   @override

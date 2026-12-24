@@ -28,7 +28,7 @@ class AutomationResourceWorkspace extends StatelessWidget {
   final FutureOr<void> Function(String fileName)? onClosed;
   final void Function(int oldPosition, int newPosition)? onReordered;
   final Future<StartupHealthSnapshot>? healthFuture;
-  final ShowrunnerExecutionVisualAdapter? execution;
+  final ExecutionVisualAdapter? execution;
   final GlobalKey<AutomationGraphWorkspaceState>? canvasKey;
   final Future<void> Function()? onRun;
   final Future<void> Function(String nodeId)? onRunNode;

@@ -23,7 +23,7 @@ void main() {
         return {};
       });
       final router = ObsConnectionRouter(
-        dataService: ShowRunnerDataService(Directory('test-obs-unused')),
+        dataService: DataService(Directory('test-obs-unused')),
         settingsLoader: () async => {'host': '127.0.0.1', 'port': 4455},
         resourceLoader: () async => [],
         transportFactory: (endpoint, state) => transport,
@@ -388,7 +388,7 @@ void main() {
   test('validates and persists OBS connection settings', () async {
     final directory = await Directory.systemTemp.createTemp('showrunner-obs-');
     addTearDown(() => directory.delete(recursive: true));
-    final dataService = ShowRunnerDataService(directory);
+    final dataService = DataService(directory);
 
     final invalid = validateProviderSettings('obs', {
       'host': '',

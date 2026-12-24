@@ -76,7 +76,7 @@ Future<void> runLiveNodeScenarios(String path) async {
     'showrunner-live-nodes-',
   );
   addTearDown(() => directory.delete(recursive: true));
-  final service = ShowRunnerDataService(directory);
+  final service = DataService(directory);
   final catalog = createDefaultPluginRegistry();
   final plugins = catalog.plugins.toList();
   try {

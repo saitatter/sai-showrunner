@@ -42,7 +42,7 @@ final class TwitchChannelSnapshot {
 final class TwitchChannelInfoService {
   TwitchChannelInfoService({required this.dataService, this.request});
 
-  final ShowRunnerDataService dataService;
+  final DataService dataService;
   final TwitchChannelRequest? request;
 
   Future<TwitchChannelSnapshot> load() async {

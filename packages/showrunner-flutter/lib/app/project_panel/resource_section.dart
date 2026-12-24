@@ -38,7 +38,7 @@ final class ResourceSection extends StatelessWidget {
   final IconData groupIcon;
   final List<ResourceSectionItem> items;
   final bool allowCreate;
-  final Future<ShowRunnerProjectCatalog>? future;
+  final Future<ProjectCatalog>? future;
   final bool compact;
   final bool expanded;
   final ValueChanged<String> onToggle;
@@ -82,10 +82,10 @@ final class ResourceSection extends StatelessWidget {
                     onDelete: _delete(entry),
                     onTap: entry.error == null
                         ? _open(entry)
-                        : () => showShowRunnerFeedback(
+                        : () => showAppFeedback(
                             context,
                             'Could not read ${entry.resource.id}: ${entry.error}',
-                            severity: ShowRunnerFeedbackSeverity.error,
+                            severity: FeedbackSeverity.error,
                           ),
                   ),
               ],

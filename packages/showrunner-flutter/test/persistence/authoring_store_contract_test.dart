@@ -9,7 +9,7 @@ import 'package:showrunner_flutter/graph/domain/automation_document.dart';
 import 'package:showrunner_flutter/schema/profile.dart';
 import 'package:showrunner_flutter/schema/queue.dart';
 
-ShowRunnerProfile profile(String name) => ShowRunnerProfile(
+Profile profile(String name) => Profile(
   name: name,
   activationMode: 'toggle',
   triggers: [],
@@ -152,7 +152,7 @@ void main() {
     final original = profile('Profile');
     final repository = ProfileRepository(File('${root.path}/profile.yaml'));
     final saving = repository.save(
-      ShowRunnerProfile(
+      Profile(
         name: original.name,
         activationMode: original.activationMode,
         triggers: original.triggers,

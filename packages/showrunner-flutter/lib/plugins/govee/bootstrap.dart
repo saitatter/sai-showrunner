@@ -8,7 +8,7 @@ import 'manifest.dart';
 
 Future<void> registerConfiguredGovee(
   DartPluginRegistry registry, {
-  required ShowRunnerDataService dataService,
+  required DataService dataService,
 }) async {
   final scope = ProviderOperationScope();
   final goveeSettings = await dataService.loadPluginSettings('govee');

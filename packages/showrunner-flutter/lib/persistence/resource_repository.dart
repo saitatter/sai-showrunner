@@ -99,7 +99,7 @@ class ResourceRepository {
         resources.add(
           ResourceCatalogEntry(fileName: entry.value, error: error),
         );
-        ShowRunnerLogger.instance.error(
+        StructuredLogger.instance.error(
           'persistence',
           'Could not read resource ${entry.value}',
           error: error,

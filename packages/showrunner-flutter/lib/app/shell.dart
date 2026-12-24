@@ -15,8 +15,8 @@ import '../features/plugins/visibility.dart';
 import '../features/settings/interface_preferences.dart';
 import '../services/project_catalog_service.dart';
 
-class ShowRunnerShell extends StatelessWidget {
-  const ShowRunnerShell({
+class AppShell extends StatelessWidget {
+  const AppShell({
     super.key,
     required this.runtime,
     required this.graph,
@@ -66,7 +66,7 @@ class ShowRunnerShell extends StatelessWidget {
       color: ShowRunnerColors.background,
       child: Column(
         children: [
-          ShowRunnerSystemBar(commands: commands),
+          SystemBar(commands: commands),
           Expanded(
             child: Row(
               children: [
@@ -77,7 +77,7 @@ class ShowRunnerShell extends StatelessWidget {
                         ? FlutterInterfacePreferences.minProjectSidebarWidth
                         : interfacePreferences.projectSidebarWidth,
                     onWidthChanged: interfacePreferences.setProjectSidebarWidth,
-                    child: ShowRunnerProjectPanel(
+                    child: ProjectPanel(
                       selectedWorkspace: navigation.selectedWorkspace,
                       pluginRegistryFuture: runtime.pluginRegistryFuture,
                       preferences: interfacePreferences,
@@ -113,7 +113,7 @@ class ShowRunnerShell extends StatelessWidget {
                           );
                         },
                       ),
-                      catalogService: ShowRunnerProjectCatalogService(
+                      catalogService: ProjectCatalogService(
                         runtime.dataService.userDirectory,
                       ),
                       catalogRevision: resources.projectCatalogRevision,
@@ -173,10 +173,10 @@ class ShowRunnerShell extends StatelessWidget {
       );
     } catch (error) {
       if (!context.mounted) return;
-      showShowRunnerFeedback(
+      showAppFeedback(
         context,
         'Unable to update plugin: $error',
-        severity: ShowRunnerFeedbackSeverity.error,
+        severity: FeedbackSeverity.error,
       );
     }
   }

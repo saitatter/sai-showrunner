@@ -1,6 +1,6 @@
 part of 'page.dart';
 
-extension _ShowRunnerSmokeScenarios on _ShowRunnerPageState {
+extension _SmokeScenarios on _AppPageState {
   Future<void> _runSmokeScenario() async {
     try {
       stdout.writeln(
@@ -178,7 +178,7 @@ extension _ShowRunnerSmokeScenarios on _ShowRunnerPageState {
       {'value': true},
       'profileValue',
     );
-    final profile = ShowRunnerProfile(
+    final profile = Profile(
       name: 'Packaged profile smoke',
       activationMode: 'manual',
       triggers: const [],
@@ -255,8 +255,8 @@ extension _ShowRunnerSmokeScenarios on _ShowRunnerPageState {
 
   Future<void> _runUpdateSmoke() async {
     final current = await UpdateCheckService(
-      currentVersion: showRunnerFlutterVersion,
-      fetcher: () async => {'tag_name': 'v$showRunnerFlutterVersion'},
+      currentVersion: appVersion,
+      fetcher: () async => {'tag_name': 'v$appVersion'},
     ).check();
     final available = await UpdateCheckService(
       // The availability fixture must remain newer than its synthetic install

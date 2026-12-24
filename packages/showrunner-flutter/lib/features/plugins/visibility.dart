@@ -2,7 +2,7 @@ import '../../plugins/registry/plugin_registry.dart';
 import '../../services/data_service.dart';
 
 Future<void> persistPluginEnabled({
-  required ShowRunnerDataService dataService,
+  required DataService dataService,
   required DartPluginRegistry registry,
   required String pluginId,
   required bool enabled,

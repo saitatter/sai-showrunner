@@ -41,7 +41,7 @@ void main() {
       createIotPlugin(
         resolver: createConfiguredIotResolver(
           registry: registry,
-          dataService: ShowRunnerDataService(root),
+          dataService: DataService(root),
         ),
       ),
     );
@@ -111,7 +111,7 @@ void main() {
         createIotPlugin(
           resolver: createConfiguredIotResolver(
             registry: registry,
-            dataService: ShowRunnerDataService(root),
+            dataService: DataService(root),
           ),
         ),
       );

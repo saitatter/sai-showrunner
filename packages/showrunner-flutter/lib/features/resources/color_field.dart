@@ -151,7 +151,7 @@ class _ColorValueFieldState extends State<ColorValueField> {
                         ),
                       ),
                       child: SingleChildScrollView(
-                        child: ShowRunnerColorPicker(
+                        child: ColorPicker(
                           initialValue: initialValue,
                           onChanged: update,
                           onPaletteSelected: (value) =>

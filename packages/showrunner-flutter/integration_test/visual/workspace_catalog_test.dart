@@ -17,7 +17,7 @@ void main() {
   IntegrationTestWidgetsFlutterBinding.ensureInitialized();
 
   testWidgets('captures the parity workspace catalog', (tester) async {
-    final directory = await createShowRunnerFixtureDirectory();
+    final directory = await createFixtureDirectory();
     addTearDown(() => directory.delete(recursive: true));
     await _seedParityResources(directory);
     final view = tester.view;
@@ -28,8 +28,8 @@ void main() {
     await tester.pumpWidget(
       RepaintBoundary(
         key: const ValueKey('showrunner-visual-catalog'),
-        child: buildShowRunnerTestApp(
-          dataService: ShowRunnerDataService(directory),
+        child: buildTestApp(
+          dataService: DataService(directory),
           showGraphEditor: false,
           updateService: UpdateCheckService(
             currentVersion: '2.0.0',

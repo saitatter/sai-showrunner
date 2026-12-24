@@ -49,13 +49,12 @@ class _UpdateWorkspaceState extends State<UpdateWorkspace> {
   void initState() {
     super.initState();
     _updateService =
-        widget.updateService ??
-        UpdateCheckService(currentVersion: showRunnerFlutterVersion);
+        widget.updateService ?? UpdateCheckService(currentVersion: appVersion);
     _updateInfo =
         _updateService.lastResult ??
         const UpdateInfo(
-          currentVersion: showRunnerFlutterVersion,
-          latestVersion: showRunnerFlutterVersion,
+          currentVersion: appVersion,
+          latestVersion: appVersion,
           hasUpdate: false,
         );
     unawaited(_refreshRollbackAvailability());

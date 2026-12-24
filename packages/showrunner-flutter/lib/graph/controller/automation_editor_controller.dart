@@ -16,18 +16,18 @@ final class AutomationEditorController {
   }) {
     final currentRegistry = registry ?? DartPluginRegistry();
     _ownedRegistry = registry == null ? currentRegistry : null;
-    definitions = ShowrunnerNodeDefinitionProvider(currentRegistry);
+    definitions = NodeDefinitionProvider(currentRegistry);
     graph = GraphController(
       document: document.graph,
       activeSpaceId: mainAutomationSpace,
       resolver: GraphResolver(
         definitions: definitions.definitions,
-        types: createShowrunnerGraphTypes(),
+        types: createGraphTypes(),
       ),
       documentPolicy: _reconcileEntries,
     );
   }
-  late final ShowrunnerNodeDefinitionProvider definitions;
+  late final NodeDefinitionProvider definitions;
   late final GraphController graph;
   DartPluginRegistry? _ownedRegistry;
   void bindRegistry(DartPluginRegistry registry) {

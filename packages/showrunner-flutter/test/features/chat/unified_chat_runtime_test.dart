@@ -25,7 +25,7 @@ import 'package:showrunner_flutter/schema/data_input.dart';
 
 void main() {
   late Directory root;
-  late ShowRunnerDataService data;
+  late DataService data;
   late DartPluginEventHub hub;
   late DartPluginRegistry registry;
   late UnifiedChatRuntime runtime;
@@ -37,7 +37,7 @@ void main() {
     activeYouTubeChat = null;
     rejectYouTube = false;
     root = await Directory.systemTemp.createTemp('showrunner-chat-runtime-');
-    data = ShowRunnerDataService(
+    data = DataService(
       root,
       secretSettings: SecretSettingsStore(
         directory: Directory('${root.path}/secrets'),

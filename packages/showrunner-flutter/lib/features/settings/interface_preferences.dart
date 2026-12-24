@@ -42,7 +42,7 @@ final class FlutterInterfacePreferences extends ChangeNotifier {
     'showPluginSwitches': true,
   };
 
-  final ShowRunnerDataService dataService;
+  final DataService dataService;
   final Map<String, bool> _values = Map<String, bool>.from(_defaults);
   double _projectSidebarWidth = defaultProjectSidebarWidth;
   WindowCloseBehavior _windowCloseBehavior = WindowCloseBehavior.ask;

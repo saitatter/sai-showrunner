@@ -63,7 +63,7 @@ final class SpellcastCloudPubSubController extends ChangeNotifier {
     this.socketFactory = _connectSocket,
   });
 
-  final ShowRunnerDataService dataService;
+  final DataService dataService;
   final DartPluginEventHub eventHub;
   final CloudPubSubNegotiator negotiator;
   final CloudPubSubSocketFactory socketFactory;

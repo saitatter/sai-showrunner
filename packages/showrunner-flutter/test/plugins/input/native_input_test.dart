@@ -249,7 +249,7 @@ void main() {
           ],
         ),
       );
-    final profile = ShowRunnerProfile(
+    final profile = Profile(
       name: 'Shortcuts',
       activationMode: 'always',
       triggers: [

@@ -275,10 +275,10 @@ class _ViewerDataWorkspacePanelState extends State<ViewerDataWorkspacePanel> {
     );
     if (duplicate) {
       if (mounted) {
-        showShowRunnerFeedback(
+        showAppFeedback(
           context,
           'Viewer variable already exists: ${result.name}',
-          severity: ShowRunnerFeedbackSeverity.warning,
+          severity: FeedbackSeverity.warning,
         );
       }
       return;

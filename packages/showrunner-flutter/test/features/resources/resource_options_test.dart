@@ -22,7 +22,7 @@ void main() {
     );
 
     final options = await loadResourceOptions(
-      ShowRunnerDataService(directory),
+      DataService(directory),
       'SoundOutput',
     );
 
@@ -43,7 +43,7 @@ void main() {
     );
 
     final options = await loadResourceOptions(
-      ShowRunnerDataService(directory),
+      DataService(directory),
       'CustomTwitchViewerGroup',
     );
 
@@ -66,7 +66,7 @@ void main() {
       await File('${directory.path}/queues/alerts.yaml').writeAsString('{}');
       await File('${directory.path}/profiles/live.yaml').writeAsString('{}');
 
-      final dataService = ShowRunnerDataService(directory);
+      final dataService = DataService(directory);
       expect(await loadResourceOptions(dataService, 'Automation'), ['worker']);
       expect(await loadResourceOptions(dataService, 'ActionQueue'), ['alerts']);
       expect(await loadResourceOptions(dataService, 'Profile'), ['live']);
@@ -93,7 +93,7 @@ void main() {
         const ResourceData(id: 'desk-plug', config: {'name': 'Desk Plug'}),
       );
 
-      final dataService = ShowRunnerDataService(directory);
+      final dataService = DataService(directory);
       expect(await loadResourceOptions(dataService, 'Light'), ['key-light']);
       expect(await loadResourceOptions(dataService, 'Plug'), ['desk-plug']);
     },

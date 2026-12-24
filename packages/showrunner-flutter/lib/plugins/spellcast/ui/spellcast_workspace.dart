@@ -21,7 +21,7 @@ class SpellcastWorkspace extends StatefulWidget {
     required this.providerEvents,
   });
 
-  final ShowRunnerDataService dataService;
+  final DataService dataService;
   final DartPluginEventHub eventHub;
   final ProviderEventRuntime providerEvents;
 

@@ -9,16 +9,16 @@ final class ProfileCatalogEntry {
   const ProfileCatalogEntry({required this.fileName, this.profile, this.error});
 
   final String fileName;
-  final ShowRunnerProfile? profile;
+  final Profile? profile;
   final Object? error;
 
   bool get isValid => profile != null && error == null;
 }
 
 abstract interface class ProfileStore {
-  Future<ShowRunnerProfile?> load();
+  Future<Profile?> load();
   Future<void> save(
-    ShowRunnerProfile document, {
+    Profile document, {
     DocumentRevision? expectedRevision,
     bool requireAbsent = false,
   });
@@ -60,18 +60,18 @@ final class ProfileRepository implements ProfileStore {
     return entries;
   }
 
-  TypedDocumentFile<ShowRunnerProfile> get _store => TypedDocumentFile(
+  TypedDocumentFile<Profile> get _store => TypedDocumentFile(
     file: file,
     location: location,
     kind: 'profile',
-    decode: ShowRunnerProfile.fromJson,
+    decode: Profile.fromJson,
     encode: (document) => document.toJson(),
   );
   @override
-  Future<ShowRunnerProfile?> load() => _store.load();
+  Future<Profile?> load() => _store.load();
   @override
   Future<void> save(
-    ShowRunnerProfile document, {
+    Profile document, {
     DocumentRevision? expectedRevision,
     bool requireAbsent = false,
   }) => _store.save(

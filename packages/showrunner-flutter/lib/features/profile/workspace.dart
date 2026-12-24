@@ -25,11 +25,7 @@ import 'boolean_expression_editor.dart';
 import 'trigger_editor_card.dart';
 import '../../design_system/controls/controls.dart';
 
-typedef ProfileEntry = ({
-  String fileName,
-  ShowRunnerProfile? profile,
-  Object? error,
-});
+typedef ProfileEntry = ({String fileName, Profile? profile, Object? error});
 
 enum _ProfileCloseDecision { save, discard, cancel }
 
@@ -99,7 +95,7 @@ class ProfileWorkspace extends StatefulWidget {
     this.onCreate,
   });
 
-  final ShowRunnerDataService dataService;
+  final DataService dataService;
   final ProviderEventRuntime providerEvents;
   final Future<DartPluginRegistry>? registryFuture;
   final Future<DartProfileRuntime>? runtimeFuture;
@@ -427,7 +423,7 @@ class _ProfileWorkspaceState extends State<ProfileWorkspace> {
     if (!mounted) return;
     final owner = _selectionOwner;
     final data = widget.dataService;
-    final name = await showShowRunnerNameDialog(
+    final name = await showNameDialog(
       context,
       title: 'New profile',
       initialName: 'New Profile',
@@ -435,7 +431,7 @@ class _ProfileWorkspaceState extends State<ProfileWorkspace> {
     if (name == null || !_isCurrent(owner)) return;
     final timestamp = DateTime.now().millisecondsSinceEpoch;
     final fileName = 'profile_$timestamp.yaml';
-    final profile = ShowRunnerProfile(
+    final profile = Profile(
       name: name,
       activationMode: 'toggle',
       triggers: const [],
@@ -454,7 +450,7 @@ class _ProfileWorkspaceState extends State<ProfileWorkspace> {
     widget.onEntriesChanged?.call();
   }
 
-  ShowRunnerProfile _draft(ShowRunnerProfile? original) => ShowRunnerProfile(
+  Profile _draft(Profile? original) => Profile(
     name: _nameController.text.trim(),
     activationMode: _activationMode,
     triggers: [

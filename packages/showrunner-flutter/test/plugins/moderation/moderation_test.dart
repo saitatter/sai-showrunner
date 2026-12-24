@@ -13,7 +13,7 @@ void main() {
     );
     addTearDown(() => directory.delete(recursive: true));
     final plugin = createModerationPlugin(
-      ModerationService(dataService: ShowRunnerDataService(directory)),
+      ModerationService(dataService: DataService(directory)),
     );
 
     final chat = plugin.actions
@@ -35,7 +35,7 @@ void main() {
     );
     addTearDown(() => directory.delete(recursive: true));
     final service = ModerationService(
-      dataService: ShowRunnerDataService(directory),
+      dataService: DataService(directory),
       request: (method, path, query, body) async => const <String, dynamic>{},
     );
     await service.saveSettings(const ModerationSettings(enabled: true));
@@ -55,7 +55,7 @@ void main() {
     addTearDown(() => directory.delete(recursive: true));
     RuntimeMap? requestBody;
     final service = ModerationService(
-      dataService: ShowRunnerDataService(directory),
+      dataService: DataService(directory),
       request: (method, path, query, body) async {
         requestBody = Map<String, dynamic>.from(body as Map);
         return {

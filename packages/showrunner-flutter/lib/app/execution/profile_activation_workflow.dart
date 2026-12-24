@@ -7,7 +7,7 @@ import '../navigation/workspace_navigation_controller.dart';
 
 final class ProfileActivationWorkflow {
   const ProfileActivationWorkflow(this.dataService, this.runtime);
-  final ShowRunnerDataService dataService;
+  final DataService dataService;
   final Future<DartProfileRuntime> Function() runtime;
   Future<bool> run(
     String requestedProfileId,
@@ -28,7 +28,7 @@ final class ProfileActivationWorkflow {
       'toggle-active' => runtime.isActive(profileId) ? 'manual' : 'always',
       _ => 'toggle',
     };
-    final updated = ShowRunnerProfile(
+    final updated = Profile(
       name: profile.name,
       activationMode: nextMode,
       triggers: profile.triggers,

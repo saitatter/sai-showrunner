@@ -23,7 +23,7 @@ TwitchRequest createTwitchRuntimeRequest({
 ).request;
 
 TwitchRequest createAuthenticatedTwitchRequest(
-  ShowRunnerDataService data,
+  DataService data,
   ProviderOperationScope scope,
 ) {
   final session = createTwitchOAuthSession(data, scope);

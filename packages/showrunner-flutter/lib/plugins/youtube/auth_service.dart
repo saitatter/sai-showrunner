@@ -48,7 +48,7 @@ final class YouTubeAuthService {
   }) : authorizationFlow = authorizationFlow ?? const OAuthAuthorizationFlow(),
        tokenClient = tokenClient ?? const OAuthTokenClient();
 
-  final ShowRunnerDataService dataService;
+  final DataService dataService;
   final OAuthAuthorizationFlow authorizationFlow;
   final OAuthTokenClient tokenClient;
   final String authorizationEndpoint;

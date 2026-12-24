@@ -41,7 +41,7 @@ final class TwitchAccountAuthService {
     this.openAuthorizationUrl,
   });
 
-  final ShowRunnerDataService dataService;
+  final DataService dataService;
   final TwitchAccountAuthorizer? authorize;
   final TwitchIdentityLoader? loadIdentity;
   final Future<void> Function(Uri url)? openAuthorizationUrl;
@@ -221,9 +221,7 @@ Future<JsonMap> _loadTwitchIdentity(String accessToken, String clientId) async {
 ///
 /// Plugin settings provide shared defaults while account resources provide
 /// account-specific identity and credentials when present.
-Future<JsonMap> loadTwitchChannelSettings(
-  ShowRunnerDataService dataService,
-) async {
+Future<JsonMap> loadTwitchChannelSettings(DataService dataService) async {
   final settings = await dataService.loadPluginSettings('twitch');
   final repository = dataService.storage.resource(
     const ResourceTypeId('TwitchAccount'),

@@ -14,7 +14,7 @@ class PluginPreferencesPanel extends StatefulWidget {
     required this.filter,
     this.selectedPluginId,
   });
-  final ShowRunnerDataService dataService;
+  final DataService dataService;
   final Future<DartPluginRegistry> registryFuture;
   final String filter;
   final String? selectedPluginId;

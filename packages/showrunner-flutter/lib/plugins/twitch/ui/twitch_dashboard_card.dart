@@ -122,7 +122,7 @@ class TwitchDashboardCard extends StatefulWidget {
   });
 
   final Map<String, dynamic> settings;
-  final ShowRunnerDataService dataService;
+  final DataService dataService;
   final Future<DartPluginRegistry> registryFuture;
   final TwitchChannelSnapshot? snapshot;
   final Object? error;

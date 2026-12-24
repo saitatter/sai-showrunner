@@ -13,7 +13,7 @@ import 'chat_account_router.dart';
 
 Future<void> registerConfiguredTwitch(
   DartPluginRegistry registry, {
-  required ShowRunnerDataService dataService,
+  required DataService dataService,
   required DartPluginEventHub? eventHub,
   required DartStreamPlanRuntime activeStreamPlans,
 }) async {

@@ -142,7 +142,7 @@ final class TwitchChannelPointRewardDraft {
 final class TwitchChannelPointService {
   TwitchChannelPointService({required this.dataService, this.request});
 
-  final ShowRunnerDataService dataService;
+  final DataService dataService;
   final TwitchChannelPointRequest? request;
 
   Future<List<TwitchChannelPointReward>> list({

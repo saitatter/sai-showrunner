@@ -117,7 +117,7 @@ final class WorkspaceNavigationController extends ChangeNotifier {
     this.writeDelay = const Duration(milliseconds: 30),
   });
 
-  final ShowRunnerDataService dataService;
+  final DataService dataService;
   final Map<String, Object?> Function() automationSettings;
   final Duration writeDelay;
   final documents = WorkspaceDocumentManager(

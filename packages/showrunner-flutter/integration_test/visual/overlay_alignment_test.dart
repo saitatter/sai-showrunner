@@ -22,7 +22,7 @@ void main() {
       ResourceData? saved;
       await tester.pumpWidget(
         MaterialApp(
-          theme: buildShowRunnerTheme(),
+          theme: buildAppTheme(),
           home: Scaffold(
             body: Row(
               children: [
@@ -107,7 +107,7 @@ void main() {
         RepaintBoundary(
           key: const ValueKey('snap-frame'),
           child: MaterialApp(
-            theme: buildShowRunnerTheme(),
+            theme: buildAppTheme(),
             home: Scaffold(
               body: OverlayEditorPage(
                 resource: const ResourceData(

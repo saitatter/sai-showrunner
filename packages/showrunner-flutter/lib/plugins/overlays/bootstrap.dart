@@ -14,7 +14,7 @@ import 'chat_projection.dart';
 
 Future<void> registerConfiguredOverlays(
   DartPluginRegistry registry, {
-  required ShowRunnerDataService dataService,
+  required DataService dataService,
   required DartPluginEventHub? eventHub,
   required ViewerDataRepository variablesRepository,
   required DartHttpEndpointService httpEndpointService,

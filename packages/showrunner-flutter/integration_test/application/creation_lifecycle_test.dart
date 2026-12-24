@@ -18,11 +18,11 @@ void main() {
   IntegrationTestWidgetsFlutterBinding.ensureInitialized();
 
   testWidgets('creates named automation and profile resources', (tester) async {
-    final directory = await createShowRunnerFixtureDirectory();
+    final directory = await createFixtureDirectory();
     addTearDown(() => directory.delete(recursive: true));
-    final dataService = ShowRunnerDataService(directory);
+    final dataService = DataService(directory);
 
-    await tester.pumpWidget(buildShowRunnerTestApp(dataService: dataService));
+    await tester.pumpWidget(buildTestApp(dataService: dataService));
     await _pumpApplication(tester);
 
     await tester.tap(find.text('Automations').first);

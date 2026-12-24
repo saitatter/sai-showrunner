@@ -24,7 +24,7 @@ class BackupPanel extends StatefulWidget {
     this.onRestartRequested,
   });
 
-  final ShowRunnerDataService dataService;
+  final DataService dataService;
   final ChatCommandManager? commands;
   final VoidCallback? onImported;
   final Future<bool> Function()? onRestartRequested;

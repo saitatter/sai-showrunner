@@ -1,6 +1,6 @@
 part of 'page.dart';
 
-extension _ShowrunnerDocumentCommands on _ShowRunnerPageState {
+extension _DocumentCommands on _AppPageState {
   Future<void> _closeTab(WorkspaceId workspace) async {
     if (!_workspaceDocuments.canClose) return;
     if (workspace == WorkspaceIds.graph &&
@@ -68,10 +68,10 @@ extension _ShowrunnerDocumentCommands on _ShowRunnerPageState {
       return await operation();
     } catch (error) {
       if (mounted) {
-        showShowRunnerFeedback(
+        showAppFeedback(
           context,
           'Unable to save document: $error',
-          severity: ShowRunnerFeedbackSeverity.error,
+          severity: FeedbackSeverity.error,
         );
       }
       return false;
@@ -228,19 +228,19 @@ extension _ShowrunnerDocumentCommands on _ShowRunnerPageState {
     try {
       await _documents.saveAutomation(session, document: data);
       if (showFeedback && mounted) {
-        showShowRunnerFeedback(
+        showAppFeedback(
           context,
           'Saved “${session.data.name}”',
-          severity: ShowRunnerFeedbackSeverity.success,
+          severity: FeedbackSeverity.success,
         );
       }
       return true;
     } catch (error) {
       if (showFeedback && mounted) {
-        showShowRunnerFeedback(
+        showAppFeedback(
           context,
           'Unable to save automation: $error',
-          severity: ShowRunnerFeedbackSeverity.error,
+          severity: FeedbackSeverity.error,
         );
       }
       return false;
@@ -307,10 +307,10 @@ extension _ShowrunnerDocumentCommands on _ShowRunnerPageState {
       return true;
     } catch (error) {
       if (mounted) {
-        showShowRunnerFeedback(
+        showAppFeedback(
           context,
           'Unable to save stream plan: $error',
-          severity: ShowRunnerFeedbackSeverity.error,
+          severity: FeedbackSeverity.error,
         );
       }
       return false;
@@ -323,10 +323,10 @@ extension _ShowrunnerDocumentCommands on _ShowRunnerPageState {
       return true;
     } catch (error) {
       if (mounted) {
-        showShowRunnerFeedback(
+        showAppFeedback(
           context,
           'Unable to save overlay: $error',
-          severity: ShowRunnerFeedbackSeverity.error,
+          severity: FeedbackSeverity.error,
         );
       }
       return false;

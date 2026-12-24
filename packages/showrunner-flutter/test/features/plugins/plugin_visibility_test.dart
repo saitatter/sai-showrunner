@@ -13,7 +13,7 @@ void main() {
         'plugin-policy-race-',
       );
       addTearDown(() => directory.delete(recursive: true));
-      final data = ShowRunnerDataService(directory);
+      final data = DataService(directory);
       final registries = List.generate(
         2,
         (index) => DartPluginRegistry()
@@ -72,7 +72,7 @@ void main() {
         'showrunner-plugin-visibility-',
       );
       addTearDown(() => directory.delete(recursive: true));
-      final dataService = ShowRunnerDataService(directory);
+      final dataService = DataService(directory);
       final registry = DartPluginRegistry();
       registry.register(
         const DartPluginManifest(id: PluginId('sample'), name: 'Sample'),

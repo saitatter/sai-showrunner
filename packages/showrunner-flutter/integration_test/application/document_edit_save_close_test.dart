@@ -17,14 +17,14 @@ void main() {
   testWidgets('edits, saves, closes, and reopens a graph document', (
     tester,
   ) async {
-    final directory = await createShowRunnerFixtureDirectory();
+    final directory = await createFixtureDirectory();
     addTearDown(() => directory.delete(recursive: true));
-    final dataService = ShowRunnerDataService(directory);
+    final dataService = DataService(directory);
     const fileName = 'graph-edit.yaml';
     await saveAutomation(directory, fileName, namedAutomation('Graph edit'));
 
     await tester.pumpWidget(
-      buildShowRunnerTestApp(dataService: dataService, loadSampleGraph: false),
+      buildTestApp(dataService: dataService, loadSampleGraph: false),
     );
     await _pumpApplication(tester);
     await _openAutomation(tester, 'Graph edit');
@@ -74,16 +74,16 @@ void main() {
   testWidgets('supports Cancel, Discard, Save, and Save All close flows', (
     tester,
   ) async {
-    final directory = await createShowRunnerFixtureDirectory();
+    final directory = await createFixtureDirectory();
     addTearDown(() => directory.delete(recursive: true));
-    final dataService = ShowRunnerDataService(directory);
+    final dataService = DataService(directory);
     await saveAutomation(
       directory,
       'close-flow.yaml',
       namedAutomation('Close flow'),
     );
     await tester.pumpWidget(
-      buildShowRunnerTestApp(dataService: dataService, loadSampleGraph: false),
+      buildTestApp(dataService: dataService, loadSampleGraph: false),
     );
     await _pumpApplication(tester);
     await _openAutomation(tester, 'Close flow');
@@ -190,7 +190,7 @@ void main() {
     expect(firstEditor.graph.activeSpace!.nodes, hasLength(2));
     expect(graph.editor.graph.activeSpace!.nodes, hasLength(1));
     final application = tester
-        .widget<ShowRunnerPage>(find.byType(ShowRunnerPage))
+        .widget<AppPage>(find.byType(AppPage))
         .application!;
     expect(application.documents.automations.documents, hasLength(2));
     expect(application.documents.hasUnsavedChanges, isTrue);
@@ -198,7 +198,7 @@ void main() {
     // A rendered frame is not a filesystem completion signal. Await the
     // command's owned writes before checking either tab or persisted document.
     await _waitForApplication(tester, () async {
-      await flushShowRunnerTestApp(tester);
+      await flushTestApp(tester);
       return !application.documents.hasUnsavedChanges;
     }, 'Save All completion');
     await tester.pump();
@@ -242,7 +242,7 @@ Future<void> _waitForActiveAutomation(WidgetTester tester, String name) =>
       );
       if (graphs.length != 1) return false;
       final application = tester
-          .widget<ShowRunnerPage>(find.byType(ShowRunnerPage))
+          .widget<AppPage>(find.byType(AppPage))
           .application!;
       final active = application.documents.automations.active;
       return active?.data.metadata['name'] == name &&
@@ -263,9 +263,7 @@ Future<void> _waitForApplication(
       () => Future<void>.delayed(const Duration(milliseconds: 20)),
     );
   }
-  final application = tester
-      .widget<ShowRunnerPage>(find.byType(ShowRunnerPage))
-      .application!;
+  final application = tester.widget<AppPage>(find.byType(AppPage)).application!;
   final sessions = application.documents.automations.documents
       .map(
         (session) =>

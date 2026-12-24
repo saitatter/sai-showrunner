@@ -47,7 +47,7 @@ void main() {
             ],
           ),
         );
-      final profile = ShowRunnerProfile(
+      final profile = Profile(
         name: 'Always',
         activationMode: 'always',
         triggers: [
@@ -102,7 +102,7 @@ void main() {
           ],
         ),
       );
-    final profile = ShowRunnerProfile(
+    final profile = Profile(
       name: 'Conditional',
       activationMode: 'toggle',
       triggers: const [],
@@ -138,7 +138,7 @@ void main() {
     final directory = await Directory.systemTemp.createTemp('profile-manager-');
     addTearDown(() => directory.delete(recursive: true));
     final registry = DartPluginRegistry();
-    final first = ShowRunnerProfile(
+    final first = Profile(
       name: 'Always',
       activationMode: 'always',
       triggers: [
@@ -167,7 +167,7 @@ void main() {
     await manager.start();
     expect(notifications.single.single['profileTriggerId'], 'first-trigger');
 
-    final second = ShowRunnerProfile(
+    final second = Profile(
       name: first.name,
       activationMode: first.activationMode,
       triggers: [
@@ -198,7 +198,7 @@ void main() {
         entryNodeId: 'missing-action',
       );
       await ProfileRepository(File('${directory.path}/broken.yaml')).save(
-        ShowRunnerProfile(
+        Profile(
           name: 'Broken',
           activationMode: 'always',
           triggers: const [],

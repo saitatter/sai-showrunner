@@ -20,7 +20,7 @@ void main() {
     final root = (await tester.runAsync(
       () => Directory.systemTemp.createTemp('profile-view-'),
     ))!;
-    final data = ShowRunnerDataService(root), hub = DartPluginEventHub();
+    final data = DataService(root), hub = DartPluginEventHub();
     final events = ProviderEventRuntime(dataService: data, eventHub: hub);
     final registry = createDefaultPluginRegistry();
     final controller = ProfileWorkspaceController();
@@ -38,7 +38,7 @@ void main() {
         await data.storage
             .profile('$name.yaml')
             .save(
-              ShowRunnerProfile(
+              Profile(
                 name: name,
                 activationMode: 'toggle',
                 triggers: const [],

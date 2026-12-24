@@ -6,18 +6,12 @@ import 'package:showrunner_flutter/design_system/tokens/tokens.dart';
 
 void main() {
   test('defines a desktop-sized window with a usable minimum', () {
-    expect(
-      showRunnerWindowSize.width,
-      greaterThan(showRunnerMinimumWindowSize.width),
-    );
-    expect(
-      showRunnerWindowSize.height,
-      greaterThan(showRunnerMinimumWindowSize.height),
-    );
+    expect(defaultWindowSize.width, greaterThan(minimumWindowSize.width));
+    expect(defaultWindowSize.height, greaterThan(minimumWindowSize.height));
   });
 
   test('builds the shared dark theme with accessible controls', () {
-    final theme = buildShowRunnerTheme();
+    final theme = buildAppTheme();
 
     expect(theme.brightness, Brightness.dark);
     expect(theme.colorScheme.primary, ShowRunnerColors.primary);
@@ -43,7 +37,7 @@ void main() {
 
     await tester.pumpWidget(
       MaterialApp(
-        builder: showRunnerAppFrame,
+        builder: appFrame,
         home: Row(
           children: [
             FocusTraversalOrder(

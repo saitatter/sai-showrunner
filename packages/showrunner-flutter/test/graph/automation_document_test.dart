@@ -61,7 +61,7 @@ void main() {
     () {
       final registry = createDefaultPluginRegistry();
       addTearDown(registry.close);
-      final provider = ShowrunnerNodeDefinitionProvider(registry);
+      final provider = NodeDefinitionProvider(registry);
       addTearDown(provider.dispose);
       final empty = AutomationDocument.empty(id: 'catalog');
       final nodes = <String, GraphNode>{};
@@ -84,7 +84,7 @@ void main() {
       );
       final result = GraphResolver(
         definitions: provider.definitions,
-        types: createShowrunnerGraphTypes(),
+        types: createGraphTypes(),
       ).resolve(graph);
       expect(result.converged, true);
       expect(result.diagnostics, isEmpty);
@@ -113,7 +113,7 @@ void main() {
     () {
       final registry = DartPluginRegistry();
       addTearDown(registry.close);
-      final provider = ShowrunnerNodeDefinitionProvider(registry);
+      final provider = NodeDefinitionProvider(registry);
       addTearDown(provider.dispose);
       var document = AutomationDocument.empty(id: 'd').withSubgraphs({
         'helper': AutomationSubgraph(
@@ -162,7 +162,7 @@ void main() {
         document: document.graph,
         resolver: GraphResolver(
           definitions: provider.definitions,
-          types: createShowrunnerGraphTypes(),
+          types: createGraphTypes(),
         ),
       );
       addTearDown(graph.dispose);
@@ -201,7 +201,7 @@ void main() {
     },
   );
   test('type bridge covers every input kind with stable string IDs', () {
-    final types = createShowrunnerGraphTypes();
+    final types = createGraphTypes();
     for (final kind in DartDataInputKind.values) {
       expect(types.types.containsKey(graphTypeForInput(kind)), true);
     }

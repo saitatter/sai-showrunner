@@ -14,10 +14,10 @@ void main() {
       () => Directory.systemTemp.createTemp('resource-owner-'),
     ))!;
     addTearDown(() => tester.runAsync(() => root.delete(recursive: true)));
-    final first = ShowRunnerDataService(Directory('${root.path}/first'));
-    final second = ShowRunnerDataService(Directory('${root.path}/second'));
+    final first = DataService(Directory('${root.path}/first'));
+    final second = DataService(Directory('${root.path}/second'));
     final editors = createDefaultResourceEditorRegistry();
-    Future<void> show(ShowRunnerDataService data) async {
+    Future<void> show(DataService data) async {
       await tester.runAsync(
         () => tester.pumpWidget(
           MaterialApp(
@@ -86,7 +86,7 @@ void main() {
           MaterialApp(
             home: Scaffold(
               body: ResourcesWorkspace(
-                dataService: ShowRunnerDataService(root),
+                dataService: DataService(root),
                 editorRegistry: createDefaultResourceEditorRegistry(),
                 resourceType: 'Overlay',
               ),

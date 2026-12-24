@@ -17,12 +17,12 @@ import 'package:showrunner_flutter/services/data_service.dart';
 
 void main() {
   late Directory root;
-  late ShowRunnerDataService data;
+  late DataService data;
   setUp(() async {
     root = await Directory.systemTemp.createTemp('showrunner-codec-contract-');
     Future<List<int>> cipher(List<int> bytes) async =>
         bytes.map((b) => b ^ 0x5a).toList();
-    data = ShowRunnerDataService(
+    data = DataService(
       root,
       secretSettings: SecretSettingsStore(
         directory: Directory('${root.path}/secrets'),

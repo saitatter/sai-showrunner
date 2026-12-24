@@ -21,7 +21,7 @@ void registerDefaultKick(
 
 void registerConfiguredKick(
   DartPluginRegistry registry, {
-  required ShowRunnerDataService dataService,
+  required DataService dataService,
   DartPluginEventHub? eventHub,
 }) {
   final client = KickApiClient(dataService: dataService);

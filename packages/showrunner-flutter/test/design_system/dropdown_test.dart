@@ -12,7 +12,7 @@ void main() {
     addTearDown(tester.view.reset);
     await tester.pumpWidget(
       MaterialApp(
-        theme: buildShowRunnerTheme(),
+        theme: buildAppTheme(),
         home: Scaffold(
           body: Align(alignment: Alignment.topLeft, child: child),
         ),

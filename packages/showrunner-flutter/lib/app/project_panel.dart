@@ -29,8 +29,8 @@ part 'project_panel/integration_section.dart';
 /// Workspace rows intentionally remain small and composable. A group header
 /// only owns expansion; opening a workspace is an explicit child action, just
 /// like a ProjectGroup in the reference application.
-class ShowRunnerProjectPanel extends StatefulWidget {
-  const ShowRunnerProjectPanel({
+class ProjectPanel extends StatefulWidget {
+  const ProjectPanel({
     super.key,
     required this.selectedWorkspace,
     required this.pluginRegistryFuture,
@@ -49,17 +49,17 @@ class ShowRunnerProjectPanel extends StatefulWidget {
   final FlutterInterfacePreferences preferences;
   final String? selectedPluginId;
   final ProjectPanelCallbacks callbacks;
-  final ShowRunnerProjectCatalogService? catalogService;
+  final ProjectCatalogService? catalogService;
   final int catalogRevision;
   final String? activeAutomationFile;
   final String? selectedResourceType;
   final String? selectedResourceId;
 
   @override
-  State<ShowRunnerProjectPanel> createState() => _ShowRunnerProjectPanelState();
+  State<ProjectPanel> createState() => _ProjectPanelState();
 }
 
-class _ShowRunnerProjectPanelState extends State<ShowRunnerProjectPanel> {
+class _ProjectPanelState extends State<ProjectPanel> {
   late final ProjectPanelController _controller;
 
   @override
@@ -72,7 +72,7 @@ class _ShowRunnerProjectPanelState extends State<ShowRunnerProjectPanel> {
   }
 
   @override
-  void didUpdateWidget(covariant ShowRunnerProjectPanel oldWidget) {
+  void didUpdateWidget(covariant ProjectPanel oldWidget) {
     super.didUpdateWidget(oldWidget);
     if (oldWidget.catalogService != widget.catalogService ||
         oldWidget.catalogRevision != widget.catalogRevision) {
@@ -125,7 +125,7 @@ class _ShowRunnerProjectPanelState extends State<ShowRunnerProjectPanel> {
               leading: const Icon(Icons.warning_amber),
               title: Text(issue.message),
             ),
-          FutureBuilder<ShowRunnerProjectCatalog>(
+          FutureBuilder<ProjectCatalog>(
             future: future,
             builder: (context, snapshot) {
               final issues =

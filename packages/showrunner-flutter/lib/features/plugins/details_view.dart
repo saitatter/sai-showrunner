@@ -21,7 +21,7 @@ class PluginDetailsView extends StatefulWidget {
   });
   final DartPluginManifest plugin;
   final DartPluginRegistry registry;
-  final ShowRunnerDataService dataService;
+  final DataService dataService;
   final ValueChanged<bool> onEnabled;
   final Widget Function(BuildContext context, String filter) settingsBuilder;
   @override
@@ -135,14 +135,14 @@ class _PluginDetailsViewState extends State<PluginDetailsView> {
                   plugin.id,
                 );
                 if (!context.mounted) return;
-                showShowRunnerFeedback(
+                showAppFeedback(
                   context,
                   health.isHealthy
                       ? '${plugin.name} is ready'
                       : '${plugin.name}: ${health.status.name}. Check connection settings and retry.',
                   severity: health.isHealthy
-                      ? ShowRunnerFeedbackSeverity.success
-                      : ShowRunnerFeedbackSeverity.warning,
+                      ? FeedbackSeverity.success
+                      : FeedbackSeverity.warning,
                 );
               },
               icon: const Icon(Icons.health_and_safety_outlined),
@@ -460,7 +460,7 @@ class _PluginUsageSummary extends StatefulWidget {
     required this.pluginId,
   });
 
-  final ShowRunnerDataService dataService;
+  final DataService dataService;
   final String pluginId;
 
   @override
@@ -523,7 +523,7 @@ final class _PluginUsageDetails extends StatefulWidget {
     required this.registry,
   });
 
-  final ShowRunnerDataService dataService;
+  final DataService dataService;
   final String pluginId;
   final String filter;
   final DartPluginRegistry registry;

@@ -6,12 +6,12 @@ import 'package:showrunner_flutter/services/data_service.dart';
 
 void main() {
   late Directory directory;
-  late ShowRunnerDataService dataService;
+  late DataService dataService;
   late List<(String, String, dynamic)> calls;
 
   setUp(() async {
     directory = await Directory.systemTemp.createTemp('showrunner-spellcast-');
-    dataService = ShowRunnerDataService(directory);
+    dataService = DataService(directory);
     await dataService.savePluginSettings('twitch', {
       'accessToken': 'token',
       'broadcasterId': 'channel-1',
@@ -88,7 +88,7 @@ void main() {
     );
     addTearDown(() => emptyDirectory.delete(recursive: true));
     final service = SpellcastService(
-      dataService: ShowRunnerDataService(emptyDirectory),
+      dataService: DataService(emptyDirectory),
       request: (_, _, _, _) async => <dynamic>[],
     );
 

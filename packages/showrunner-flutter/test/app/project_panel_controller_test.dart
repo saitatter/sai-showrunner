@@ -13,7 +13,7 @@ void main() {
   setUp(() async {
     root = await Directory.systemTemp.createTemp('showrunner-catalog-owner-');
     controller = ProjectPanelController(
-      catalogService: ShowRunnerProjectCatalogService(root),
+      catalogService: ProjectCatalogService(root),
       catalogRevision: 0,
     );
     await controller.catalogFuture;
@@ -29,14 +29,14 @@ void main() {
     () async {
       final original = controller.catalogFuture;
       controller.updateCatalog(
-        service: ShowRunnerProjectCatalogService(root),
+        service: ProjectCatalogService(root),
         revision: 0,
       );
       expect(controller.catalogFuture, same(original));
       controller.toggle('overlays');
       expect(controller.catalogFuture, same(original));
       controller.updateCatalog(
-        service: ShowRunnerProjectCatalogService(root),
+        service: ProjectCatalogService(root),
         revision: 1,
       );
       expect(controller.catalogFuture, isNot(same(original)));
@@ -48,7 +48,7 @@ void main() {
     'watcher ignores settings and lock metadata but reloads accepted resource writes',
     () async {
       final original = controller.catalogFuture;
-      final storage = ShowRunnerDataService(root);
+      final storage = DataService(root);
       await storage.updatePluginSetting(
         'showrunner-flutter',
         'test-preference',
@@ -86,14 +86,14 @@ void main() {
     () async {
       final other = await Directory('${root.path}/other').create();
       controller.updateCatalog(
-        service: ShowRunnerProjectCatalogService(other),
+        service: ProjectCatalogService(other),
         revision: 0,
       );
       await controller.catalogFuture;
       await controller.close();
       final last = controller.catalogFuture;
       controller.updateCatalog(
-        service: ShowRunnerProjectCatalogService(root),
+        service: ProjectCatalogService(root),
         revision: 2,
       );
       expect(controller.catalogFuture, same(last));

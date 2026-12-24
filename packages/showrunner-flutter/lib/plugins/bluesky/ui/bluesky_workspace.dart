@@ -7,7 +7,7 @@ import '../account_runtime.dart';
 class BlueskyWorkspace extends StatefulWidget {
   const BlueskyWorkspace({super.key, required this.dataService});
 
-  final ShowRunnerDataService dataService;
+  final DataService dataService;
 
   @override
   State<BlueskyWorkspace> createState() => _BlueskyWorkspaceState();

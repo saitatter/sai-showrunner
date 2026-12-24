@@ -31,7 +31,7 @@ final class ProviderEventRuntime extends ChangeNotifier {
     YouTubeRuntimeRequestFactory? youtubeRequestFactory,
     EventSubSocketFactory twitchSocketFactory = connectEventSubSocket,
     TwitchChatConnector twitchChatConnector = connectTwitchChat,
-    KickEventApi Function(ShowRunnerDataService)? kickClientFactory,
+    KickEventApi Function(DataService)? kickClientFactory,
   }) {
     twitchSession = TwitchEventSession(
       dataService: dataService,
@@ -54,7 +54,7 @@ final class ProviderEventRuntime extends ChangeNotifier {
       clientFactory: kickClientFactory,
     );
   }
-  final ShowRunnerDataService dataService;
+  final DataService dataService;
   final DartPluginEventHub eventHub;
   late final TwitchEventSession twitchSession;
   late final YouTubeEventSession youtubeSession;

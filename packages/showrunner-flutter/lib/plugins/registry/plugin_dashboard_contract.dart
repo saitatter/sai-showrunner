@@ -19,7 +19,7 @@ final class DartPluginDashboardContext {
     this.refreshRevision = 0,
   });
 
-  final ShowRunnerDataService dataService;
+  final DataService dataService;
   final ProviderEventRuntime providerEvents;
   final Future<DartPluginRegistry> registryFuture;
   final ValueChanged<WorkspaceId> onOpenWorkspace;

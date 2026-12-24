@@ -30,7 +30,7 @@ JsonMap refreshedOAuthGrant(JsonMap current, OAuthTokenSet next) => {
 OAuthTokenManager? createPluginTokenManager({
   required String pluginId,
   required JsonMap settings,
-  required ShowRunnerDataService dataService,
+  required DataService dataService,
   required String endpoint,
   ProviderOperationScope? scope,
   bool allowPublicAccessToken = false,
@@ -111,7 +111,7 @@ final class PluginOAuthSession {
     this.actorFields = const [],
   });
   final String pluginId, endpoint;
-  final ShowRunnerDataService dataService;
+  final DataService dataService;
   final ProviderOperationScope scope;
   final Future<JsonMap> Function()? readSettings;
   final OAuthGrantPersistence? persistRefresh;

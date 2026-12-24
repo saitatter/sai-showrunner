@@ -10,7 +10,7 @@ import '../../schema/identifiers.dart';
 /// resources. Keep that union in one place so the main graph and profile
 /// automation editors offer the same choices.
 Future<List<String>> loadResourceOptions(
-  ShowRunnerDataService dataService,
+  DataService dataService,
   String resourceType,
 ) async {
   if (resourceType == 'ActionQueue') {

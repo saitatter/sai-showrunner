@@ -19,7 +19,7 @@ class QueueWorkspace extends StatefulWidget {
     this.queueManager,
   });
 
-  final ShowRunnerDataService dataService;
+  final DataService dataService;
   final DartActionQueue queue;
   final DartAutomationQueueManager? queueManager;
 
@@ -176,10 +176,10 @@ class _QueueWorkspaceState extends State<QueueWorkspace> {
   void _replay(QueuedGraphExecution item) {
     queue.replay(item.id);
     unawaited(_drainSelectedQueue());
-    showShowRunnerFeedback(
+    showAppFeedback(
       context,
       'Queued replay of ${item.id}',
-      severity: ShowRunnerFeedbackSeverity.info,
+      severity: FeedbackSeverity.info,
     );
   }
 
@@ -214,10 +214,10 @@ class _QueueWorkspaceState extends State<QueueWorkspace> {
 
   void _skip(QueuedGraphExecution item) {
     queue.skip(item.id);
-    showShowRunnerFeedback(
+    showAppFeedback(
       context,
       'Skipped ${item.id}',
-      severity: ShowRunnerFeedbackSeverity.info,
+      severity: FeedbackSeverity.info,
     );
   }
 

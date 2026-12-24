@@ -14,17 +14,14 @@ void main() {
   testWidgets('creates a named queue and persists its configuration', (
     tester,
   ) async {
-    final directory = await createShowRunnerFixtureDirectory();
+    final directory = await createFixtureDirectory();
     addTearDown(() => directory.delete(recursive: true));
     tester.view.physicalSize = const Size(1280, 800);
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
 
     await tester.pumpWidget(
-      buildShowRunnerTestApp(
-        dataService: ShowRunnerDataService(directory),
-        loadSampleGraph: false,
-      ),
+      buildTestApp(dataService: DataService(directory), loadSampleGraph: false),
     );
     await _pumpApplication(tester);
 

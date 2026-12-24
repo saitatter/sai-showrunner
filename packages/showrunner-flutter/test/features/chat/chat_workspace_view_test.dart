@@ -19,7 +19,7 @@ void main() {
   }) async {
     return (await tester.runAsync(() async {
       final root = await Directory.systemTemp.createTemp('chat-view-');
-      final data = ShowRunnerDataService(root);
+      final data = DataService(root);
       final hub = DartPluginEventHub();
       final registry = DartPluginRegistry();
       final events = ProviderEventRuntime(dataService: data, eventHub: hub);

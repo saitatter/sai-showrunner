@@ -8,13 +8,11 @@ import 'package:showrunner_flutter/main.dart';
 import 'package:showrunner_flutter/services/data_service.dart';
 import 'package:showrunner_flutter/services/update_check_service.dart';
 
-Future<Directory> createShowRunnerFixtureDirectory({
-  bool setupCompleted = true,
-}) async {
+Future<Directory> createFixtureDirectory({bool setupCompleted = true}) async {
   final directory = await Directory.systemTemp.createTemp(
     'showrunner-integration-',
   );
-  final dataService = ShowRunnerDataService(directory);
+  final dataService = DataService(directory);
   final httpPort = await _reserveLoopbackPort();
   await dataService.savePluginSettings('ShowRunner', {'port': httpPort});
   await dataService.savePluginSettings('showrunner-flutter', {
@@ -32,8 +30,8 @@ Future<int> _reserveLoopbackPort() async {
   return port;
 }
 
-Widget buildShowRunnerTestApp({
-  required ShowRunnerDataService dataService,
+Widget buildTestApp({
+  required DataService dataService,
   bool loadSampleGraph = false,
   bool showGraphEditor = true,
   UpdateCheckService? updateService,
@@ -49,9 +47,9 @@ Widget buildShowRunnerTestApp({
   return MaterialApp(
     title: 'ShowRunner integration test',
     debugShowCheckedModeBanner: false,
-    theme: buildShowRunnerTheme(),
-    builder: showRunnerAppFrame,
-    home: ShowRunnerPage(
+    theme: buildAppTheme(),
+    builder: appFrame,
+    home: AppPage(
       key: ObjectKey(application),
       application: application,
       dataService: dataService,
@@ -62,9 +60,9 @@ Widget buildShowRunnerTestApp({
   );
 }
 
-Future<void> flushShowRunnerTestApp(WidgetTester tester) async {
+Future<void> flushTestApp(WidgetTester tester) async {
   final applications = tester
-      .widgetList<ShowRunnerPage>(find.byType(ShowRunnerPage))
+      .widgetList<AppPage>(find.byType(AppPage))
       .map((page) => page.application!)
       .toList();
   expect(applications, isNotEmpty);
@@ -77,9 +75,9 @@ Future<void> flushShowRunnerTestApp(WidgetTester tester) async {
   });
 }
 
-Future<void> closeShowRunnerTestApp(WidgetTester tester) async {
+Future<void> closeTestApp(WidgetTester tester) async {
   final applications = tester
-      .widgetList<ShowRunnerPage>(find.byType(ShowRunnerPage))
+      .widgetList<AppPage>(find.byType(AppPage))
       .map((page) => page.application!)
       .toList();
   expect(applications, isNotEmpty);

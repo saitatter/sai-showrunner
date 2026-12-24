@@ -10,7 +10,7 @@ void main() {
     'application owner restores, flushes navigation and awaits repeatable shutdown',
     () async {
       final root = await Directory.systemTemp.createTemp('application-owner-');
-      final data = ShowRunnerDataService(root);
+      final data = DataService(root);
       await data.savePluginSettings('showrunner-flutter', {
         'disabledPlugins': ['obs', 'aitum', 'advss', 'input'],
       });

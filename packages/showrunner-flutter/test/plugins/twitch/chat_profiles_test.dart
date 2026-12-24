@@ -9,10 +9,10 @@ import 'package:showrunner_flutter/services/data_service.dart';
 
 void main() {
   late Directory root;
-  late ShowRunnerDataService data;
+  late DataService data;
   setUp(() async {
     root = await Directory.systemTemp.createTemp('chat-public-profiles-');
-    data = ShowRunnerDataService(root);
+    data = DataService(root);
   });
   tearDown(() => root.delete(recursive: true));
 

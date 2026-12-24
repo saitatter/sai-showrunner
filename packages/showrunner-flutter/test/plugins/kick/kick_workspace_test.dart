@@ -20,7 +20,7 @@ void main() {
     addTearDown(tester.view.reset);
     final fixture = (await tester.runAsync(() async {
       final root = await Directory.systemTemp.createTemp('kick-workspace-');
-      final data = ShowRunnerDataService(
+      final data = DataService(
         root,
         secretSettings: SecretSettingsStore(
           directory: Directory('${root.path}/secrets'),

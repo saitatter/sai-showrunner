@@ -27,7 +27,7 @@ void main() {
           'dashboard-late-',
         );
         addTearDown(() => directory.delete(recursive: true));
-        final data = ShowRunnerDataService(directory);
+        final data = DataService(directory);
         await data.savePluginSettings('twitch', {'accessToken': 'token'});
         final socket = _FakeCloudPubSubSocket();
         final signaling = SatelliteSignalingController(
@@ -117,7 +117,7 @@ void main() {
         'dashboard-host-',
       );
       addTearDown(() => directory.delete(recursive: true));
-      final dataService = ShowRunnerDataService(directory);
+      final dataService = DataService(directory);
       await dataService.savePluginSettings('twitch', {
         'accessToken': 'token',
         'broadcasterId': 'owner-1',

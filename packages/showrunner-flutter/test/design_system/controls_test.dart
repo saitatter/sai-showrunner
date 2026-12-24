@@ -9,7 +9,7 @@ void main() {
   testWidgets('uses ShowRunner control metrics and semantics', (tester) async {
     await tester.pumpWidget(
       MaterialApp(
-        theme: buildShowRunnerTheme(),
+        theme: buildAppTheme(),
         home: const Scaffold(
           body: Column(
             children: [
@@ -39,7 +39,7 @@ void main() {
     var value = false;
     await tester.pumpWidget(
       MaterialApp(
-        theme: buildShowRunnerTheme(),
+        theme: buildAppTheme(),
         home: StatefulBuilder(
           builder: (context, setState) => Center(
             child: SrCompactSwitch(

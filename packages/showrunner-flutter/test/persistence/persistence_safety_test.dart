@@ -232,7 +232,7 @@ void main() {
       await secrets.create();
       final file = File('${secrets.path}/twitch.yaml');
       await file.writeAsString('old encrypted data');
-      final data = ShowRunnerDataService(
+      final data = DataService(
         root,
         secretSettings: SecretSettingsStore(
           directory: secrets,

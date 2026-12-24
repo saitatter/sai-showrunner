@@ -30,7 +30,7 @@ void main() {
   });
   Widget app(
     AutomationEditorController editor, {
-    ShowrunnerExecutionVisualAdapter? execution,
+    ExecutionVisualAdapter? execution,
     Future<void> Function(AutomationDocument)? onRun,
   }) => MaterialApp(
     home: Scaffold(
@@ -101,10 +101,7 @@ void main() {
   ) async {
     final service = ExecutionTraceService();
     const source = ExecutionTraceSource(type: 'automation', id: 'first');
-    final adapter = ShowrunnerExecutionVisualAdapter(
-      service: service,
-      source: source,
-    );
+    final adapter = ExecutionVisualAdapter(service: service, source: source);
     addTearDown(() async {
       adapter.dispose();
       await service.dispose();

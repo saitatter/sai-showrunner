@@ -23,7 +23,7 @@ class ObsWorkspace extends StatefulWidget {
     this.settingsFuture,
   });
 
-  final ShowRunnerDataService dataService;
+  final DataService dataService;
   final Future<DartPluginRegistry> registryFuture;
   final ObsCatalogService? catalogService;
   final Future<Map<String, dynamic>>? settingsFuture;

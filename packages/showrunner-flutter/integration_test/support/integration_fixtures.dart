@@ -36,7 +36,7 @@ Future<void> saveAutomation(
 ) => AutomationRepository(
   File('${root.path}/automations/$fileName'),
 ).save(automation);
-ShowRunnerProfile profileWithTrigger({
+Profile profileWithTrigger({
   required AutomationDocument triggerAutomation,
   String name = 'Integration profile',
 }) {
@@ -67,7 +67,7 @@ ShowRunnerProfile profileWithTrigger({
       },
     ),
   ).withSettings({...triggerAutomation.settings, 'entryNodeId': source});
-  return ShowRunnerProfile(
+  return Profile(
     name: name,
     activationMode: 'always',
     triggers: [

@@ -53,7 +53,7 @@ final class ObsConnectionRouter implements ObsTransport, ObsReplayTransport {
              onStateChanged: onStateChanged,
            ));
 
-  final ShowRunnerDataService dataService;
+  final DataService dataService;
   final DartPluginEventHub? eventHub;
   final void Function(String state, dynamic value)? onStateChanged;
   final Future<Map<String, dynamic>> Function()? settingsLoader;

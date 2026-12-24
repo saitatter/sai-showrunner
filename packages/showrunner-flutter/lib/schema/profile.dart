@@ -3,8 +3,8 @@ import '../graph/domain/automation_document.dart';
 import 'json.dart';
 import '../graph/definitions/graph_types.dart';
 
-final class ShowRunnerProfile {
-  const ShowRunnerProfile({
+final class Profile {
+  const Profile({
     required this.name,
     required this.activationMode,
     required this.triggers,
@@ -32,7 +32,7 @@ final class ShowRunnerProfile {
     'deactivationAutomation': deactivationAutomation.toJson(),
   };
 
-  factory ShowRunnerProfile.fromJson(JsonMap input) {
+  factory Profile.fromJson(JsonMap input) {
     final json = Map<String, dynamic>.from(input);
     final triggers = _maps(json['triggers']);
     if (json['activationCondition'] != null &&
@@ -42,7 +42,7 @@ final class ShowRunnerProfile {
       );
     }
     _validateTriggers(triggers);
-    return ShowRunnerProfile(
+    return Profile(
       name: json['name'] as String? ?? '',
       activationMode: json['activationMode'] as String? ?? 'toggle',
       triggers: triggers,

@@ -352,12 +352,12 @@
     },
     "profile": {
       "main": "Profile resource",
-      "flutter": "ShowRunnerProfile",
+      "flutter": "Profile",
       "status": "equivalent",
       "flutterEvidence": [
         {
           "path": "packages/showrunner-flutter/lib/persistence/profile_repository.dart",
-          "marker": "ShowRunnerProfile"
+          "marker": "Profile"
         }
       ]
     },

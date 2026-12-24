@@ -13,13 +13,13 @@ final class KickEventSession {
     required this.onChanged,
     this.clientFactory,
   });
-  final KickEventApi Function(ShowRunnerDataService)? clientFactory;
+  final KickEventApi Function(DataService)? clientFactory;
   KickEventApi? _kickClient;
   KickEventWorker? kick;
   bool _disposed = false;
   int _generation = 0;
   int get generation => _generation;
-  final ShowRunnerDataService dataService;
+  final DataService dataService;
   final DartPluginEventHub eventHub;
   final void Function() onChanged;
   void _notify() {

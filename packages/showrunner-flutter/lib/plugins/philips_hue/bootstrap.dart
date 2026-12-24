@@ -9,7 +9,7 @@ import 'resource_sync.dart';
 
 Future<void> registerConfiguredPhilipsHue(
   DartPluginRegistry registry, {
-  required ShowRunnerDataService dataService,
+  required DataService dataService,
 }) async {
   final scope = ProviderOperationScope();
   final hueSettings = await dataService.loadPluginSettings('philips-hue');
@@ -56,7 +56,7 @@ Future<void> registerConfiguredPhilipsHue(
             ),
           ).sync(configuredHueTransport);
         } catch (error) {
-          ShowRunnerLogger.instance.warning(
+          StructuredLogger.instance.warning(
             'persistence',
             'Hue resource discovery could not be persisted.',
             details: {'errorType': error.runtimeType.toString()},

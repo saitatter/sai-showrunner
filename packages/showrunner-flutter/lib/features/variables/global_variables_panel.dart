@@ -20,7 +20,7 @@ class GlobalVariablesPanel extends StatefulWidget {
     this.variableRuntime,
   });
 
-  final ShowRunnerDataService dataService;
+  final DataService dataService;
   final DartPluginEventHub? eventHub;
   final DartVariableRuntime? variableRuntime;
 

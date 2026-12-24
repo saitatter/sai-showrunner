@@ -34,7 +34,7 @@ final class YouTubeEventSession {
   bool _disposed = false;
   int _generation = 0;
   int get generation => _generation;
-  final ShowRunnerDataService dataService;
+  final DataService dataService;
   final DartPluginEventHub eventHub;
   final void Function() onChanged;
   void _notify() {

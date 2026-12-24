@@ -14,7 +14,7 @@ void main() {
     addTearDown(() => root.delete(recursive: true));
     Future<List<int>> cipher(List<int> bytes) async =>
         bytes.map((byte) => byte ^ 0x5a).toList();
-    final dataService = ShowRunnerDataService(
+    final dataService = DataService(
       root,
       secretSettings: SecretSettingsStore(
         directory: Directory('${root.path}/secrets'),
@@ -105,7 +105,7 @@ void main() {
         addTearDown(() => root.delete(recursive: true));
         Future<List<int>> cipher(List<int> bytes) async =>
             bytes.map((b) => b ^ 0x5a).toList();
-        final data = ShowRunnerDataService(
+        final data = DataService(
           root,
           secretSettings: SecretSettingsStore(
             directory: Directory('${root.path}/secrets'),
@@ -152,7 +152,7 @@ void main() {
 }
 
 Future<YouTubeAuthService> _fixtureAuthorization(
-  ShowRunnerDataService data,
+  DataService data,
   YouTubeProfileLoader loadProfile,
 ) async {
   final tokenServer = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);

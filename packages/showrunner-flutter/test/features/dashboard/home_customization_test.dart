@@ -21,7 +21,7 @@ void main() {
     final root = (await tester.runAsync(
       () => Directory.systemTemp.createTemp('home-customize-'),
     ))!;
-    final data = ShowRunnerDataService(root);
+    final data = DataService(root);
     final hub = DartPluginEventHub();
     final events = ProviderEventRuntime(dataService: data, eventHub: hub);
     final registry = buildDefaultPluginRegistry();
@@ -154,7 +154,7 @@ void main() {
 
     expect(preferences.isSaving, isFalse);
     final restored = FlutterInterfacePreferences(
-      dataService: ShowRunnerDataService(root),
+      dataService: DataService(root),
     );
     await tester.runAsync(() async {
       await restored.load();

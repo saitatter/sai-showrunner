@@ -17,7 +17,7 @@ void main() {
           settings = Completer<Map<String, dynamic>>();
       var opened = 0;
       final router = ObsConnectionRouter(
-        dataService: ShowRunnerDataService(Directory.systemTemp),
+        dataService: DataService(Directory.systemTemp),
         settingsLoader: () {
           entered.complete();
           return settings.future;
@@ -46,7 +46,7 @@ void main() {
       var stops = 0, updates = 0;
       void Function(String, dynamic)? publish;
       final router = ObsConnectionRouter(
-        dataService: ShowRunnerDataService(Directory.systemTemp),
+        dataService: DataService(Directory.systemTemp),
         settingsLoader: () async => {'host': '127.0.0.1', 'port': 4456},
         resourceLoader: () async => [],
         onStateChanged: (_, _) => updates++,
@@ -58,7 +58,7 @@ void main() {
       final registry = DartPluginRegistry();
       registerConfiguredObsPack(
         registry,
-        dataService: ShowRunnerDataService(Directory.systemTemp),
+        dataService: DataService(Directory.systemTemp),
         eventHub: null,
         ownedTransport: router,
       );
@@ -84,7 +84,7 @@ void main() {
       onClose: () => closed = true,
     );
     final router = ObsConnectionRouter(
-      dataService: ShowRunnerDataService(Directory.systemTemp),
+      dataService: DataService(Directory.systemTemp),
       settingsLoader: () async => {'obsDefault': 'studio'},
       resourceLoader: () async => [
         const ResourceData(
@@ -122,7 +122,7 @@ void main() {
     'falls back to global OBS settings when no resource is selected',
     () async {
       final router = ObsConnectionRouter(
-        dataService: ShowRunnerDataService(Directory.systemTemp),
+        dataService: DataService(Directory.systemTemp),
         settingsLoader: () async => {'host': '127.0.0.1', 'port': 4455},
         resourceLoader: () async => [
           const ResourceData(id: 'one', config: {'name': 'One'}),

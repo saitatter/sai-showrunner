@@ -65,7 +65,7 @@ void main() {
   test('configuration alone is not proof of a connected device', () async {
     final directory = await Directory.systemTemp.createTemp('provider-health-');
     addTearDown(() => directory.delete(recursive: true));
-    final data = ShowRunnerDataService(directory);
+    final data = DataService(directory);
     await data.savePluginSettings('elgato', {'host': '127.0.0.1', 'port': 1});
     final registry = DartPluginRegistry();
     addTearDown(registry.close);

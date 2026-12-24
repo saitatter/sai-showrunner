@@ -21,7 +21,7 @@ String graphTypeForInput(DartDataInputKind kind) => switch (kind) {
 String graphTypeForSchema(DartDataInputSchema schema) =>
     schema.graphEditor?.dataType ?? graphTypeForInput(schema.kind);
 
-GraphTypeSystem createShowrunnerGraphTypes() {
+GraphTypeSystem createGraphTypes() {
   // Values typed `any` (a variable, a list item) are only known at run time, so
   // they may feed every core input; the action validates what it receives.
   final types = GraphTypeSystem(

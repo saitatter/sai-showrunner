@@ -316,7 +316,7 @@ Path resolution checks existing ancestors without following a link when deciding
 
 Automation/profile repositories implement domain store contracts; queue configurations share `TypedDocumentFile<T>`. Single-file documents retain their shipped serialization and need atomic replacement under the OS owner lock, without a redundant redo journal. Loading is strict; save/delete validate existing documents before revision checks and never rewrite unsupported bytes. Inputs are serialized before the first await. Graph sessions keep storage baselines outside immutable documents, while their graph history revision still decides whether a completed write clears dirty state. Profile/queue dialogs and project rename actions compare their original snapshots; creation requires an unused identity.
 
-`ShowRunnerDataService` delegates document access to `ProjectStorage`. Canonical resource contracts determine repository paths; automations/profiles/queues/viewer data have typed factories, and the unused generic YAML resource writer is removed. `PersistenceDirectory` retains the application root while resolving nested directories, member files, journals and owner locks. A junction at a resource/settings/secrets directory cannot redefine the allowed root. Standalone adapters may still receive an explicitly owned fixture directory. OBS setup and Hue discovery receive repositories rather than inferring secret roots or resource paths. Resource enumeration retains safe diagnostics for unreadable entries, and parser errors omit their source payload.
+`DataService` delegates document access to `ProjectStorage`. Canonical resource contracts determine repository paths; automations/profiles/queues/viewer data have typed factories, and the unused generic YAML resource writer is removed. `PersistenceDirectory` retains the application root while resolving nested directories, member files, journals and owner locks. A junction at a resource/settings/secrets directory cannot redefine the allowed root. Standalone adapters may still receive an explicitly owned fixture directory. OBS setup and Hue discovery receive repositories rather than inferring secret roots or resource paths. Resource enumeration retains safe diagnostics for unreadable entries, and parser errors omit their source payload.
 
 Provider resource contracts own configuration codecs independently of Flutter. Storage and editor contributions use the same codec; complex overlay, dashboard and Stream Plan collections reject malformed shapes without discarding fields. Unversioned formats remain unversioned, and unknown configuration/segment fields survive semantic round trips. Explicit null queue timeout means unbounded; an omitted timeout retains the existing 30-second default. Unsupported schemas have a distinct source-free error type; malformed syntax remains separately classified. YAML map keys must be strings to avoid coercion collisions.
 
@@ -340,7 +340,7 @@ See [testing](testing.md) and [product status](product-parity.md).
 ## Dependency and lifecycle ownership
 
 `main.dart` owns platform bootstrap and launches the app. `ApplicationController`
-owns startup, restoration and asynchronous teardown. `ShowRunnerPage` borrows its
+owns startup, restoration and asynchronous teardown. `AppPage` borrows its
 models and hosts dialogs, command bindings and canvas/trace view state.
 
 ```mermaid
@@ -348,8 +348,8 @@ flowchart LR
   MAIN[Platform bootstrap] --> APP[ApplicationController]
   APP --> NAV[WorkspaceNavigationController]
   APP --> DOC[DocumentSessionCoordinator]
-  APP --> SERVICES[ShowRunnerServices / ApplicationRuntime]
-  UI[ShowRunnerPage / shell] --> APP
+  APP --> SERVICES[AppServices / ApplicationRuntime]
+  UI[AppPage / shell] --> APP
   UI --> FEATURES[Static feature-owned workspace builders]
   DOC --> SESSIONS[AutomationDocumentSessions / sai_nodes history]
   UI --> WORKFLOWS[GraphExecutionWorkflow / ProfileActivationWorkflow]
@@ -367,7 +367,7 @@ The former page field/callback clusters have explicit owners:
 | Tabs, destination/resource selection, restored navigation | `WorkspaceNavigationController`; immutable snapshots, validated settings codec, ordered startup requests and serialized/debounced persistence |
 | Automation editor/history, overlay/plan drafts, save/close/delete and dirty decisions | `DocumentSessionCoordinator`; existing session managers and typed repositories remain authoritative; revision/identity checks protect newer edits from late saves |
 | Run graph/from-node and profile activation | `GraphExecutionWorkflow` and `ProfileActivationWorkflow`; queue/execution boundary, no compilation in widget state; trace selection stays ephemeral in the canvas adapter |
-| Startup, registry binding and model disposal | `ApplicationController` and `ShowRunnerServices`; the view adopts one owner and retains its shutdown future |
+| Startup, registry binding and model disposal | `ApplicationController` and `AppServices`; the view adopts one owner and retains its shutdown future |
 | Window/tray decisions and dirty guards | `WindowCloseCoordinator`; prompts/window operations remain injected UI callbacks |
 | Dialog presentation, profile editor dirty flag/controller, canvas key, trace adapter, catalog refresh revision and command bindings | Local page/view state; no parallel authoring model |
 | Workspace construction and dependencies | Static feature registrations plus seven immutable scoped capability bundles; borrowed services/controllers are explicit fields, resource maps/tab lists are copied snapshots |

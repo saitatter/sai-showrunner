@@ -67,7 +67,7 @@ void _registerPack(
 
 void registerConfiguredObsPack(
   DartPluginRegistry registry, {
-  required ShowRunnerDataService dataService,
+  required DataService dataService,
   required DartPluginEventHub? eventHub,
   ObsTransport? ownedTransport,
 }) {

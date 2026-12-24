@@ -19,7 +19,7 @@ const kickOAuthScopes = <String>[
 /// A single browser connection attempt, cancelled with its workspace owner.
 final class KickAuthService {
   KickAuthService({required this.dataService, this.openAuthorizationUrl});
-  final ShowRunnerDataService dataService;
+  final DataService dataService;
   final Future<void> Function(Uri)? openAuthorizationUrl;
   final _scope = ProviderOperationScope();
   final _clients = <HttpClient>[];

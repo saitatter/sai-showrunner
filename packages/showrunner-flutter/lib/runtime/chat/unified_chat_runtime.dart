@@ -71,7 +71,7 @@ final class UnifiedChatRuntime extends ChangeNotifier
 
   @override
   final DartPluginEventHub eventHub;
-  final ShowRunnerDataService dataService;
+  final DataService dataService;
   final Future<DartPluginRegistry> registryFuture;
   final ChatCommandManager commands;
   final String? Function()? youtubeLiveChatId;

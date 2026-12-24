@@ -30,7 +30,7 @@ class AutomationGraphInspector extends StatelessWidget {
   final AutomationGraphAdapter adapter;
   final GraphWorkspaceCommands workspace;
   final VoidCallback onClose;
-  final ShowrunnerExecutionVisualAdapter? execution;
+  final ExecutionVisualAdapter? execution;
   final ResourceOptionsLoader? resourceOptionsLoader;
   final Future<void> Function(String nodeId)? onRunNode;
 

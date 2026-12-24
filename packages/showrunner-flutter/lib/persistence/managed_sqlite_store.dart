@@ -69,9 +69,7 @@ final class ManagedSqliteStore {
     await file.parent.create(recursive: true);
     await _checkOwner(file);
     _canonicalPath = await canonicalPath(file.path);
-    final db = SqliteDatabase.withFactory(
-      ShowrunnerSqliteOpenFactory(file.path),
-    );
+    final db = SqliteDatabase.withFactory(AppSqliteOpenFactory(file.path));
     try {
       await FileTransaction(
         directory: directory,

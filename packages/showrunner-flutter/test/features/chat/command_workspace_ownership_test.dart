@@ -28,7 +28,7 @@ void main() {
       await second.load();
       return (first, second);
     }))!;
-    final data = ShowRunnerDataService(root);
+    final data = DataService(root);
     addTearDown(
       () => tester.runAsync(() async {
         await first.close();

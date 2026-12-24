@@ -13,7 +13,7 @@ class AutomationExecutionPath extends StatefulWidget {
     required this.labelOf,
     required this.onSelect,
   });
-  final ShowrunnerExecutionVisualAdapter execution;
+  final ExecutionVisualAdapter execution;
   final String Function(ExecutionNodeRef node) labelOf;
   final ValueChanged<ExecutionNodeRef> onSelect;
 

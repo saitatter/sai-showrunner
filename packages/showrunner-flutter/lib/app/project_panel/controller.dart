@@ -58,7 +58,7 @@ final class ProjectPanelCallbacks {
 /// view sections remain stateless.
 final class ProjectPanelController extends ChangeNotifier {
   ProjectPanelController({
-    required ShowRunnerProjectCatalogService? catalogService,
+    required ProjectCatalogService? catalogService,
     required this.catalogRevision,
   }) : _catalogService = catalogService,
        _expanded = {
@@ -77,9 +77,9 @@ final class ProjectPanelController extends ChangeNotifier {
     _watchCatalog();
   }
 
-  ShowRunnerProjectCatalogService? _catalogService;
+  ProjectCatalogService? _catalogService;
   int catalogRevision;
-  Future<ShowRunnerProjectCatalog>? _catalogFuture;
+  Future<ProjectCatalog>? _catalogFuture;
   final Map<String, bool> _expanded;
   StreamSubscription? _catalogChanges;
   Timer? _catalogTimer;
@@ -88,11 +88,9 @@ final class ProjectPanelController extends ChangeNotifier {
   PersistenceIssue? watchIssue;
   int _watchGeneration = 0;
   final Set<Future<void>> _watchStops = {};
-  final Set<Future<ShowRunnerProjectCatalog>> _catalogLoads = {};
+  final Set<Future<ProjectCatalog>> _catalogLoads = {};
 
-  Future<ShowRunnerProjectCatalog>? _loadCatalog(
-    ShowRunnerProjectCatalogService? service,
-  ) {
+  Future<ProjectCatalog>? _loadCatalog(ProjectCatalogService? service) {
     if (service == null || _closed) return null;
     final loading = service.load();
     _catalogLoads.add(loading);
@@ -166,7 +164,7 @@ final class ProjectPanelController extends ChangeNotifier {
   void dispose() {
     unawaited(
       close().catchError((Object error, StackTrace stack) {
-        ShowRunnerLogger.instance.error(
+        StructuredLogger.instance.error(
           'persistence',
           'Could not close the project catalog watcher.',
           error: error,
@@ -177,7 +175,7 @@ final class ProjectPanelController extends ChangeNotifier {
     super.dispose();
   }
 
-  Future<ShowRunnerProjectCatalog>? get catalogFuture => _catalogFuture;
+  Future<ProjectCatalog>? get catalogFuture => _catalogFuture;
 
   bool isExpanded(String id) => _expanded[id] ?? false;
 
@@ -187,7 +185,7 @@ final class ProjectPanelController extends ChangeNotifier {
   }
 
   void updateCatalog({
-    required ShowRunnerProjectCatalogService? service,
+    required ProjectCatalogService? service,
     required int revision,
   }) {
     if (_catalogService == service && catalogRevision == revision) {

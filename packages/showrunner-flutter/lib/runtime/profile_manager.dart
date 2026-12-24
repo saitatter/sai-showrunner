@@ -35,7 +35,7 @@ final class DartProfileLifecycleManager {
   final Future<List<ProfileCatalogEntry>> Function()? loadProfiles;
   final DartProfileRuntime runtime;
   final DartProfileActivityChanged? onActivityChanged;
-  final Map<String, ShowRunnerProfile> _profiles = {};
+  final Map<String, Profile> _profiles = {};
   final Set<String> _managedIds = {};
   Future<void>? _refreshFuture;
   bool _refreshRequested = false;
@@ -112,7 +112,7 @@ final class DartProfileLifecycleManager {
     try {
       await operation;
     } on Object catch (error, stackTrace) {
-      ShowRunnerLogger.instance.error(
+      StructuredLogger.instance.error(
         'profiles',
         'Profile refresh failed',
         error: error,
@@ -220,7 +220,7 @@ final class DartProfileLifecycleManager {
       } on Object catch (error, stackTrace) {
         // A malformed or unavailable profile must not take down the global
         // lifecycle listener or prevent other profiles from reconciling.
-        ShowRunnerLogger.instance.error(
+        StructuredLogger.instance.error(
           'profiles',
           'Profile "$profileId" could not be activated',
           error: error,
@@ -230,11 +230,7 @@ final class DartProfileLifecycleManager {
     }
   }
 
-  void _notifyActivity(
-    String profileId,
-    ShowRunnerProfile profile,
-    bool active,
-  ) {
+  void _notifyActivity(String profileId, Profile profile, bool active) {
     final triggerSnapshot = jsonEncode(profile.triggers);
     if (_notifiedActive[profileId] == active &&
         _notifiedTriggers[profileId] == triggerSnapshot) {

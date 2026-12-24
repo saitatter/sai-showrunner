@@ -17,7 +17,7 @@ void main() {
       'showrunner-overlay-obs-',
     );
     capability = (await OverlayAccessTokens.load(
-      ShowRunnerDataService(userDirectory),
+      DataService(userDirectory),
     )).forOverlay('overlay-1');
   });
 
@@ -186,9 +186,9 @@ OverlayObsSourceService _service(
   Future<String> Function()? localAddressLoader,
   List<ResourceData>? resources,
 }) => OverlayObsSourceService(
-  dataService: ShowRunnerDataService(userDirectory),
+  dataService: DataService(userDirectory),
   router: ObsConnectionRouter(
-    dataService: ShowRunnerDataService(userDirectory),
+    dataService: DataService(userDirectory),
     settingsLoader: () async => {'obsDefault': 'default'},
     resourceLoader: () async =>
         resources ??

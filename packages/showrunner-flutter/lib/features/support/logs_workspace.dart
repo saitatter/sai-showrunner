@@ -15,7 +15,7 @@ class _LogsWorkspaceState extends State<LogsWorkspace> {
 
   @override
   Widget build(BuildContext context) {
-    final logger = ShowRunnerLogger.instance;
+    final logger = StructuredLogger.instance;
     return StreamBuilder<LogEntry>(
       stream: logger.stream,
       builder: (context, snapshot) {

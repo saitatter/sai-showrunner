@@ -14,7 +14,7 @@ void main() {
 
     await tester.pumpWidget(
       MaterialApp(
-        theme: buildShowRunnerTheme(),
+        theme: buildAppTheme(),
         home: SizedBox(
           key: const ValueKey('design-system-baseline'),
           width: 360,

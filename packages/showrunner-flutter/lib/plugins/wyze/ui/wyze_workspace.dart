@@ -7,7 +7,7 @@ import '../account_runtime.dart';
 class WyzeWorkspace extends StatefulWidget {
   const WyzeWorkspace({super.key, required this.dataService});
 
-  final ShowRunnerDataService dataService;
+  final DataService dataService;
 
   @override
   State<WyzeWorkspace> createState() => _WyzeWorkspaceState();

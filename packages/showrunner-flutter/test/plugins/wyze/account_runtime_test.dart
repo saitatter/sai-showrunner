@@ -15,7 +15,7 @@ void main() {
       addTearDown(() => root.delete(recursive: true));
       Future<List<int>> cipher(List<int> bytes) async =>
           bytes.map((byte) => byte ^ 0x5a).toList();
-      final dataService = ShowRunnerDataService(
+      final dataService = DataService(
         root,
         secretSettings: SecretSettingsStore(
           directory: Directory('${root.path}/secrets'),
@@ -72,7 +72,7 @@ void main() {
         'showrunner-wyze-auth-',
       );
       addTearDown(() => root.delete(recursive: true));
-      final dataService = ShowRunnerDataService(
+      final dataService = DataService(
         root,
         secretSettings: SecretSettingsStore(
           directory: Directory('${root.path}/secrets'),

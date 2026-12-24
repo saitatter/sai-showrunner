@@ -36,7 +36,7 @@ void main() {
     });
     addTearDown(subscription.cancel);
 
-    final dataService = ShowRunnerDataService(directory);
+    final dataService = DataService(directory);
     await dataService.savePluginSettings('twitch', {
       'accessToken': 'twitch-token',
     });

@@ -143,7 +143,7 @@ final class DartHttpEndpointService {
     } on FormatException {
       await _respondQuietly(request, HttpStatus.badRequest);
     } on Object catch (error, stackTrace) {
-      ShowRunnerLogger.instance.error(
+      StructuredLogger.instance.error(
         'http',
         'HTTP request failed',
         error: error,
@@ -476,7 +476,7 @@ Future<Object?> _exchange(
     if (config.failOnHttpError) {
       throw HttpException('HTTP request failed (${response.statusCode}).');
     }
-    ShowRunnerLogger.instance.warning(
+    StructuredLogger.instance.warning(
       'http',
       'HTTP request returned an error status.',
       details: {'statusCode': response.statusCode, 'host': requestUri.host},

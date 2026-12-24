@@ -20,7 +20,7 @@ void main() {
         home: Scaffold(
           body: SizedBox(
             width: 402,
-            child: ShowRunnerColorPicker(
+            child: ColorPicker(
               initialValue: '#ffffff',
               onChanged: (value) => selected = value,
               onPaletteSelected: (_) {},

@@ -342,21 +342,21 @@ class _OverlayEditorState extends State<OverlayEditorPage> {
     final token = _obsController.contextToken;
     final opened = await _obsController.open();
     if (!mounted || !_obsController.isCurrent(token)) return;
-    showShowRunnerFeedback(
+    showAppFeedback(
       context,
       opened == true
           ? 'Opening OBS Studio.'
           : _obsController.view.error ??
                 'Could not find OBS. Check the OBS install path in its connection settings.',
       severity: opened == true
-          ? ShowRunnerFeedbackSeverity.success
-          : ShowRunnerFeedbackSeverity.warning,
+          ? FeedbackSeverity.success
+          : FeedbackSeverity.warning,
     );
   }
 
   Future<void> _createObsBrowserSource() async {
     final token = _obsController.contextToken;
-    final sourceName = await showShowRunnerNameDialog(
+    final sourceName = await showNameDialog(
       context,
       title: 'Create Browser Source',
       initialName:
@@ -370,10 +370,10 @@ class _OverlayEditorState extends State<OverlayEditorPage> {
       expectedContext: token,
     );
     if (!mounted || !_obsController.isCurrent(token) || created) return;
-    showShowRunnerFeedback(
+    showAppFeedback(
       context,
       _obsController.view.error ?? 'Could not create the OBS Browser Source.',
-      severity: ShowRunnerFeedbackSeverity.error,
+      severity: FeedbackSeverity.error,
     );
   }
 
@@ -381,10 +381,10 @@ class _OverlayEditorState extends State<OverlayEditorPage> {
     final token = _obsController.contextToken;
     final fixed = await _obsController.fix(expectedContext: token);
     if (!mounted || !_obsController.isCurrent(token) || fixed) return;
-    showShowRunnerFeedback(
+    showAppFeedback(
       context,
       _obsController.view.error ?? 'Could not update the OBS Browser Source.',
-      severity: ShowRunnerFeedbackSeverity.error,
+      severity: FeedbackSeverity.error,
     );
   }
 
@@ -554,10 +554,10 @@ class _OverlayEditorState extends State<OverlayEditorPage> {
       await owner.save(widget.onSave);
     } on Object {
       if (!mounted || !identical(owner, _editor)) return;
-      showShowRunnerFeedback(
+      showAppFeedback(
         context,
         'Could not save overlay: your draft is retained. Check storage access and reload if another editor changed it.',
-        severity: ShowRunnerFeedbackSeverity.error,
+        severity: FeedbackSeverity.error,
       );
     }
   }

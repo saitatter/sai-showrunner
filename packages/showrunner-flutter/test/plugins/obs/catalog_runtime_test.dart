@@ -54,7 +54,7 @@ void main() {
       addTearDown(() => directory.delete(recursive: true));
       final requests = <String>[];
       final catalog = await ObsCatalogService(
-        dataService: ShowRunnerDataService(directory),
+        dataService: DataService(directory),
         call: (request, data) async {
           requests.add(request);
           return switch (request) {
@@ -116,7 +116,7 @@ void main() {
   );
 
   testWidgets('loads the OBS catalog when the workspace opens', (tester) async {
-    final dataService = ShowRunnerDataService(
+    final dataService = DataService(
       Directory('test-obs-widget-user-do-not-create'),
     );
     final catalogService = ObsCatalogService(

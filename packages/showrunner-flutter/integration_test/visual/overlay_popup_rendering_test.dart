@@ -19,7 +19,7 @@ void main() {
       final originalSize = await windowManager.getSize();
       addTearDown(() => windowManager.setSize(originalSize));
       await tester.pumpWidget(
-        MaterialApp(theme: buildShowRunnerTheme(), home: const Scaffold()),
+        MaterialApp(theme: buildAppTheme(), home: const Scaffold()),
       );
       final definition = createDefaultResourceEditorRegistry().find('Overlay')!;
       final editor = definition.builder(
@@ -64,7 +64,7 @@ void main() {
         RepaintBoundary(
           key: const ValueKey('popup-render-frame'),
           child: MaterialApp(
-            theme: buildShowRunnerTheme(),
+            theme: buildAppTheme(),
             home: Scaffold(body: editor),
           ),
         ),
