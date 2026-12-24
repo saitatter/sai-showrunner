@@ -381,6 +381,10 @@ void main() {
       registry.updateDynamicState('variables', 'counter', 2);
       await _settle();
       expect(updates().last['args'], ['variables', 'counter', 2]);
+      final sentUpdates = updates().length;
+      registry.updateDynamicState('variables', 'unrelated', 1);
+      await _settle();
+      expect(updates(), hasLength(sentUpdates));
       channel.emitMessage(
         jsonEncode({
           'requestId': 'unsubscribe',

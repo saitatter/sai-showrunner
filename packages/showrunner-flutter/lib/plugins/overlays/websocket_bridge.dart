@@ -236,6 +236,7 @@ final class DartOverlayWebSocketService implements OverlayPresenceReader {
     final peers = _targetPeers(overlayId).toList();
     if (peers.isEmpty) return;
     _projections[overlayId] = policy;
+    _broadcastViews.clear();
     for (final peer in peers) {
       for (final key
           in peer.acquiredStates
@@ -365,8 +366,13 @@ final class DartOverlayWebSocketService implements OverlayPresenceReader {
     }
   }
 
+  /// State views whose values every peer that acquired them already has.
+  final _broadcastViews = <String, Map<String, dynamic>>{};
+
   void _broadcastStates() {
-    final snapshots = <String, Map<String, dynamic>>{};
+    // Every change of any state gets here, and projecting and hashing a value
+    // costs far more than finding out that it is still the same one.
+    final views = <String, Map<String, dynamic>>{};
     for (final peer in _manager.peers) {
       if (peer.isClosed) continue;
       for (final key in peer.acquiredStates) {
@@ -376,25 +382,29 @@ final class DartOverlayWebSocketService implements OverlayPresenceReader {
         if (separator < 0) continue;
         final plugin = key.substring(0, separator);
         final state = key.substring(separator + 1);
+        final value = views.putIfAbsent(
+          plugin,
+          () => registry.stateValues(plugin),
+        )[state];
+        final previous = _broadcastViews[plugin];
+        if (previous != null &&
+            previous.containsKey(state) &&
+            previous[state] == value) {
+          continue;
+        }
         unawaited(
           _states
               .update(
                 peer,
                 plugin,
                 state,
-                policy.projectState(
-                  plugin,
-                  state,
-                  snapshots.putIfAbsent(
-                    plugin,
-                    () => registry.stateValues(plugin),
-                  )[state],
-                ),
+                policy.projectState(plugin, state, value),
               )
               .catchError((Object _) {}),
         );
       }
     }
+    _broadcastViews.addAll(views);
   }
 
   Future<void> _send(OverlayPeer peer, String name, List<dynamic> args) async {

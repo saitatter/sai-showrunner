@@ -72,6 +72,7 @@
 - Show and complete emotes without searching the whole emote catalog for every chat message.
 - Show the role symbols of moderators, VIPs and others in the OBS chat dock, where each was a question mark.
 - Make the OBS chat dock lighter: a quiet chat transfers nothing, a new message no longer rebuilds the list, and an open message menu stays open.
+- Send overlays and remote dashboards only the states that changed.
 
 ### Refactors
 - Use the standalone `material_ui` package, because Flutter 3.50 deprecates the bundled Material library.

@@ -23,6 +23,9 @@ typedef RemoteDashboardHostPeerFactory =
 /// The desktop app is the ShowRunner side of the connection. Signaling is
 /// still performed through the cloud PubSub service, while dashboard data and
 /// RPC traffic stay on the authenticated WebRTC data channel.
+/// Marks a subscribed state whose value did not reach the dashboard.
+const _unsent = Object();
+
 final class RemoteDashboardHost extends ChangeNotifier {
   RemoteDashboardHost({
     required this.dataService,
@@ -41,7 +44,9 @@ final class RemoteDashboardHost extends ChangeNotifier {
   final Future<ResourceData?> Function(String id)? dashboardLoader;
 
   final _connections = <String, _RemoteDashboardHostConnection>{};
-  final _stateSubscriptions = <String, Set<String>>{};
+
+  /// Subscribed states of each connection with the value it was last sent.
+  final _stateSubscriptions = <String, Map<String, Object?>>{};
   final _pendingCandidates = <String, List<Object?>>{};
   StreamSubscription<SatelliteSignalingMessage>? _signalingSubscription;
   StreamSubscription<FileSystemEvent>? _fileSubscription;
@@ -265,7 +270,7 @@ final class RemoteDashboardHost extends ChangeNotifier {
       onClosed: _connectionClosed,
     );
     _connections[connection.id] = connection;
-    _stateSubscriptions[connection.id] = <String>{};
+    _stateSubscriptions[connection.id] = <String, Object?>{};
     try {
       await connection.acceptOffer(data['sdp']);
       if (!_current(epoch) ||
@@ -318,15 +323,13 @@ final class RemoteDashboardHost extends ChangeNotifier {
           throw StateError('Unknown dashboard connection.');
         }
         final key = '$plugin\u0000$state';
-        if (!subscriptions.contains(key) && subscriptions.length >= 64) {
+        if (!subscriptions.containsKey(key) && subscriptions.length >= 64) {
           throw StateError('Dashboard subscription limit exceeded.');
         }
-        if (subscriptions.add(key)) {
-          await connection.sendStateUpdate(
-            plugin,
-            state,
-            registry.stateValues(plugin)[state],
-          );
+        if (!subscriptions.containsKey(key)) {
+          final value = registry.stateValues(plugin)[state];
+          subscriptions[key] = value;
+          await connection.sendStateUpdate(plugin, state, value);
         }
         return null;
       case 'dashboard_freeState':
@@ -400,20 +403,21 @@ final class RemoteDashboardHost extends ChangeNotifier {
 
   void _handleRegistryStateChange() {
     for (final connection in _connections.values) {
-      for (final key
-          in _stateSubscriptions[connection.id] ?? const <String>{}) {
+      final subscriptions = _stateSubscriptions[connection.id];
+      if (subscriptions == null) continue;
+      for (final key in subscriptions.keys.toList()) {
         final parts = key.split('\u0000');
         if (parts.length != 2) {
           continue;
         }
+        final value = registry.stateValues(parts[0])[parts[1]];
+        if (subscriptions[key] == value) continue;
+        subscriptions[key] = value;
         unawaited(
-          connection
-              .sendStateUpdate(
-                parts[0],
-                parts[1],
-                registry.stateValues(parts[0])[parts[1]],
-              )
-              .catchError((_) {}),
+          connection.sendStateUpdate(parts[0], parts[1], value).catchError((_) {
+            // Not delivered: the next change of any state sends it again.
+            if (subscriptions.containsKey(key)) subscriptions[key] = _unsent;
+          }),
         );
       }
     }
