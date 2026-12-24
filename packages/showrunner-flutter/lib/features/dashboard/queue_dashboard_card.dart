@@ -66,6 +66,7 @@ class _QueueDashboardCardState extends State<QueueDashboardCard> {
         builder: (context, _) => DashboardCard(
           icon: Icons.queue_music,
           title: widget.name,
+          grow: true,
           child: Row(
             children: [
               Expanded(

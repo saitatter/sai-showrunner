@@ -164,9 +164,9 @@ class _MainDashboardWorkspaceState extends State<MainDashboardWorkspace> {
         DashboardItem(
           option: DashboardWidgetOption(
             id: contribution.id,
-            defaultWidth: slot == DashboardCardSlot.main
-                ? DashboardWidgetWidth.half
-                : DashboardWidgetWidth.full,
+            defaultSpan: slot == DashboardCardSlot.main
+                ? dashboardColumns ~/ 2
+                : dashboardColumns,
             shownByDefault: contribution.shownByDefault,
           ),
           title: contribution.title,
@@ -220,11 +220,10 @@ class _MainDashboardWorkspaceState extends State<MainDashboardWorkspace> {
     final layout = (preferences?.dashboardLayout ?? DashboardLayout())
         .withAvailable([for (final item in items) item.option]);
     final byId = {for (final item in items) item.id: item};
-    final placed = [
+    final shown = {
       for (final placement in layout.placements)
-        if (byId[placement.id] case final item?) (item, placement.width),
-    ];
-    final shown = {for (final (item, _) in placed) item.id};
+        if (byId.containsKey(placement.id)) placement.id,
+    };
     final available = [
       for (final item in items)
         if (!shown.contains(item.id)) item,
@@ -248,18 +247,17 @@ class _MainDashboardWorkspaceState extends State<MainDashboardWorkspace> {
           ),
           const SizedBox(height: 10),
         ],
-        if (placed.isEmpty)
+        if (shown.isEmpty)
           const WorkspaceNotice(
             title: 'Home is empty',
             message: 'Choose Customize, then Add widget to fill this page.',
           )
         else
           DashboardGrid(
-            items: placed,
+            layout: layout,
+            items: byId,
             editing: _editing && preferences != null,
-            onMove: (id, target) => save(layout.moveTo(id, target)),
-            onRemove: (id) => save(layout.remove(id)),
-            onToggleWidth: (id) => save(layout.toggleWidth(id)),
+            onChanged: save,
           ),
       ],
     );

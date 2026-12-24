@@ -9,6 +9,7 @@ class WorkspaceNotice extends StatelessWidget {
     this.action,
     this.icon = Icons.warning_amber,
     this.color = Colors.orange,
+    this.stacked = false,
   });
 
   final String message;
@@ -16,6 +17,9 @@ class WorkspaceNotice extends StatelessWidget {
   final Widget? action;
   final IconData icon;
   final Color color;
+
+  /// Puts [action] under the message, for narrow places.
+  final bool stacked;
 
   @override
   Widget build(BuildContext context) => Container(
@@ -39,10 +43,14 @@ class WorkspaceNotice extends StatelessWidget {
             children: [
               if (title != null) ...[Text(title!), const SizedBox(height: 4)],
               Text(message, textAlign: title == null ? TextAlign.center : null),
+              if (stacked && action != null) ...[
+                const SizedBox(height: 8),
+                action!,
+              ],
             ],
           ),
         ),
-        if (action != null) ...[const SizedBox(width: 12), action!],
+        if (!stacked && action != null) ...[const SizedBox(width: 12), action!],
       ],
     ),
   );
