@@ -6,6 +6,7 @@ import 'graph_invocation.dart';
 import '../graph/domain/automation_document.dart';
 import '../graph/definitions/graph_types.dart';
 import 'dart:async';
+import 'dart:convert';
 
 import '../plugins/registry/plugin_registry.dart';
 import '../schema/json.dart';
@@ -62,11 +63,41 @@ final class DartProfileRuntime {
 
   final Map<String, bool> _activeProfiles = {};
   final Map<String, DartProfileSession> _managedSessions = {};
+  final Map<String, String> _boundProfiles = {};
+
+  /// State a profile is changing to while its automation still runs.
+  final Map<String, bool> _transitions = {};
+
+  /// Activation rules a manual choice was made against. The choice holds until
+  /// they give another answer.
+  final Map<String, String> _manualChoices = {};
+
+  /// Zone value naming the profile whose automation is running.
+  static const _runningProfile = #runningProfile;
+
+  Set<String> get managedProfileIds => _managedSessions.keys.toSet();
+
+  /// Whether the profile's activation or deactivation automation is running.
+  bool isChanging(String profileId) => _transitions.containsKey(profileId);
+
+  bool _isOrBecomes(String profileId, bool active) =>
+      active == (_transitions[profileId] ?? isActive(profileId));
+
+  static String _activationRules(Profile profile, bool desired) => jsonEncode([
+    profile.activationMode,
+    profile.activationCondition,
+    desired,
+  ]);
 
   bool isActive(String profileId) => _activeProfiles[profileId] ?? false;
 
   bool hasManagedSession(String profileId) =>
       _managedSessions[profileId]?.isClosed == false;
+
+  /// Whether the running triggers still match [profile].
+  bool isBoundTo(String profileId, Profile profile) =>
+      hasManagedSession(profileId) &&
+      _boundProfiles[profileId] == jsonEncode(profile.toJson());
 
   bool shouldBeActive(Profile profile, {EvaluationContext? context}) {
     final runtimeContext = _withRegistryState(context);
@@ -88,7 +119,11 @@ final class DartProfileRuntime {
     void Function(String nodeId)? onNodeExit,
   }) async {
     final desired = shouldBeActive(profile, context: context);
-    if (desired == isActive(profileId)) return null;
+    if (_manualChoices[profileId] case final rules?) {
+      if (rules == _activationRules(profile, desired)) return null;
+      _manualChoices.remove(profileId);
+    }
+    if (_isOrBecomes(profileId, desired)) return null;
     return desired
         ? activate(
             profileId,
@@ -113,21 +148,15 @@ final class DartProfileRuntime {
     void Function(String nodeId)? onNodeEnter,
     void Function(String nodeId)? onNodeExit,
   }) async {
-    _ensureOpen();
-    final result = await _runAutomation(
+    return _changeActive(
+      profileId,
+      true,
       profile.activationAutomation,
-      _withRegistryState(context),
-      sourceMetadata: {
-        'sourceType': 'profile',
-        'sourceId': profileId,
-        'sourceSubId': 'activation',
-      },
+      context: context,
+      sourceSubId: 'activation',
       onNodeEnter: onNodeEnter,
       onNodeExit: onNodeExit,
     );
-    _ensureOpen();
-    _activeProfiles[profileId] = true;
-    return result;
   }
 
   Future<InvocationResult> deactivate(
@@ -137,26 +166,54 @@ final class DartProfileRuntime {
     void Function(String nodeId)? onNodeEnter,
     void Function(String nodeId)? onNodeExit,
   }) async {
-    _ensureOpen();
-    final result = await _runAutomation(
+    return _changeActive(
+      profileId,
+      false,
       profile.deactivationAutomation,
-      _withRegistryState(context),
-      sourceMetadata: {
-        'sourceType': 'profile',
-        'sourceId': profileId,
-        'sourceSubId': 'deactivation',
-      },
+      context: context,
+      sourceSubId: 'deactivation',
       onNodeEnter: onNodeEnter,
       onNodeExit: onNodeExit,
     );
+  }
+
+  Future<InvocationResult> _changeActive(
+    String profileId,
+    bool active,
+    AutomationDocument automation, {
+    required String sourceSubId,
+    EvaluationContext? context,
+    void Function(String nodeId)? onNodeEnter,
+    void Function(String nodeId)? onNodeExit,
+  }) async {
     _ensureOpen();
-    _activeProfiles[profileId] = false;
-    return result;
+    _transitions[profileId] = active;
+    try {
+      final result = await _runAutomation(
+        automation,
+        _withRegistryState(context),
+        sourceMetadata: {
+          'sourceType': 'profile',
+          'sourceId': profileId,
+          'sourceSubId': sourceSubId,
+        },
+        onNodeEnter: onNodeEnter,
+        onNodeExit: onNodeExit,
+      );
+      _ensureOpen();
+      _activeProfiles[profileId] = active;
+      return result;
+    } finally {
+      if (_transitions[profileId] == active) _transitions.remove(profileId);
+    }
   }
 
   /// Changes a profile from a runtime action and owns the trigger subscription
   /// created by that action. The profile editor keeps using [activate] and
   /// [watch] separately so its existing close lifecycle remains explicit.
+  ///
+  /// A choice against the profile's own activation rules holds until those
+  /// rules change their answer.
   Future<InvocationResult?> setManagedActive(
     String profileId,
     Profile profile, {
@@ -164,17 +221,38 @@ final class DartProfileRuntime {
     EvaluationContext? context,
     void Function(String nodeId)? onNodeEnter,
     void Function(String nodeId)? onNodeExit,
-  }) => _managedOperation(
-    profileId,
-    () => _setManagedActive(
+  }) {
+    final fromItself = Zone.current[_runningProfile] == profileId;
+    Future<InvocationResult?> change() => _managedOperation(
       profileId,
-      profile,
-      active: active,
-      context: context,
-      onNodeEnter: onNodeEnter,
-      onNodeExit: onNodeExit,
-    ),
-  );
+      () => _setManagedActive(
+        profileId,
+        profile,
+        active: active,
+        // Stopping the profile cancels the automation that asked for it, which
+        // must not cancel the change as well.
+        context: fromItself && context != null
+            ? EvaluationContext(
+                locals: context.locals,
+                contextState: context.contextState,
+              )
+            : context,
+        onNodeEnter: onNodeEnter,
+        onNodeExit: onNodeExit,
+      ),
+    );
+    if (!fromItself) return change();
+    // The change waits for running automations, so the one that asked for it
+    // must not wait for the change.
+    unawaited(
+      change().then<void>(
+        (_) {},
+        onError: (Object error, StackTrace stack) =>
+            _reportTriggerFailure(profileId, error, stack),
+      ),
+    );
+    return Future.value();
+  }
 
   Future<T> _managedOperation<T>(
     String profileId,
@@ -213,7 +291,39 @@ final class DartProfileRuntime {
     void Function(String nodeId)? onNodeEnter,
     void Function(String nodeId)? onNodeExit,
   }) async {
-    if (active == isActive(profileId)) return null;
+    final previousChoice = _manualChoices.remove(profileId);
+    final desired = shouldBeActive(profile);
+    if (active != desired) {
+      _manualChoices[profileId] = _activationRules(profile, desired);
+    }
+    try {
+      return await _applyManagedActive(
+        profileId,
+        profile,
+        active: active,
+        context: context,
+        onNodeEnter: onNodeEnter,
+        onNodeExit: onNodeExit,
+      );
+    } catch (_) {
+      if (previousChoice == null) {
+        _manualChoices.remove(profileId);
+      } else {
+        _manualChoices[profileId] = previousChoice;
+      }
+      rethrow;
+    }
+  }
+
+  Future<InvocationResult?> _applyManagedActive(
+    String profileId,
+    Profile profile, {
+    required bool active,
+    EvaluationContext? context,
+    void Function(String nodeId)? onNodeEnter,
+    void Function(String nodeId)? onNodeExit,
+  }) async {
+    if (_isOrBecomes(profileId, active)) return null;
     if (!active) {
       await disposeManagedSession(profileId);
       return deactivate(
@@ -253,6 +363,7 @@ final class DartProfileRuntime {
     _sessionGenerations[profileId] = generation;
     await _managedSessions.remove(profileId)?.dispose();
     if (_closed || generation != _sessionGenerations[profileId]) return;
+    _boundProfiles[profileId] = jsonEncode(profile.toJson());
     _managedSessions[profileId] = watch(
       profileId,
       profile,
@@ -263,12 +374,14 @@ final class DartProfileRuntime {
   }
 
   Future<void> disposeManagedSession(String profileId) async {
+    _boundProfiles.remove(profileId);
     _sessionGenerations[profileId] = (_sessionGenerations[profileId] ?? 0) + 1;
     await _managedSessions.remove(profileId)?.dispose();
   }
 
   void forgetProfile(String profileId) {
     _activeProfiles.remove(profileId);
+    _manualChoices.remove(profileId);
   }
 
   Future<void> dispose() => _closing ??= _dispose();
@@ -360,9 +473,9 @@ final class DartProfileRuntime {
         () => parent.removeListener(session.cancellation.cancel),
       );
     }
+    // Triggers fire long after activation, so they read current state instead
+    // of the values known when the profile started.
     final sessionContext = EvaluationContext(
-      locals: context?.locals,
-      contextState: context?.contextState,
       cancellationToken: session.cancellation,
     );
     try {
@@ -404,7 +517,7 @@ final class DartProfileRuntime {
             condition is Map
                 ? Map<String, dynamic>.from(condition)
                 : const <String, dynamic>{},
-            _withRegistryState(context),
+            _withRegistryState(sessionContext),
           );
           final initialValue = evaluate();
           lastValue ??= initialValue;
@@ -641,26 +754,30 @@ final class DartProfileRuntime {
     final parent = context.cancellationToken;
     parent?.addListener(token.cancel);
     _runTokens.add(token);
-    final execution =
-        AutomationInvocationService(
-          engine: executionEngine,
-          registry: () => registry,
-          queues: queueManager,
-        ).invokeOrThrow(
-          GraphInvocation(
-            target: InvocationDocument(automation),
-            origin: InvocationOrigin.profile,
-            sourceId: sourceMetadata?['sourceId']?.toString() ?? automation.id,
-            sourceSubId: sourceMetadata?['sourceSubId']?.toString(),
-            dispatch: InvocationDispatch.documentQueue,
-            queueId: queueId,
-            entryNodeId: entryNodeId,
-            context: InvocationContext.capture(context),
-            cancellation: token,
-            onNodeEnter: onNodeEnter,
-            onNodeExit: onNodeExit,
+    final execution = runZoned(
+      () =>
+          AutomationInvocationService(
+            engine: executionEngine,
+            registry: () => registry,
+            queues: queueManager,
+          ).invokeOrThrow(
+            GraphInvocation(
+              target: InvocationDocument(automation),
+              origin: InvocationOrigin.profile,
+              sourceId:
+                  sourceMetadata?['sourceId']?.toString() ?? automation.id,
+              sourceSubId: sourceMetadata?['sourceSubId']?.toString(),
+              dispatch: InvocationDispatch.documentQueue,
+              queueId: queueId,
+              entryNodeId: entryNodeId,
+              context: InvocationContext.capture(context),
+              cancellation: token,
+              onNodeEnter: onNodeEnter,
+              onNodeExit: onNodeExit,
+            ),
           ),
-        );
+      zoneValues: {_runningProfile: sourceMetadata?['sourceId']},
+    );
     _executions.add(execution);
     try {
       return await execution;

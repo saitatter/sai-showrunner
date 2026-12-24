@@ -10,6 +10,7 @@ import '../support/graph_fixtures.dart';
 import 'package:showrunner_flutter/schema/json.dart';
 import 'package:showrunner_flutter/schema/profile.dart';
 import 'package:showrunner_flutter/plugins/registry/plugin_registry.dart';
+import 'package:showrunner_flutter/plugins/showrunner/manifest.dart';
 
 void main() {
   test(
@@ -219,4 +220,183 @@ void main() {
       expect(runtime.isActive('broken.yaml'), isFalse);
     },
   );
+
+  group('state and manual choices', () {
+    late DartPluginRegistry registry;
+    late DartProfileRuntime runtime;
+    late DartProfileLifecycleManager manager;
+    late Directory directory;
+    late StreamController<RuntimeMap> events;
+    late List<Object?> calls;
+    setUp(() async {
+      calls = [];
+      events = StreamController<RuntimeMap>.broadcast();
+      directory = await Directory.systemTemp.createTemp('profile-manager-');
+      registry = DartPluginRegistry()
+        ..register(createShowRunnerPlugin())
+        ..register(
+          DartPluginManifest(
+            id: PluginId('test'),
+            name: 'Test',
+            states: [
+              for (final id in ['points', 'other'])
+                StateSpec(id: StateId(id), displayName: id, initialValue: 0),
+            ],
+            actions: [
+              ActionSpec<RuntimeMap, Object?>(
+                pluginId: PluginId('test'),
+                actionId: ActionId('record'),
+                invoke: (config, _) async => calls.add(config['value']),
+              ),
+              ActionSpec<RuntimeMap, Object?>(
+                pluginId: PluginId('test'),
+                actionId: ActionId('stop'),
+                invoke: (_, context) async {
+                  await runtime.setManagedActive(
+                    'p.yaml',
+                    (await ProfileRepository(
+                      File('${directory.path}/p.yaml'),
+                    ).load())!,
+                    active: false,
+                    context: context,
+                  );
+                  return null;
+                },
+              ),
+            ],
+            triggers: [
+              TriggerSpec<RuntimeMap, RuntimeMap>(
+                pluginId: PluginId('test'),
+                triggerId: TriggerId('chat'),
+                displayName: 'Chat',
+                listen: () => events.stream,
+              ),
+            ],
+          ),
+        );
+      runtime = DartProfileRuntime(registry: registry);
+      manager = DartProfileLifecycleManager(
+        directory: directory,
+        runtime: runtime,
+      );
+    });
+    tearDown(() async {
+      await manager.dispose();
+      await events.close();
+      await registry.close();
+      await directory.delete(recursive: true);
+    });
+    JsonMap pointsAtLeast(int value) => {
+      'type': 'value',
+      'operator': 'greaterThanEq',
+      'lhs': {'type': 'state', 'plugin': 'test', 'state': 'points'},
+      'rhs': {'type': 'value', 'value': value},
+    };
+    Future<Profile> start({
+      String mode = 'toggle',
+      JsonMap condition = const {},
+      List<AutomationDocument> triggers = const [],
+      AutomationDocument? deactivation,
+    }) async {
+      final profile = Profile(
+        name: 'P',
+        activationMode: mode,
+        triggers: [
+          for (final (index, document) in triggers.indexed)
+            {'id': 'trigger-$index', 'automation': document.toJson()},
+        ],
+        activationCondition: condition,
+        activationAutomation: AutomationDocument.empty(),
+        deactivationAutomation: deactivation ?? AutomationDocument.empty(),
+      );
+      await ProfileRepository(File('${directory.path}/p.yaml')).save(profile);
+      await manager.start();
+      return profile;
+    }
+
+    Future<void> settle() =>
+        Future<void>.delayed(const Duration(milliseconds: 20));
+
+    test('triggers read current state, not the state at activation', () async {
+      await start(
+        triggers: [
+          eventFixture(
+            id: 'chat',
+            nodes: [
+              actionFixture('a', config: {'value': '{{ test.points }}'}),
+            ],
+            next: 'a',
+          ),
+          eventFixture(
+            id: 'condition',
+            plugin: 'ShowRunner',
+            trigger: 'condition',
+            config: {'condition': pointsAtLeast(20)},
+            nodes: [
+              actionFixture('b', config: {'value': 'reached'}),
+            ],
+            next: 'b',
+          ),
+        ],
+      );
+      registry.updateState('test', 'points', 11);
+      events.add({});
+      await settle();
+      expect(calls, [11]);
+      registry.updateState('test', 'points', 21);
+      await settle();
+      expect(calls, [11, 'reached']);
+    });
+
+    test('a manual choice holds until the condition changes', () async {
+      registry.updateState('test', 'points', 5);
+      final profile = await start(condition: pointsAtLeast(5));
+      expect(runtime.isActive('p.yaml'), isTrue);
+      await runtime.setManagedActive('p.yaml', profile, active: false);
+      registry.updateState('test', 'other', 1);
+      await settle();
+      await manager.refresh();
+      expect(runtime.isActive('p.yaml'), isFalse);
+      registry.updateState('test', 'points', 0);
+      await settle();
+      registry.updateState('test', 'points', 5);
+      await settle();
+      expect(runtime.isActive('p.yaml'), isTrue);
+      expect(runtime.hasManagedSession('p.yaml'), isTrue);
+    });
+
+    test('a profile can deactivate itself', () async {
+      await start(
+        triggers: [
+          eventFixture(
+            id: 'chat',
+            nodes: [actionFixture('stop', action: 'stop')],
+            next: 'stop',
+          ),
+        ],
+        deactivation: automationFixture(
+          nodes: [
+            actionFixture('bye', config: {'value': 'bye'}),
+          ],
+          entryNodeId: 'bye',
+        ),
+      );
+      events.add({});
+      await settle();
+      expect(runtime.isActive('p.yaml'), isFalse);
+      expect(runtime.hasManagedSession('p.yaml'), isFalse);
+      expect(calls, ['bye']);
+    });
+
+    test('a deleted manual profile stops reacting', () async {
+      final profile = await start(mode: 'manual');
+      await runtime.setManagedActive('p.yaml', profile, active: true);
+      await manager.refresh();
+      expect(runtime.isActive('p.yaml'), isTrue);
+      await File('${directory.path}/p.yaml').delete();
+      await manager.refresh();
+      expect(runtime.isActive('p.yaml'), isFalse);
+      expect(runtime.managedProfileIds, isEmpty);
+    });
+  });
 }
