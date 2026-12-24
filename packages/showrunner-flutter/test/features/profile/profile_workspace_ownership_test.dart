@@ -6,6 +6,7 @@ import 'package:showrunner_flutter/features/profile/trigger_picker.dart';
 import 'package:showrunner_flutter/graph/domain/automation_document.dart';
 import 'package:showrunner_flutter/plugins/registry/plugin_bootstrap.dart';
 import 'package:showrunner_flutter/plugins/runtime/provider_event_workers.dart';
+import 'package:showrunner_flutter/runtime/profile_runtime.dart';
 import 'package:showrunner_flutter/schema/profile.dart';
 import 'package:showrunner_flutter/services/plugin_event_hub.dart';
 import 'package:showrunner_flutter/services/data_service.dart';
@@ -112,6 +113,82 @@ void main() {
       find.text('Triggers are how ShowRunner responds to events.'),
       findsOneWidget,
     );
+    await tester.pumpWidget(const SizedBox.shrink());
+  });
+
+  testWidgets('opening another profile keeps an activated one running', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(1440, 900);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    final root = (await tester.runAsync(
+      () => Directory.systemTemp.createTemp('profile-view-'),
+    ))!;
+    final data = DataService(root), hub = DartPluginEventHub();
+    final events = ProviderEventRuntime(dataService: data, eventHub: hub);
+    final registry = createDefaultPluginRegistry();
+    final runtime = DartProfileRuntime(registry: registry);
+    final controller = ProfileWorkspaceController();
+    addTearDown(
+      () => tester.runAsync(() async {
+        await events.stop();
+        events.dispose();
+        await runtime.dispose();
+        await hub.dispose();
+        await registry.close();
+        await root.delete(recursive: true);
+      }),
+    );
+    Future<void> save(String name) => data.storage
+        .profile('$name.yaml')
+        .save(
+          Profile(
+            name: name,
+            activationMode: 'manual',
+            triggers: const [],
+            activationCondition: const {},
+            activationAutomation: AutomationDocument.empty(),
+            deactivationAutomation: AutomationDocument.empty(),
+          ),
+        );
+    Future<void> until(bool Function() done) async {
+      for (var i = 0; i < 200 && !done(); i++) {
+        await tester.runAsync(
+          () => Future<void>.delayed(const Duration(milliseconds: 5)),
+        );
+        await tester.pump(const Duration(milliseconds: 50));
+      }
+      expect(done(), isTrue);
+    }
+
+    await tester.runAsync(() async {
+      await save('first');
+      await tester.pumpWidget(
+        MaterialApp(
+          home: Scaffold(
+            body: ProfileWorkspace(
+              dataService: data,
+              providerEvents: events,
+              registryFuture: Future.value(registry),
+              runtimeFuture: Future.value(runtime),
+              controller: controller,
+            ),
+          ),
+        ),
+      );
+    });
+    await until(() => find.text('Activate').evaluate().isNotEmpty);
+    await tester.runAsync(() => tester.tap(find.text('Activate')));
+    await until(() => runtime.isActive('first.yaml'));
+
+    // The file appeared after this page was loaded.
+    await tester.runAsync(() async {
+      await save('second');
+      await controller.openProfile('second.yaml');
+    });
+    await until(() => controller.activeProfileFile == 'second.yaml');
+    expect(runtime.isActive('first.yaml'), isTrue);
     await tester.pumpWidget(const SizedBox.shrink());
   });
 }

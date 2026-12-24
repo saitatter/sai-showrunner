@@ -59,6 +59,7 @@
 - Make `Start or Stop Timer` toggle the right way round and keep the time left when a timer stops.
 - Let automations in active profiles read current variables and states instead of the values from when the profile started.
 - Keep a profile the way `Activate`, `Deactivate` or `Activate or Deactivate Profile` left it until its own activation condition changes, and let a profile deactivate itself.
+- Keep a manually activated profile running when another profile is opened, and open profiles that appeared after the `Profiles` page was loaded.
 
 ### Refactors
 - Use the standalone `material_ui` package, because Flutter 3.50 deprecates the bundled Material library.
