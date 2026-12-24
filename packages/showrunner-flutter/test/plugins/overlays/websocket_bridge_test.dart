@@ -112,21 +112,15 @@ void main() {
 
   for (final traffic in ['malformed', 'oversized', 'binary', 'silent']) {
     test('closes $traffic overlay peers without unhandled failures', () async {
-      final directory = await Directory.systemTemp.createTemp(
-        'overlay-boundary-',
-      );
-      final repository = ResourceRepository(
-        Directory('${directory.path}/overlays'),
-      );
-      await repository.save(
-        const ResourceData(
-          id: 'probe',
-          config: {
-            'name': 'Probe',
-            'size': {'width': 100, 'height': 100},
-            'widgets': [],
-          },
-        ),
+      // Kept in memory: the short deadline must expire on the silent peer, not
+      // on a slow disk.
+      const overlay = ResourceData(
+        id: 'probe',
+        config: {
+          'name': 'Probe',
+          'size': {'width': 100, 'height': 100},
+          'widgets': [],
+        },
       );
       final hub = DartPluginEventHub();
       final registry = createDefaultPluginRegistry(eventHub: hub);
@@ -136,8 +130,8 @@ void main() {
         server: server,
         eventHub: hub,
         overlayStore: OverlayResourceStore(
-          load: repository.load,
-          save: repository.save,
+          load: (_) async => overlay,
+          save: (_) async {},
         ),
         registry: registry,
         viewerDataRepository: InMemoryViewerDataRepository(),
@@ -185,7 +179,6 @@ void main() {
         await server.stop();
         await registry.close();
         await hub.dispose();
-        await directory.delete(recursive: true);
       }
     });
   }
