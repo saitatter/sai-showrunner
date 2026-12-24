@@ -207,7 +207,7 @@
         },
         {
           "id": "failed",
-          "name": "Command Dispatch Failed",
+          "name": "Command Failed",
           "config": {
             "key": null,
             "label": "Command filter",
@@ -316,7 +316,7 @@
       "actions": [
         {
           "id": "connectPreferredDevice",
-          "name": "Connect Preferred Device",
+          "name": "Connect Heart Rate Device",
           "config": {
             "key": null,
             "label": "Heart Rate configuration",
@@ -385,25 +385,25 @@
       "triggers": [
         {
           "id": "deviceConnected",
-          "name": "Device Connected",
+          "name": "Heart Rate Device Connected",
           "config": null,
           "liveStatus": "pending"
         },
         {
           "id": "deviceDisconnected",
-          "name": "Device Disconnected",
+          "name": "Heart Rate Device Disconnected",
           "config": null,
           "liveStatus": "pending"
         },
         {
           "id": "zoneChanged",
-          "name": "Zone Changed",
+          "name": "Heart Rate Zone Changed",
           "config": null,
           "liveStatus": "pending"
         },
         {
           "id": "above",
-          "name": "Heart Rate Above",
+          "name": "Heart Rate Rose Above",
           "config": {
             "key": null,
             "label": "Heart-rate threshold",
@@ -431,7 +431,7 @@
         },
         {
           "id": "below",
-          "name": "Heart Rate Below",
+          "name": "Heart Rate Dropped Below",
           "config": {
             "key": null,
             "label": "Heart-rate threshold",
@@ -466,7 +466,7 @@
       "actions": [
         {
           "id": "convertNumberToString",
-          "name": "Convert Number To String",
+          "name": "Convert Number to Text",
           "config": {
             "key": null,
             "label": "",
@@ -496,7 +496,7 @@
         },
         {
           "id": "convertBooleanToString",
-          "name": "Convert Boolean To String",
+          "name": "Convert Boolean to Text",
           "config": {
             "key": null,
             "label": "",
@@ -526,7 +526,7 @@
         },
         {
           "id": "convertStringToNumber",
-          "name": "Convert String To Number",
+          "name": "Convert Text to Number",
           "config": {
             "key": null,
             "label": "",
@@ -566,7 +566,7 @@
         },
         {
           "id": "convertBooleanToNumber",
-          "name": "Convert Boolean To Number",
+          "name": "Convert Boolean to Number",
           "config": {
             "key": null,
             "label": "",
@@ -596,7 +596,7 @@
         },
         {
           "id": "convertNumberToBoolean",
-          "name": "Convert Number To Boolean",
+          "name": "Convert Number to Boolean",
           "config": {
             "key": null,
             "label": "",
@@ -626,7 +626,7 @@
         },
         {
           "id": "convertStringToBoolean",
-          "name": "Convert String To Boolean",
+          "name": "Convert Text to Boolean",
           "config": {
             "key": null,
             "label": "",
@@ -666,7 +666,7 @@
         },
         {
           "id": "convertObjectToJsonString",
-          "name": "Convert Object To JSON String",
+          "name": "Convert Object to JSON",
           "config": {
             "key": null,
             "label": "",
@@ -696,7 +696,7 @@
         },
         {
           "id": "convertArrayToJsonString",
-          "name": "Convert Array To JSON String",
+          "name": "Convert List to JSON",
           "config": {
             "key": null,
             "label": "",
@@ -726,7 +726,7 @@
         },
         {
           "id": "convertJsonStringToObject",
-          "name": "Convert JSON String To Object",
+          "name": "Convert JSON to Object",
           "config": {
             "key": null,
             "label": "",
@@ -761,7 +761,7 @@
         },
         {
           "id": "convertJsonStringToArray",
-          "name": "Convert JSON String To Array",
+          "name": "Convert JSON to List",
           "config": {
             "key": null,
             "label": "",
@@ -867,7 +867,7 @@
         },
         {
           "id": "cancelQueueItem",
-          "name": "Cancel Queue Item",
+          "name": "Skip Current Queue Item",
           "config": {
             "key": null,
             "label": "",
@@ -907,7 +907,7 @@
         },
         {
           "id": "skip",
-          "name": "Queue Skip",
+          "name": "Skip Current Queue Item",
           "config": {
             "key": null,
             "label": "",
@@ -927,7 +927,7 @@
         },
         {
           "id": "pause",
-          "name": "Pause Queue",
+          "name": "Pause or Resume Queue",
           "config": {
             "key": null,
             "label": "",
@@ -958,7 +958,7 @@
         },
         {
           "id": "profileActivation",
-          "name": "Profile Activation",
+          "name": "Activate or Deactivate Profile",
           "config": {
             "key": null,
             "label": "",
@@ -1005,7 +1005,7 @@
         },
         {
           "id": "toggleProfileActivation",
-          "name": "Toggle Profile Activation",
+          "name": "Toggle Profile",
           "config": {
             "key": null,
             "label": "",
@@ -1110,12 +1110,23 @@
               }
             ]
           },
-          "result": null,
+          "result": {
+            "key": null,
+            "label": "Returns",
+            "type": "object",
+            "fields": [
+              {
+                "key": "value",
+                "label": "Value",
+                "type": "number"
+              }
+            ]
+          },
           "liveStatus": "pending"
         },
         {
           "id": "stringOp",
-          "name": "String Operation",
+          "name": "Text Operation",
           "config": {
             "key": null,
             "label": "String operation",
@@ -1165,7 +1176,28 @@
               }
             ]
           },
-          "result": null,
+          "result": {
+            "key": null,
+            "label": "Returns",
+            "type": "object",
+            "fields": [
+              {
+                "key": "value",
+                "label": "Value",
+                "type": "text"
+              },
+              {
+                "key": "matched",
+                "label": "Matched",
+                "type": "boolean"
+              },
+              {
+                "key": "groups",
+                "label": "Groups",
+                "type": "array"
+              }
+            ]
+          },
           "liveStatus": "pending"
         },
         {
@@ -1212,14 +1244,35 @@
               }
             ]
           },
-          "result": null,
+          "result": {
+            "key": null,
+            "label": "Returns",
+            "type": "object",
+            "fields": [
+              {
+                "key": "value",
+                "label": "Value",
+                "type": "text"
+              },
+              {
+                "key": "found",
+                "label": "Found",
+                "type": "boolean"
+              },
+              {
+                "key": "index",
+                "label": "Index",
+                "type": "number"
+              }
+            ]
+          },
           "liveStatus": "pending"
         }
       ],
       "triggers": [
         {
           "id": "autoRun",
-          "name": "Run On Change",
+          "name": "Any State Changed",
           "config": {
             "key": null,
             "label": "",
@@ -1229,7 +1282,7 @@
         },
         {
           "id": "condition",
-          "name": "Condition",
+          "name": "Condition Became True",
           "config": {
             "key": null,
             "label": "",
@@ -1278,7 +1331,7 @@
         },
         {
           "id": "prevScene",
-          "name": "Previous Scene",
+          "name": "Return to Previous Scene",
           "config": {
             "key": null,
             "label": "OBS action",
@@ -1330,7 +1383,7 @@
         },
         {
           "id": "hotkey",
-          "name": "Hotkey",
+          "name": "Trigger OBS Hotkey",
           "config": {
             "key": null,
             "label": "Hotkey configuration",
@@ -1349,7 +1402,7 @@
         },
         {
           "id": "streamStartStop",
-          "name": "Stream Start/Stop",
+          "name": "Start or Stop Stream",
           "config": {
             "key": null,
             "label": "OBS Streaming",
@@ -1373,7 +1426,7 @@
         },
         {
           "id": "recordingStartStop",
-          "name": "Recording Start/Stop",
+          "name": "Start or Stop Recording",
           "config": {
             "key": null,
             "label": "OBS Recording",
@@ -1397,7 +1450,7 @@
         },
         {
           "id": "pauseResumeRecord",
-          "name": "Pause/Resume Recording",
+          "name": "Pause or Resume Recording",
           "config": {
             "key": null,
             "label": "OBS recording pause",
@@ -1421,7 +1474,7 @@
         },
         {
           "id": "virtualCamStartStop",
-          "name": "Virtual Cam Start/Stop",
+          "name": "Start or Stop Virtual Camera",
           "config": {
             "key": null,
             "label": "OBS Virtual camera",
@@ -1445,7 +1498,7 @@
         },
         {
           "id": "replayBufferStartStop",
-          "name": "Replay Buffer Start/Stop",
+          "name": "Start or Stop Replay Buffer",
           "config": {
             "key": null,
             "label": "OBS Replay buffer",
@@ -1480,7 +1533,7 @@
         },
         {
           "id": "toggleStudioMode",
-          "name": "Toggle Studio Mode",
+          "name": "Turn Studio Mode On or Off",
           "config": {
             "key": null,
             "label": "OBS Studio mode",
@@ -1504,7 +1557,7 @@
         },
         {
           "id": "triggerStudioModeTransition",
-          "name": "Trigger Studio Mode Transition",
+          "name": "Transition Preview to Program",
           "config": {
             "key": null,
             "label": "OBS action",
@@ -1515,7 +1568,7 @@
         },
         {
           "id": "mute",
-          "name": "Mute Source",
+          "name": "Mute or Unmute Source",
           "config": {
             "key": null,
             "label": "OBS mute source",
@@ -1545,7 +1598,7 @@
         },
         {
           "id": "changeVolume",
-          "name": "Change Volume",
+          "name": "Set Source Volume",
           "config": {
             "key": null,
             "label": "OBS source volume",
@@ -1570,7 +1623,7 @@
         },
         {
           "id": "source",
-          "name": "Source Visibility",
+          "name": "Show or Hide Source",
           "config": {
             "key": null,
             "label": "OBS source visibility",
@@ -1606,7 +1659,7 @@
         },
         {
           "id": "getInputSettings",
-          "name": "Get Input Settings",
+          "name": "Get Source Settings",
           "config": {
             "key": null,
             "label": "Input settings query",
@@ -1625,7 +1678,7 @@
         },
         {
           "id": "setInputSettings",
-          "name": "Set Input Settings",
+          "name": "Set Source Settings",
           "config": {
             "key": null,
             "label": "Input settings",
@@ -1650,7 +1703,7 @@
         },
         {
           "id": "filter",
-          "name": "Filter Visibility",
+          "name": "Turn Filter On or Off",
           "config": {
             "key": null,
             "label": "OBS filter visibility",
@@ -1711,7 +1764,7 @@
         },
         {
           "id": "mediaAction",
-          "name": "Media Controls",
+          "name": "Control Media Source",
           "config": {
             "key": null,
             "label": "OBS media action",
@@ -1744,7 +1797,7 @@
         },
         {
           "id": "playMedia",
-          "name": "Play Media",
+          "name": "Play Media Source",
           "config": {
             "key": null,
             "label": "OBS play media",
@@ -1769,7 +1822,7 @@
         },
         {
           "id": "chapterMarker",
-          "name": "Chapter Marker",
+          "name": "Add Recording Chapter",
           "config": {
             "key": null,
             "label": "OBS chapter marker",
@@ -1831,7 +1884,7 @@
         },
         {
           "id": "refreshBrowser",
-          "name": "Refresh Browser",
+          "name": "Refresh Browser Source",
           "config": {
             "key": null,
             "label": "OBS browser refresh",
@@ -1850,7 +1903,7 @@
         },
         {
           "id": "setBrowserURL",
-          "name": "Set Browser URL",
+          "name": "Set Browser Source URL",
           "config": {
             "key": null,
             "label": "OBS browser source URL",
@@ -1875,7 +1928,7 @@
         },
         {
           "id": "setImage",
-          "name": "Set Image Source",
+          "name": "Set Image Source File",
           "config": {
             "key": null,
             "label": "OBS image source",
@@ -1900,7 +1953,7 @@
         },
         {
           "id": "screenshot",
-          "name": "Screenshot Source",
+          "name": "Save Source Screenshot",
           "config": {
             "key": null,
             "label": "OBS screenshot",
@@ -1940,7 +1993,7 @@
         },
         {
           "id": "transform",
-          "name": "Source Transform",
+          "name": "Set Source Transform",
           "config": {
             "key": null,
             "label": "Source transform",
@@ -2029,7 +2082,7 @@
         },
         {
           "id": "recordStateChanged",
-          "name": "Record State Changed",
+          "name": "Recording State Changed",
           "config": {
             "key": null,
             "label": "OBS Output State Trigger",
@@ -2115,7 +2168,7 @@
         },
         {
           "id": "verticalStreamStartStop",
-          "name": "Vertical Stream Start/Stop",
+          "name": "Start or Stop Vertical Stream",
           "config": {
             "key": null,
             "label": "Aitum vertical control",
@@ -2138,7 +2191,7 @@
         },
         {
           "id": "verticalRecordingStartStop",
-          "name": "Vertical Recording Start/Stop",
+          "name": "Start or Stop Vertical Recording",
           "config": {
             "key": null,
             "label": "Aitum vertical control",
@@ -2161,7 +2214,7 @@
         },
         {
           "id": "verticalBacktrackStartStop",
-          "name": "Vertical Backtrack Start/Stop",
+          "name": "Start or Stop Vertical Backtrack",
           "config": {
             "key": null,
             "label": "Aitum vertical control",
@@ -2184,14 +2237,14 @@
         },
         {
           "id": "saveBacktrack",
-          "name": "Save Backtrack",
+          "name": "Save Vertical Backtrack",
           "config": null,
           "result": null,
           "liveStatus": "pending"
         },
         {
           "id": "verticalChapterMarker",
-          "name": "Vertical Chapter Marker",
+          "name": "Add Vertical Recording Chapter",
           "config": {
             "key": null,
             "label": "Aitum chapter marker",
@@ -2217,7 +2270,7 @@
       "actions": [
         {
           "id": "AdvSSMessage",
-          "name": "Advanced Scene Switcher Message",
+          "name": "Send Advanced Scene Switcher Message",
           "config": {
             "key": null,
             "label": "Advanced Scene Switcher message",
@@ -2238,7 +2291,7 @@
       "triggers": [
         {
           "id": "advssEvent",
-          "name": "Advanced Scene Switcher Event",
+          "name": "Advanced Scene Switcher Event Received",
           "config": {
             "key": null,
             "label": "Advanced Scene Switcher event",
@@ -2306,7 +2359,7 @@
         },
         {
           "id": "banUser",
-          "name": "Ban User from Chat",
+          "name": "Ban Viewer",
           "config": {
             "key": null,
             "label": "YouTube chat ban",
@@ -2335,7 +2388,7 @@
         },
         {
           "id": "removeBan",
-          "name": "Unban User from Chat",
+          "name": "Unban Viewer",
           "config": {
             "key": null,
             "label": "YouTube chat ban",
@@ -2354,7 +2407,7 @@
         },
         {
           "id": "timeoutUser",
-          "name": "Timeout User in Chat",
+          "name": "Time Out Viewer",
           "config": {
             "key": null,
             "label": "YouTube timeout user",
@@ -2414,7 +2467,7 @@
         },
         {
           "id": "transitionBroadcast",
-          "name": "Transition Broadcast State",
+          "name": "Change Broadcast Status",
           "config": {
             "key": null,
             "label": "YouTube broadcast transition",
@@ -2446,37 +2499,37 @@
       "triggers": [
         {
           "id": "chatMessage",
-          "name": "Chat Message",
+          "name": "Chat Message Received",
           "config": null,
           "liveStatus": "pending"
         },
         {
           "id": "superChat",
-          "name": "Super Chat",
+          "name": "Super Chat Received",
           "config": null,
           "liveStatus": "pending"
         },
         {
           "id": "superSticker",
-          "name": "Super Sticker",
+          "name": "Super Sticker Received",
           "config": null,
           "liveStatus": "pending"
         },
         {
           "id": "membership",
-          "name": "Membership",
+          "name": "Membership Received",
           "config": null,
           "liveStatus": "pending"
         },
         {
           "id": "messageDeleted",
-          "name": "Message Deleted",
+          "name": "Chat Message Deleted",
           "config": null,
           "liveStatus": "pending"
         },
         {
           "id": "userBanned",
-          "name": "User Banned",
+          "name": "Viewer Banned",
           "config": null,
           "liveStatus": "pending"
         }
@@ -2558,7 +2611,7 @@
         },
         {
           "id": "banUser",
-          "name": "Ban User",
+          "name": "Ban Viewer",
           "config": {
             "key": null,
             "label": "Kick moderation",
@@ -2587,7 +2640,7 @@
         },
         {
           "id": "timeoutUser",
-          "name": "Timeout User",
+          "name": "Time Out Viewer",
           "config": {
             "key": null,
             "label": "Kick moderation",
@@ -2622,7 +2675,7 @@
         },
         {
           "id": "unbanUser",
-          "name": "Unban User",
+          "name": "Unban Viewer",
           "config": {
             "key": null,
             "label": "Kick moderation",
@@ -2671,43 +2724,43 @@
       "triggers": [
         {
           "id": "chatMessage",
-          "name": "Chat Message",
+          "name": "Chat Message Received",
           "config": null,
           "liveStatus": "pending"
         },
         {
           "id": "userBanned",
-          "name": "User Banned",
+          "name": "Viewer Banned",
           "config": null,
           "liveStatus": "pending"
         },
         {
           "id": "userTimedOut",
-          "name": "User Timed Out",
+          "name": "Viewer Timed Out",
           "config": null,
           "liveStatus": "pending"
         },
         {
           "id": "channelFollowed",
-          "name": "Channel Followed",
+          "name": "Viewer Followed",
           "config": null,
           "liveStatus": "pending"
         },
         {
           "id": "channelSubscribed",
-          "name": "Channel Subscribed",
+          "name": "Viewer Subscribed",
           "config": null,
           "liveStatus": "pending"
         },
         {
           "id": "channelGiftedSub",
-          "name": "Channel Gifted Sub",
+          "name": "Subscriptions Gifted",
           "config": null,
           "liveStatus": "pending"
         },
         {
           "id": "livestreamStatusChanged",
-          "name": "Livestream Status Changed",
+          "name": "Stream Status Changed",
           "config": null,
           "liveStatus": "pending"
         }
@@ -2832,10 +2885,10 @@
         },
         {
           "id": "terminatePoll",
-          "name": "Terminate Poll",
+          "name": "End Poll",
           "config": {
             "key": null,
-            "label": "Terminate Poll",
+            "label": "End Poll",
             "type": "object",
             "fields": [
               {
@@ -3786,7 +3839,7 @@
         },
         {
           "id": "streamMarker",
-          "name": "Place Stream Marker",
+          "name": "Create Stream Marker",
           "config": {
             "key": null,
             "label": "Twitch stream marker",
@@ -3810,7 +3863,7 @@
         },
         {
           "id": "runAd",
-          "name": "Run Ad",
+          "name": "Start Ad Break",
           "config": {
             "key": null,
             "label": "Twitch ad",
@@ -3834,7 +3887,7 @@
         },
         {
           "id": "snoozeAds",
-          "name": "Snooze Ads",
+          "name": "Snooze Next Ad Break",
           "config": {
             "key": null,
             "label": "Twitch ad schedule",
@@ -3911,7 +3964,7 @@
         },
         {
           "id": "chat",
-          "name": "Chat Message",
+          "name": "Send Chat Message",
           "config": {
             "key": null,
             "label": "Twitch chat message",
@@ -3949,7 +4002,7 @@
         },
         {
           "id": "annoucement",
-          "name": "Make Announcement",
+          "name": "Send Announcement",
           "config": {
             "key": null,
             "label": "Twitch announcement",
@@ -3990,7 +4043,7 @@
         },
         {
           "id": "announcement",
-          "name": "Make Announcement",
+          "name": "Send Announcement",
           "config": {
             "key": null,
             "label": "Twitch announcement",
@@ -4031,7 +4084,7 @@
         },
         {
           "id": "shoutout",
-          "name": "Shoutout",
+          "name": "Send Shoutout",
           "config": {
             "key": null,
             "label": "Twitch shoutout",
@@ -4427,7 +4480,7 @@
         },
         {
           "id": "timeout",
-          "name": "Timeout Viewer",
+          "name": "Time Out Viewer",
           "config": {
             "key": null,
             "label": "Twitch timeout",
@@ -4635,7 +4688,7 @@
       "triggers": [
         {
           "id": "chat",
-          "name": "Chat Message",
+          "name": "Chat Message Received",
           "config": {
             "key": null,
             "label": "Chat filter",
@@ -4684,134 +4737,38 @@
           "liveStatus": "pending"
         },
         {
-          "id": "ban",
-          "name": "Viewer Banned",
-          "config": null,
-          "liveStatus": "pending"
-        },
-        {
-          "id": "timeout",
-          "name": "Viewer Timed Out",
-          "config": null,
-          "liveStatus": "pending"
-        },
-        {
-          "id": "adStarted",
-          "name": "adStarted",
-          "config": null,
-          "liveStatus": "pending"
-        },
-        {
-          "id": "adEnded",
-          "name": "adEnded",
-          "config": null,
-          "liveStatus": "pending"
-        },
-        {
-          "id": "adSchedule",
-          "name": "adSchedule",
-          "config": null,
-          "liveStatus": "pending"
-        },
-        {
-          "id": "predictionStarted",
-          "name": "predictionStarted",
-          "config": null,
-          "liveStatus": "pending"
-        },
-        {
-          "id": "predictionProgress",
-          "name": "predictionProgress",
-          "config": null,
-          "liveStatus": "pending"
-        },
-        {
-          "id": "predictionLocked",
-          "name": "predictionLocked",
-          "config": null,
-          "liveStatus": "pending"
-        },
-        {
-          "id": "predictionSettled",
-          "name": "predictionSettled",
-          "config": null,
-          "liveStatus": "pending"
-        },
-        {
-          "id": "pollStarted",
-          "name": "pollStarted",
-          "config": null,
-          "liveStatus": "pending"
-        },
-        {
-          "id": "pollProgress",
-          "name": "pollProgress",
-          "config": null,
-          "liveStatus": "pending"
-        },
-        {
-          "id": "warningSent",
-          "name": "warningSent",
-          "config": null,
-          "liveStatus": "pending"
-        },
-        {
-          "id": "warningAcknowledged",
-          "name": "warningAcknowledged",
-          "config": null,
-          "liveStatus": "pending"
-        },
-        {
-          "id": "autoModMessageHeld",
-          "name": "autoModMessageHeld",
-          "config": null,
-          "liveStatus": "pending"
-        },
-        {
-          "id": "autoModMessageUpdated",
-          "name": "autoModMessageUpdated",
-          "config": null,
-          "liveStatus": "pending"
-        },
-        {
-          "id": "autoModSettingsUpdated",
-          "name": "autoModSettingsUpdated",
-          "config": null,
-          "liveStatus": "pending"
-        },
-        {
-          "id": "autoModTermsUpdated",
-          "name": "autoModTermsUpdated",
-          "config": null,
-          "liveStatus": "pending"
-        },
-        {
-          "id": "pollEnded",
-          "name": "pollEnded",
-          "config": null,
-          "liveStatus": "pending"
-        },
-        {
-          "id": "subscription",
-          "name": "subscription",
-          "config": null,
-          "liveStatus": "pending"
-        },
-        {
-          "id": "giftedSub",
-          "name": "giftedSub",
+          "id": "firstTimeChat",
+          "name": "First-Time Chat Message Received",
           "config": null,
           "liveStatus": "pending"
         },
         {
           "id": "follow",
-          "name": "follow",
+          "name": "Viewer Followed",
+          "config": null,
+          "liveStatus": "pending"
+        },
+        {
+          "id": "subscription",
+          "name": "Viewer Subscribed",
+          "config": null,
+          "liveStatus": "pending"
+        },
+        {
+          "id": "giftedSub",
+          "name": "Subscriptions Gifted",
+          "config": null,
+          "liveStatus": "pending"
+        },
+        {
+          "id": "bits",
+          "name": "Bits Cheered",
           "config": null,
           "liveStatus": "pending"
         },
         {
           "id": "redemption",
-          "name": "redemption",
+          "name": "Channel Points Redeemed",
           "config": {
             "key": null,
             "label": "Twitch redemption trigger",
@@ -4827,86 +4784,216 @@
           "liveStatus": "pending"
         },
         {
-          "id": "bits",
-          "name": "bits",
-          "config": null,
+          "id": "watchstreak",
+          "name": "Watch Streak Shared",
+          "config": {
+            "key": null,
+            "label": "Watch streak filter",
+            "type": "object",
+            "fields": [
+              {
+                "key": "minimum",
+                "label": "Minimum streak",
+                "type": "number"
+              }
+            ]
+          },
           "liveStatus": "pending"
         },
         {
-          "id": "watchstreak",
-          "name": "watchstreak",
-          "config": null,
+          "id": "walkon",
+          "name": "Viewer Walk-On",
+          "config": {
+            "key": null,
+            "label": "Walk-on filter",
+            "type": "object",
+            "fields": [
+              {
+                "key": "viewers",
+                "label": "Viewer names (empty accepts all)",
+                "type": "array"
+              }
+            ]
+          },
           "liveStatus": "pending"
         },
         {
           "id": "raid",
-          "name": "raid",
+          "name": "Incoming Raid",
           "config": null,
           "liveStatus": "pending"
         },
         {
           "id": "raidOut",
-          "name": "raidOut",
+          "name": "Outgoing Raid",
           "config": null,
           "liveStatus": "pending"
         },
         {
           "id": "raidStarted",
-          "name": "raidStarted",
+          "name": "Raid Started",
           "config": null,
           "liveStatus": "pending"
         },
         {
           "id": "raidCanceled",
-          "name": "raidCanceled",
-          "config": null,
-          "liveStatus": "pending"
-        },
-        {
-          "id": "hypeTrainStarted",
-          "name": "hypeTrainStarted",
-          "config": null,
-          "liveStatus": "pending"
-        },
-        {
-          "id": "hypeTrainLevelUp",
-          "name": "hypeTrainLevelUp",
-          "config": null,
-          "liveStatus": "pending"
-        },
-        {
-          "id": "hypeTrainEnded",
-          "name": "hypeTrainEnded",
-          "config": null,
-          "liveStatus": "pending"
-        },
-        {
-          "id": "firstTimeChat",
-          "name": "firstTimeChat",
-          "config": null,
-          "liveStatus": "pending"
-        },
-        {
-          "id": "shoutoutSent",
-          "name": "shoutoutSent",
-          "config": null,
-          "liveStatus": "pending"
-        },
-        {
-          "id": "shoutoutReceived",
-          "name": "shoutoutReceived",
+          "name": "Raid Canceled",
           "config": null,
           "liveStatus": "pending"
         },
         {
           "id": "beforeRaid",
-          "name": "beforeRaid",
+          "name": "Raid About to Start",
+          "config": {
+            "key": null,
+            "label": "Raid countdown",
+            "type": "object",
+            "fields": [
+              {
+                "key": "advance",
+                "label": "Seconds before the raid starts",
+                "type": "number",
+                "required": true
+              }
+            ]
+          },
+          "liveStatus": "pending"
+        },
+        {
+          "id": "hypeTrainStarted",
+          "name": "Hype Train Started",
           "config": null,
           "liveStatus": "pending"
         },
         {
-          "id": "walkon",
-          "name": "walkon",
+          "id": "hypeTrainLevelUp",
+          "name": "Hype Train Progressed",
+          "config": null,
+          "liveStatus": "pending"
+        },
+        {
+          "id": "hypeTrainEnded",
+          "name": "Hype Train Ended",
+          "config": null,
+          "liveStatus": "pending"
+        },
+        {
+          "id": "pollStarted",
+          "name": "Poll Started",
+          "config": null,
+          "liveStatus": "pending"
+        },
+        {
+          "id": "pollProgress",
+          "name": "Poll Updated",
+          "config": null,
+          "liveStatus": "pending"
+        },
+        {
+          "id": "pollEnded",
+          "name": "Poll Ended",
+          "config": null,
+          "liveStatus": "pending"
+        },
+        {
+          "id": "predictionStarted",
+          "name": "Prediction Started",
+          "config": null,
+          "liveStatus": "pending"
+        },
+        {
+          "id": "predictionProgress",
+          "name": "Prediction Updated",
+          "config": null,
+          "liveStatus": "pending"
+        },
+        {
+          "id": "predictionLocked",
+          "name": "Prediction Locked",
+          "config": null,
+          "liveStatus": "pending"
+        },
+        {
+          "id": "predictionSettled",
+          "name": "Prediction Ended",
+          "config": null,
+          "liveStatus": "pending"
+        },
+        {
+          "id": "shoutoutSent",
+          "name": "Shoutout Sent",
+          "config": null,
+          "liveStatus": "pending"
+        },
+        {
+          "id": "shoutoutReceived",
+          "name": "Shoutout Received",
+          "config": null,
+          "liveStatus": "pending"
+        },
+        {
+          "id": "adSchedule",
+          "name": "Ad Schedule Updated",
+          "config": null,
+          "liveStatus": "pending"
+        },
+        {
+          "id": "adStarted",
+          "name": "Ad Break Started",
+          "config": null,
+          "liveStatus": "pending"
+        },
+        {
+          "id": "adEnded",
+          "name": "Ad Break Ended",
+          "config": null,
+          "liveStatus": "pending"
+        },
+        {
+          "id": "ban",
+          "name": "Viewer Banned",
+          "config": null,
+          "liveStatus": "pending"
+        },
+        {
+          "id": "timeout",
+          "name": "Viewer Timed Out",
+          "config": null,
+          "liveStatus": "pending"
+        },
+        {
+          "id": "warningSent",
+          "name": "Viewer Warned",
+          "config": null,
+          "liveStatus": "pending"
+        },
+        {
+          "id": "warningAcknowledged",
+          "name": "Warning Acknowledged",
+          "config": null,
+          "liveStatus": "pending"
+        },
+        {
+          "id": "autoModMessageHeld",
+          "name": "AutoMod Message Held",
+          "config": null,
+          "liveStatus": "pending"
+        },
+        {
+          "id": "autoModMessageUpdated",
+          "name": "AutoMod Message Updated",
+          "config": null,
+          "liveStatus": "pending"
+        },
+        {
+          "id": "autoModSettingsUpdated",
+          "name": "AutoMod Settings Updated",
+          "config": null,
+          "liveStatus": "pending"
+        },
+        {
+          "id": "autoModTermsUpdated",
+          "name": "AutoMod Terms Updated",
           "config": null,
           "liveStatus": "pending"
         }
@@ -5030,7 +5117,7 @@
         },
         {
           "id": "requestOverride",
-          "name": "Request Moderation Override",
+          "name": "Override Moderation Decision",
           "config": {
             "key": null,
             "label": "Moderation override",
@@ -5068,7 +5155,7 @@
       "actions": [
         {
           "id": "discordMessage",
-          "name": "Discord Message",
+          "name": "Send Discord Message",
           "config": {
             "key": null,
             "label": "Discord message",
@@ -5116,7 +5203,7 @@
       "actions": [
         {
           "id": "post",
-          "name": "BlueSky Post",
+          "name": "Publish Bluesky Post",
           "config": {
             "key": null,
             "label": "Bluesky post",
@@ -5171,7 +5258,7 @@
       "triggers": [
         {
           "id": "donation",
-          "name": "DonorDrive Donation",
+          "name": "Donation Received",
           "config": {
             "key": null,
             "label": "DonorDrive donation",
@@ -5193,7 +5280,7 @@
         },
         {
           "id": "incentive",
-          "name": "DonorDrive Incentive",
+          "name": "Incentive Claimed",
           "config": {
             "key": null,
             "label": "DonorDrive incentive",
@@ -5210,7 +5297,7 @@
         },
         {
           "id": "milestone",
-          "name": "DonorDrive Milestone",
+          "name": "Milestone Reached",
           "config": {
             "key": null,
             "label": "DonorDrive milestone",
@@ -5235,7 +5322,7 @@
       "triggers": [
         {
           "id": "button",
-          "name": "Remote Button",
+          "name": "Remote Button Pressed",
           "config": {
             "key": null,
             "label": "Remote button",
@@ -5336,7 +5423,7 @@
         },
         {
           "id": "speakTTS",
-          "name": "Speak Text-to-Speech",
+          "name": "Speak Text (TTS)",
           "config": {
             "key": null,
             "label": "Text to Speech",
@@ -5391,7 +5478,7 @@
         },
         {
           "id": "tts",
-          "name": "Text to Speech",
+          "name": "Speak Text (TTS)",
           "config": {
             "key": null,
             "label": "Text to Speech",
@@ -5504,7 +5591,7 @@
       "actions": [
         {
           "id": "mineCmd",
-          "name": "Minecraft RCON Command",
+          "name": "Run Minecraft Command",
           "config": {
             "key": null,
             "label": "Minecraft command",
@@ -5548,7 +5635,7 @@
       "actions": [
         {
           "id": "request",
-          "name": "HTTP Request",
+          "name": "Send HTTP Request",
           "config": {
             "key": null,
             "label": "HTTP request",
@@ -5597,6 +5684,11 @@
                 "key": "body",
                 "label": "Body",
                 "type": "multilineText"
+              },
+              {
+                "key": "failOnHttpError",
+                "label": "Stop when the server reports an error",
+                "type": "boolean"
               }
             ]
           },
@@ -5607,7 +5699,7 @@
       "triggers": [
         {
           "id": "endpoint",
-          "name": "HTTP Endpoint",
+          "name": "HTTP Request Received",
           "config": {
             "key": null,
             "label": "HTTP Endpoint",
@@ -5664,7 +5756,7 @@
         },
         {
           "id": "toggleTimer",
-          "name": "Toggle Timer",
+          "name": "Start or Stop Timer",
           "config": {
             "key": null,
             "label": "Toggle timer",
@@ -5719,7 +5811,7 @@
         },
         {
           "id": "offsetTimer",
-          "name": "Offset Timer",
+          "name": "Add Time to Timer",
           "config": {
             "key": null,
             "label": "Timer",
@@ -5744,20 +5836,76 @@
         },
         {
           "id": "currentTime",
-          "name": "Current Time",
+          "name": "Get Current Time",
           "config": {
             "key": null,
             "label": "Current time",
             "type": "object"
           },
-          "result": null,
+          "result": {
+            "key": null,
+            "label": "Returns",
+            "type": "object",
+            "fields": [
+              {
+                "key": "iso",
+                "label": "ISO timestamp",
+                "type": "text"
+              },
+              {
+                "key": "epochMs",
+                "label": "Epoch milliseconds",
+                "type": "number"
+              },
+              {
+                "key": "epochSeconds",
+                "label": "Epoch seconds",
+                "type": "number"
+              },
+              {
+                "key": "year",
+                "label": "Year",
+                "type": "number"
+              },
+              {
+                "key": "month",
+                "label": "Month",
+                "type": "number"
+              },
+              {
+                "key": "day",
+                "label": "Day",
+                "type": "number"
+              },
+              {
+                "key": "hour",
+                "label": "Hour",
+                "type": "number"
+              },
+              {
+                "key": "minute",
+                "label": "Minute",
+                "type": "number"
+              },
+              {
+                "key": "second",
+                "label": "Second",
+                "type": "number"
+              },
+              {
+                "key": "weekday",
+                "label": "Weekday",
+                "type": "number"
+              }
+            ]
+          },
           "liveStatus": "pending"
         }
       ],
       "triggers": [
         {
           "id": "repeat",
-          "name": "Repeat",
+          "name": "Repeating Interval",
           "config": {
             "key": null,
             "label": "Repeat",
@@ -5780,7 +5928,7 @@
         },
         {
           "id": "timer",
-          "name": "Timer",
+          "name": "Timer Elapsed",
           "config": {
             "key": null,
             "label": "Timer trigger",
@@ -5804,7 +5952,7 @@
         },
         {
           "id": "cron",
-          "name": "Cron Schedule",
+          "name": "Scheduled Time (Cron)",
           "config": {
             "key": null,
             "label": "Cron schedule (5-field)",
@@ -5834,7 +5982,7 @@
       "actions": [
         {
           "id": "powershell",
-          "name": "PowerShell Command",
+          "name": "Run PowerShell Command",
           "config": {
             "key": null,
             "label": "",
@@ -5845,6 +5993,11 @@
                 "label": "Command",
                 "type": "multilineText",
                 "required": true
+              },
+              {
+                "key": "input",
+                "label": "Input (viewer text; read it as $env:SHOWRUNNER_INPUT)",
+                "type": "multilineText"
               },
               {
                 "key": "cwd",
@@ -5858,7 +6011,7 @@
         },
         {
           "id": "launchProcess",
-          "name": "Launch Process",
+          "name": "Launch App",
           "config": {
             "key": null,
             "label": "Launch App",
@@ -5986,7 +6139,7 @@
         },
         {
           "id": "randomQuote",
-          "name": "Random Quote",
+          "name": "Get Random Quote",
           "config": {
             "key": null,
             "label": "Quotes",
@@ -6046,7 +6199,7 @@
       "actions": [
         {
           "id": "random",
-          "name": "Random Decision",
+          "name": "Generate Random Number",
           "config": {
             "key": null,
             "label": "Random range",
@@ -6066,7 +6219,18 @@
               }
             ]
           },
-          "result": null,
+          "result": {
+            "key": null,
+            "label": "Returns",
+            "type": "object",
+            "fields": [
+              {
+                "key": "value",
+                "label": "Value",
+                "type": "number"
+              }
+            ]
+          },
           "liveStatus": "pending"
         },
         {
@@ -6175,12 +6339,28 @@
               }
             ]
           },
-          "result": null,
+          "result": {
+            "key": null,
+            "label": "Returns",
+            "type": "object",
+            "fields": [
+              {
+                "key": "value",
+                "label": "Value",
+                "type": "text"
+              },
+              {
+                "key": "variable",
+                "label": "Variable",
+                "type": "text"
+              }
+            ]
+          },
           "liveStatus": "pending"
         },
         {
           "id": "offset",
-          "name": "Offset Variable",
+          "name": "Add to Variable",
           "config": {
             "key": null,
             "label": "Variable offset",
@@ -6217,7 +6397,23 @@
               }
             ]
           },
-          "result": null,
+          "result": {
+            "key": null,
+            "label": "Returns",
+            "type": "object",
+            "fields": [
+              {
+                "key": "value",
+                "label": "Value",
+                "type": "number"
+              },
+              {
+                "key": "variable",
+                "label": "Variable",
+                "type": "text"
+              }
+            ]
+          },
           "liveStatus": "pending"
         },
         {
@@ -6241,7 +6437,23 @@
               }
             ]
           },
-          "result": null,
+          "result": {
+            "key": null,
+            "label": "Returns",
+            "type": "object",
+            "fields": [
+              {
+                "key": "value",
+                "label": "Value",
+                "type": "text"
+              },
+              {
+                "key": "variable",
+                "label": "Variable",
+                "type": "text"
+              }
+            ]
+          },
           "liveStatus": "pending"
         },
         {
@@ -6260,7 +6472,23 @@
               }
             ]
           },
-          "result": null,
+          "result": {
+            "key": null,
+            "label": "Returns",
+            "type": "object",
+            "fields": [
+              {
+                "key": "value",
+                "label": "Value",
+                "type": "text"
+              },
+              {
+                "key": "variable",
+                "label": "Variable",
+                "type": "text"
+              }
+            ]
+          },
           "liveStatus": "pending"
         },
         {
@@ -6279,7 +6507,23 @@
               }
             ]
           },
-          "result": null,
+          "result": {
+            "key": null,
+            "label": "Returns",
+            "type": "object",
+            "fields": [
+              {
+                "key": "value",
+                "label": "Value",
+                "type": "text"
+              },
+              {
+                "key": "variable",
+                "label": "Variable",
+                "type": "text"
+              }
+            ]
+          },
           "liveStatus": "pending"
         },
         {
@@ -6333,7 +6577,28 @@
               }
             ]
           },
-          "result": null,
+          "result": {
+            "key": null,
+            "label": "Returns",
+            "type": "object",
+            "fields": [
+              {
+                "key": "value",
+                "label": "Value",
+                "type": "text"
+              },
+              {
+                "key": "viewer",
+                "label": "Viewer",
+                "type": "text"
+              },
+              {
+                "key": "provider",
+                "label": "Provider",
+                "type": "text"
+              }
+            ]
+          },
           "liveStatus": "pending"
         },
         {
@@ -6382,12 +6647,38 @@
               }
             ]
           },
-          "result": null,
+          "result": {
+            "key": null,
+            "label": "Returns",
+            "type": "object",
+            "fields": [
+              {
+                "key": "value",
+                "label": "Value",
+                "type": "text"
+              },
+              {
+                "key": "found",
+                "label": "Found",
+                "type": "boolean"
+              },
+              {
+                "key": "viewer",
+                "label": "Viewer",
+                "type": "text"
+              },
+              {
+                "key": "provider",
+                "label": "Provider",
+                "type": "text"
+              }
+            ]
+          },
           "liveStatus": "pending"
         },
         {
           "id": "offsetViewerVar",
-          "name": "Offset Viewer Variable",
+          "name": "Add to Viewer Variable",
           "config": {
             "key": null,
             "label": "Viewer variable offset",
@@ -6437,7 +6728,28 @@
               }
             ]
           },
-          "result": null,
+          "result": {
+            "key": null,
+            "label": "Returns",
+            "type": "object",
+            "fields": [
+              {
+                "key": "value",
+                "label": "Value",
+                "type": "text"
+              },
+              {
+                "key": "viewer",
+                "label": "Viewer",
+                "type": "text"
+              },
+              {
+                "key": "provider",
+                "label": "Provider",
+                "type": "text"
+              }
+            ]
+          },
           "liveStatus": "pending"
         }
       ],
@@ -6519,7 +6831,7 @@
         },
         {
           "id": "alert",
-          "name": "Show Alert",
+          "name": "Show Overlay Alert",
           "config": {
             "key": null,
             "label": "Overlay alert",
@@ -6564,7 +6876,7 @@
         },
         {
           "id": "pushChatMessage",
-          "name": "Push Chat Message",
+          "name": "Show Overlay Chat Message",
           "config": {
             "key": null,
             "label": "Chat message",
@@ -6620,7 +6932,7 @@
         },
         {
           "id": "pushPaidAlert",
-          "name": "Push Paid Alert",
+          "name": "Show Overlay Paid Alert",
           "config": {
             "key": null,
             "label": "Paid alert",
@@ -6808,7 +7120,7 @@
         },
         {
           "id": "widgetVisibility",
-          "name": "Widget Visibility",
+          "name": "Show or Hide Overlay Widget",
           "config": {
             "key": null,
             "label": "Widget visibility",
@@ -6929,7 +7241,7 @@
       "triggers": [
         {
           "id": "spellHook",
-          "name": "Spellcast Spell",
+          "name": "Spell Cast by Viewer",
           "config": {
             "key": "spell",
             "label": "Spell resource",
@@ -6988,7 +7300,7 @@
         },
         {
           "id": "toggleLight",
-          "name": "Toggle Light",
+          "name": "Turn Light On or Off",
           "config": {
             "key": null,
             "label": "Toggle light",
@@ -7059,7 +7371,7 @@
         },
         {
           "id": "plug",
-          "name": "Switch Plug",
+          "name": "Turn Plug On or Off",
           "config": {
             "key": null,
             "label": "Change plug",
@@ -7161,7 +7473,7 @@
         },
         {
           "id": "setPower",
-          "name": "Set Power",
+          "name": "Turn Device On or Off",
           "config": {
             "key": null,
             "label": "Govee power",
@@ -7196,7 +7508,7 @@
         },
         {
           "id": "setColor",
-          "name": "Set Color",
+          "name": "Set Device Color",
           "config": {
             "key": null,
             "label": "Govee color",
@@ -7227,7 +7539,7 @@
         },
         {
           "id": "setBrightness",
-          "name": "Set Brightness",
+          "name": "Set Device Brightness",
           "config": {
             "key": null,
             "label": "Govee brightness",
@@ -7280,7 +7592,7 @@
         },
         {
           "id": "listScenes",
-          "name": "List Scenes",
+          "name": "List Hue Scenes",
           "config": null,
           "result": null,
           "liveStatus": "pending"
@@ -7386,7 +7698,7 @@
         },
         {
           "id": "recallScene",
-          "name": "Recall Hue Scene",
+          "name": "Set Hue Scene",
           "config": {
             "key": null,
             "label": "Hue scene",
@@ -7426,7 +7738,7 @@
         },
         {
           "id": "scene",
-          "name": "Set HUE Scene",
+          "name": "Set Hue Scene",
           "config": {
             "key": null,
             "label": "Hue scene",
@@ -7575,7 +7887,7 @@
         },
         {
           "id": "listMovies",
-          "name": "List Movies",
+          "name": "List LED Movies",
           "config": {
             "key": null,
             "label": "Twinkly device",
@@ -7594,7 +7906,7 @@
         },
         {
           "id": "setMovie",
-          "name": "Set Movie",
+          "name": "Set LED Movie",
           "config": {
             "key": null,
             "label": "Twinkly movie",
@@ -7619,7 +7931,7 @@
         },
         {
           "id": "movie",
-          "name": "Twinkly Movie",
+          "name": "Set LED Movie",
           "config": {
             "key": null,
             "label": "Twinkly movie",
@@ -7822,7 +8134,7 @@
         },
         {
           "id": "setPower",
-          "name": "Set Power",
+          "name": "Turn Light On or Off",
           "config": {
             "key": null,
             "label": "LIFX light state",
@@ -7870,7 +8182,7 @@
         },
         {
           "id": "setColor",
-          "name": "Set Color",
+          "name": "Set Light Color",
           "config": {
             "key": null,
             "label": "LIFX light state",
@@ -7974,7 +8286,7 @@
       "actions": [
         {
           "id": "login",
-          "name": "Login",
+          "name": "Log In to Wyze",
           "config": {
             "key": null,
             "label": "Wyze login",
@@ -8184,7 +8496,7 @@
       "actions": [
         {
           "id": "pressKey",
-          "name": "Simulate Keyboard",
+          "name": "Press Keyboard Key",
           "config": {
             "key": null,
             "label": "Keyboard action",
@@ -8209,7 +8521,7 @@
         },
         {
           "id": "mouseButton",
-          "name": "Simulate Mouse",
+          "name": "Click Mouse Button",
           "config": {
             "key": null,
             "label": "Mouse action",
@@ -8243,7 +8555,7 @@
       "triggers": [
         {
           "id": "keyboardShortcut",
-          "name": "Keyboard Shortcut",
+          "name": "Keyboard Shortcut Pressed",
           "config": {
             "key": null,
             "label": "Keyboard shortcut",
@@ -8277,7 +8589,7 @@
       "actions": [
         {
           "id": "nextSegment",
-          "name": "Next Segment",
+          "name": "Go to Next Segment",
           "config": {
             "key": null,
             "label": "Stream plan segment",
@@ -8288,7 +8600,7 @@
         },
         {
           "id": "prevSegment",
-          "name": "Previous Segment",
+          "name": "Go to Previous Segment",
           "config": {
             "key": null,
             "label": "Stream plan segment",
@@ -8307,10 +8619,10 @@
             "name": "QA resource",
             "activationAutomation": {
               "schemaVersion": 1,
-              "id": "883ca23fd8c4de8b220036167b92aad3",
+              "id": "4eb4d873e95fddc0dfb7814735af1617",
               "graph": {
                 "schemaVersion": 1,
-                "id": "883ca23fd8c4de8b220036167b92aad3",
+                "id": "4eb4d873e95fddc0dfb7814735af1617",
                 "spaces": {
                   "space:main": {
                     "id": "space:main",
@@ -8331,10 +8643,10 @@
             },
             "deactivationAutomation": {
               "schemaVersion": 1,
-              "id": "cedbbdfa4493b35a2cf5553e0f746af4",
+              "id": "689be1a8d6db080a30fd093342619bd9",
               "graph": {
                 "schemaVersion": 1,
-                "id": "cedbbdfa4493b35a2cf5553e0f746af4",
+                "id": "689be1a8d6db080a30fd093342619bd9",
                 "spaces": {
                   "space:main": {
                     "id": "space:main",

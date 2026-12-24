@@ -18,6 +18,8 @@
 
 ### Fixes
 - Name triggers after what happened and actions after what they do (for example Twitch `Chat Message Received` and `Send Chat Message`), replace the internal ids shown for most Twitch triggers, and offer actions that existed twice only once. Existing automations keep working.
+- Make six Twitch triggers that never ran work: `Raid Started`, `Raid Canceled`, `Raid About to Start` (with a chosen number of seconds), `Viewer Walk-On`, `Watch Streak Shared` and `First-Time Chat Message Received`. Sign in to the Twitch channel account again to allow the raid and first-time chat ones.
+- Give the Twitch raid and shoutout triggers the name and ID of the other channel, which were always empty.
 - Show the automation's name instead of its file name when saving, running and in tabs.
 - Make notifications opaque and move them to the bottom centre, where they no longer cover the graph toolbar.
 - Search a graph by node name, integration or setting value, without internal ids in the results, and list past runs by result and time.

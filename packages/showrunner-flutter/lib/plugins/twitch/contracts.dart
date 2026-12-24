@@ -549,6 +549,84 @@ final class TwitchRedemptionTriggerConfig {
   RuntimeMap toRuntime() => {if (rewardId != null) 'rewardId': rewardId};
 }
 
+/// Raid events that name the channel being raided.
+final class TwitchRaidTargetEvent {
+  const TwitchRaidTargetEvent({
+    this.targetBroadcasterId,
+    this.targetName,
+    this.viewers,
+  });
+
+  factory TwitchRaidTargetEvent.fromRuntime(RuntimeMap value) =>
+      TwitchRaidTargetEvent(
+        targetBroadcasterId: _string(value['targetBroadcasterId']),
+        targetName: _string(value['targetName']),
+        viewers: _number(value['viewers']),
+      );
+
+  final String? targetBroadcasterId;
+  final String? targetName;
+  final num? viewers;
+}
+
+final class TwitchRaidCountdownConfig {
+  const TwitchRaidCountdownConfig({this.advance = defaultAdvance});
+
+  factory TwitchRaidCountdownConfig.fromRuntime(RuntimeMap value) =>
+      TwitchRaidCountdownConfig(
+        advance: (num.tryParse('${value['advance']}') ?? defaultAdvance).clamp(
+          0,
+          90,
+        ),
+      );
+
+  static const defaultAdvance = 10;
+
+  /// Seconds before the countdown ends.
+  final num advance;
+
+  RuntimeMap toRuntime() => {'advance': advance};
+}
+
+final class TwitchWalkOnConfig {
+  const TwitchWalkOnConfig({this.viewers = const []});
+
+  factory TwitchWalkOnConfig.fromRuntime(RuntimeMap value) =>
+      TwitchWalkOnConfig(
+        viewers: [
+          if (value['viewers'] case final List viewers)
+            for (final viewer in viewers)
+              if ('${viewer ?? ''}'.trim().isNotEmpty) '$viewer'.trim(),
+        ],
+      );
+
+  /// Names or IDs; empty accepts everyone.
+  final List<String> viewers;
+
+  bool matches(TwitchViewerEvent event) =>
+      viewers.isEmpty ||
+      viewers.any((viewer) {
+        final name = viewer.replaceFirst('@', '').toLowerCase();
+        return name == event.viewerId ||
+            name == event.viewerName?.toLowerCase();
+      });
+
+  RuntimeMap toRuntime() => {'viewers': viewers};
+}
+
+final class TwitchWatchStreakConfig {
+  const TwitchWatchStreakConfig({this.minimum = 0});
+
+  factory TwitchWatchStreakConfig.fromRuntime(RuntimeMap value) =>
+      TwitchWatchStreakConfig(
+        minimum: num.tryParse('${value['minimum']}') ?? 0,
+      );
+
+  final num minimum;
+
+  RuntimeMap toRuntime() => {'minimum': minimum};
+}
+
 class TwitchViewerEvent {
   const TwitchViewerEvent({required this.viewerId, this.viewerName});
 
@@ -585,6 +663,29 @@ final class TwitchChatMessageEvent extends TwitchViewerEvent {
   final String? message;
   final String? messageId;
   final String? badges;
+}
+
+final class TwitchWatchStreakEvent extends TwitchViewerEvent {
+  const TwitchWatchStreakEvent({
+    required super.viewerId,
+    super.viewerName,
+    this.streak,
+    this.channelPoints,
+    this.message,
+  });
+
+  factory TwitchWatchStreakEvent.fromRuntime(RuntimeMap value) =>
+      TwitchWatchStreakEvent(
+        viewerId: _string(value['viewerId']) ?? '',
+        viewerName: _string(value['viewerName']),
+        streak: _number(value['streak']),
+        channelPoints: _number(value['channelPoints']),
+        message: _string(value['message']),
+      );
+
+  final num? streak;
+  final num? channelPoints;
+  final String? message;
 }
 
 final class TwitchBitsEvent extends TwitchViewerEvent {
@@ -882,6 +983,19 @@ final twitchClearViewerGroupConfigCodec = TwitchConfigCodec(
 final twitchRedemptionTriggerConfigCodec = TwitchConfigCodec(
   TwitchRedemptionTriggerConfig.fromRuntime,
   (TwitchRedemptionTriggerConfig value) => value.toRuntime(),
+);
+
+final twitchRaidCountdownConfigCodec = TwitchConfigCodec(
+  TwitchRaidCountdownConfig.fromRuntime,
+  (TwitchRaidCountdownConfig value) => value.toRuntime(),
+);
+final twitchWalkOnConfigCodec = TwitchConfigCodec(
+  TwitchWalkOnConfig.fromRuntime,
+  (TwitchWalkOnConfig value) => value.toRuntime(),
+);
+final twitchWatchStreakConfigCodec = TwitchConfigCodec(
+  TwitchWatchStreakConfig.fromRuntime,
+  (TwitchWatchStreakConfig value) => value.toRuntime(),
 );
 
 String? _string(Object? value) => value?.toString();

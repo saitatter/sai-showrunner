@@ -133,6 +133,8 @@ final class TwitchAccountAuthService {
 const _channelScopes = <String>[
   'user:read:email',
   'user:read:chat',
+  // First-time chatters are only marked on IRC chat.
+  'chat:read',
   'user:read:whispers',
   'user:write:chat',
   'moderator:manage:announcements',
@@ -152,6 +154,12 @@ const _channelScopes = <String>[
   'moderator:manage:automod_settings',
   'bits:read',
   'channel:manage:raids',
+  // Raid start and cancel events require read access to all moderation.
+  'moderator:read:blocked_terms',
+  'moderator:read:chat_settings',
+  'moderator:read:moderators',
+  'moderator:read:unban_requests',
+  'moderator:read:vips',
   'channel:manage:polls',
   'channel:manage:predictions',
   'channel:read:subscriptions',

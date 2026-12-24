@@ -1,10 +1,12 @@
 import 'dart:async';
+import 'dart:convert';
 import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:showrunner_flutter/persistence/secret_settings_store.dart';
 import 'package:showrunner_flutter/plugins/runtime/provider_event_workers.dart';
 import 'package:showrunner_flutter/plugins/runtime/provider_operation_policy.dart';
+import 'package:showrunner_flutter/plugins/twitch/first_chat_listener.dart';
 import 'package:showrunner_flutter/services/plugin_event_hub.dart';
 import 'package:showrunner_flutter/services/showrunner_data_service.dart';
 
@@ -113,6 +115,70 @@ void main() {
       await Future.wait([twitch, youtube]);
       expect(runtime.twitch, isNull);
       expect(runtime.youtube, isNull);
+    },
+  );
+
+  test(
+    'chat is read while Twitch is connected and its refusal shown',
+    () async {
+      final welcome = Completer<void>();
+      final chat = _Chat();
+      var chats = 0;
+      final runtime = ProviderEventRuntime(
+        dataService: data,
+        eventHub: hub,
+        twitchSocketFactory: (_) async => _Socket(
+          Stream.fromFuture(
+            welcome.future.then(
+              (_) => jsonEncode({
+                'payload': {
+                  'session': {'id': 'session'},
+                },
+              }),
+            ),
+          ).asyncExpand((message) async* {
+            yield message;
+            await Completer<void>().future;
+          }),
+        ),
+        twitchChatConnector: (_) async {
+          chats++;
+          return chat;
+        },
+        twitchRequestFactory:
+            ({required accessToken, required clientId, required scope}) =>
+                (method, path, query, body) async => path == '/helix/users'
+                ? {
+                    'data': [
+                      {'login': 'channel'},
+                    ],
+                  }
+                : {},
+      );
+      addTearDown(runtime.dispose);
+      final starting = runtime.startTwitch();
+      await Future<void>.delayed(const Duration(milliseconds: 20));
+      expect(chats, 0);
+      welcome.complete();
+      await starting;
+      await pumpEventQueue();
+      expect(chats, 1);
+      expect(chat.sent.last, 'JOIN #channel');
+      expect(runtime.twitchSubscriptionErrors, isEmpty);
+
+      chat.incoming.add(
+        ':tmi.twitch.tv NOTICE * :Login authentication failed\r\n',
+      );
+      await pumpEventQueue();
+      expect(
+        runtime.twitchSubscriptionErrors.single,
+        startsWith('First-time chat messages: '),
+      );
+      expect(runtime.twitchRunning, isTrue);
+      unawaited(runtime.stopTwitch());
+      await pumpEventQueue();
+      expect(runtime.twitchSubscriptionErrors, isEmpty);
+      expect(chat.incoming.isClosed, isTrue);
     },
   );
 
@@ -274,10 +340,23 @@ void main() {
   );
 }
 
+final class _Chat implements TwitchChatSocket {
+  final incoming = StreamController<dynamic>();
+  final sent = <String>[];
+  @override
+  Stream<dynamic> get messages => incoming.stream;
+  @override
+  void send(String line) => sent.add(line);
+  @override
+  Future<void> close() async => unawaited(incoming.close());
+}
+
 final class _Socket implements EventSubSocket {
+  _Socket([this.messages = const Stream.empty()]);
+
   bool closed = false;
   @override
-  Stream<dynamic> get messages => const Stream.empty();
+  final Stream<dynamic> messages;
   @override
   Future<void> close([int? code, String? reason]) async {
     closed = true;

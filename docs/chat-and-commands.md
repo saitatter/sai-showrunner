@@ -307,6 +307,15 @@ require the exact poll/prediction ID; Resolve additionally requires the winning
 outcome ID. Get results keep Helix data and pagination; lifecycle triggers
 include option IDs, votes/points and timestamps. Progress is a separate trigger.
 
+Raid Started and Raid Canceled come from `channel.moderate` and name the target
+channel. Raid About to Start runs a chosen number of seconds before the 90-second
+countdown ends, unless the raid is canceled or sent earlier. Viewer Walk-On runs
+on a viewer's first message of the stream, for everyone or for listed names; it
+starts over when the channel goes live or Twitch is reconnected. Watch Streak
+Shared reports the streak and can require a minimum. First-Time Chat Message
+Received is read from Twitch IRC chat, because EventSub does not mark a viewer's
+first message; ShowRunner uses that connection for nothing else.
+
 Pin/Unpin Chat Message use a message ID. Pin duration is optional (until stream
 ends), or 30-1800 seconds. Adding/removing VIPs and moderators uses viewer IDs;
 these actions never silently demote another role. Warn Viewer requires a reason
@@ -315,7 +324,11 @@ Warning sent/acknowledged and AutoMod held/updated/settings/terms triggers expos
 moderator IDs and details on dedicated automation events. Held text is private
 moderation data; it does not become public chat history or dock content.
 
-Reauthorize the channel account to grant `channel:manage:vips`,
+Reauthorize the channel account to grant `chat:read` for first-time chat messages
+and, for raid start/cancel, read access to blocked terms, chat settings,
+moderators, unban requests and VIPs, which `channel.moderate` requires as a set.
+Until then `Integrations > Twitch` lists both as unavailable. The same applies to
+`channel:manage:vips`,
 `channel:manage:moderators`, `moderator:manage:warnings`,
 `moderator:manage:automod` and `moderator:manage:automod_settings`.
 Polls/predictions use their existing manage scopes and Twitch account eligibility.

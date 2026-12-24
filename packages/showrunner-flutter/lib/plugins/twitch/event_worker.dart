@@ -69,6 +69,9 @@ final class TwitchEventSubWorker {
   final Duration adSchedulePollInterval;
   final Duration welcomeTimeout;
   final _seenMessages = <String>{};
+
+  /// Viewers who already wrote during this stream.
+  final _walkedOn = <String>{};
   Timer? _keepaliveTimer;
   Duration? _keepaliveTimeout;
   int _generation = 0;
@@ -377,8 +380,10 @@ final class TwitchEventSubWorker {
       if (_seenMessages.contains(messageId)) return;
     }
     final type = subscription['type']?.toString();
+    if (type == 'stream.online') _walkedOn.clear();
     final eventId = twitchDomainEventType(type, event, broadcasterId);
     if (eventId != null) {
+      if (type == 'channel.chat.message') _emitWalkOn(event);
       _emitDomainEvent(
         eventId,
         {
@@ -421,6 +426,25 @@ final class TwitchEventSubWorker {
       }
     }
   }
+
+  void _emitWalkOn(Map event) {
+    final viewer = event['chatter_user_id']?.toString() ?? '';
+    final source = event['source_broadcaster_user_id'];
+    // Messages shared from another channel's chat are not visits here.
+    if (viewer.isEmpty ||
+        (source != null && source != broadcasterId) ||
+        _walkedOn.contains(viewer)) {
+      return;
+    }
+    _emitDomainEvent('walkon', normalizeTwitchEvent('walkon', event));
+    _walkedOn.add(viewer);
+  }
+
+  /// Reports a viewer's first message ever, found by the IRC chat listener.
+  void emitFirstTimeChat(Map event) => _emitDomainEvent(
+    'firstTimeChat',
+    normalizeTwitchEvent('firstTimeChat', event),
+  );
 
   void _emitDomainEvent(
     String eventType,
