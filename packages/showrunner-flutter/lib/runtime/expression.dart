@@ -46,9 +46,24 @@ dynamic interpolateRuntimeValue(dynamic value, EvaluationContext context) {
   }
   return value.replaceAllMapped(_runtimeTemplatePattern, (match) {
     final resolved = _runtimePath(match.group(1)!.trim(), context);
-    return resolved?.toString() ?? '';
+    return runtimeText(resolved);
   });
 }
+
+/// Whole numbers without a fraction: `5` instead of `5.0`.
+num wholeNumber(num value) =>
+    value is double &&
+        value.abs() <= 9007199254740991 &&
+        value == value.truncateToDouble()
+    ? value.toInt()
+    : value;
+
+/// Text shown for a runtime value inside a message.
+String runtimeText(Object? value) => switch (value) {
+  null => '',
+  final num number => '${wholeNumber(number)}',
+  _ => '$value',
+};
 
 dynamic _runtimePath(String path, EvaluationContext context) {
   final local = _path(context.locals, path);
@@ -166,7 +181,8 @@ dynamic _binary(dynamic operator, dynamic left, dynamic right) {
       return _truthy(left) ? left : right;
     case '+':
       return left is String || right is String
-          ? '$left$right'
+          ? '${left is num ? wholeNumber(left) : left}'
+                '${right is num ? wholeNumber(right) : right}'
           : _number(left) + _number(right);
     case '-':
       return _number(left) - _number(right);
@@ -214,7 +230,7 @@ dynamic _builtin(dynamic function, List<dynamic> args) {
       return target is String &&
           target.endsWith('${args.elementAtOrNull(1) ?? ''}');
     case 'toString':
-      return target?.toString() ?? '';
+      return runtimeText(target);
     case 'toNumber':
       return _number(target);
     case 'toBoolean':
@@ -285,8 +301,7 @@ String _typeOf(dynamic value) => value == null
     : 'object';
 bool _unsafe(dynamic value) =>
     value == '__proto__' || value == 'constructor' || value == 'prototype';
-List<num> _numbers(List<dynamic> values) =>
-    values.skip(1).whereType<num>().toList();
+List<num> _numbers(List<dynamic> values) => values.whereType<num>().toList();
 
 extension<T> on List<T> {
   T? elementAtOrNull(int index) => index < length ? this[index] : null;

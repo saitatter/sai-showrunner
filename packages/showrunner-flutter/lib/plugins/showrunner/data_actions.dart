@@ -280,7 +280,7 @@ RuntimeMap _runMath(RuntimeMap config) {
   if (!result.isFinite) {
     throw const FormatException('Math result must be finite.');
   }
-  return {'value': result, 'operation': op};
+  return {'value': wholeNumber(result), 'operation': op};
 }
 
 Future<RuntimeMap> _runStringOp(RuntimeMap config) async {
