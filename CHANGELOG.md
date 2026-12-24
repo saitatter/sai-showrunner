@@ -54,6 +54,7 @@
 - Update portable copies without touching their user data, keep the Windows uninstaller and installed version entry intact, relaunch after a failed update and show why it failed.
 - Attribute quotes without an author to the viewer who triggered them.
 - Show whole numbers without a decimal point (`5` instead of `5.0`) in templates and in math, random and conversion results, and let `min` and `max` compare every value.
+- Treat `{{ }}` in values that arrive through a graph connection, such as chat messages, as plain text, so viewers can no longer read variables through an automation.
 
 ### Refactors
 - Use the standalone `material_ui` package, because Flutter 3.50 deprecates the bundled Material library.
