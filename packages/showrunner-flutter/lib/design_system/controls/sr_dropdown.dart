@@ -143,6 +143,9 @@ class _SrDropdownState<T> extends State<SrDropdown<T>> {
     ).scale((base.fontSize ?? 14) * (base.height ?? 1));
     Widget result = DefaultTextStyle(
       style: style,
+      // A field is as wide as its panel, so long entries are shortened.
+      maxLines: decoration == null ? null : 1,
+      overflow: decoration == null ? TextOverflow.clip : TextOverflow.ellipsis,
       child: SizedBox(
         height: widget.isDense
             ? math.max(lineHeight, math.max(widget.iconSize, 24))
@@ -151,7 +154,12 @@ class _SrDropdownState<T> extends State<SrDropdown<T>> {
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
           mainAxisSize: MainAxisSize.min,
           children: [
-            if (widget.isExpanded) Expanded(child: current) else current,
+            if (widget.isExpanded)
+              Expanded(child: current)
+            else if (decoration != null)
+              Flexible(child: current)
+            else
+              current,
             if (decoration == null) arrow,
           ],
         ),
