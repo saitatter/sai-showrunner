@@ -32,22 +32,29 @@ final class ExecutionTraceService {
 
   List<ExecutionTraceRunSnapshot> get snapshots => _store.snapshots;
 
+  /// Metadata of retained runs, oldest first. Prefer it over [snapshots] to
+  /// choose a run: a snapshot copies the run's whole history.
+  Iterable<ExecutionTraceRunInfo> get infos => _store.infos;
+
   List<ExecutionTraceRunSnapshot> snapshotsFor(ExecutionTraceSource source) =>
-      snapshots
-          .where((snapshot) => source.matches(snapshot.info.source))
-          .toList(growable: false);
+      _snapshotsWhere((info) => source.matches(info.source));
+
+  List<ExecutionTraceRunSnapshot> _snapshotsWhere(
+    bool Function(ExecutionTraceRunInfo info) test,
+  ) => [
+    for (final info in infos)
+      if (test(info)) snapshotFor(info.executionId)!,
+  ];
 
   ExecutionTraceRunSnapshot? snapshotFor(String executionId) =>
       _store.snapshotFor(executionId);
 
   List<ExecutionTraceRunSnapshot> activeFor(ExecutionTraceSource source) =>
-      snapshots
-          .where(
-            (snapshot) =>
-                source.matches(snapshot.info.source) &&
-                snapshot.info.status == ExecutionTraceRunStatus.running,
-          )
-          .toList(growable: false);
+      _snapshotsWhere(
+        (info) =>
+            source.matches(info.source) &&
+            info.status == ExecutionTraceRunStatus.running,
+      );
 
   ExecutionTraceSession start({
     required ExecutionTraceMode mode,

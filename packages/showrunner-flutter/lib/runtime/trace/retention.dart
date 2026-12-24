@@ -1,5 +1,4 @@
 import 'dart:collection';
-import 'dart:convert';
 import 'models.dart';
 import 'events.dart';
 import 'snapshots.dart';
@@ -26,6 +25,10 @@ final class TraceRetentionStore {
   List<ExecutionTraceRunSnapshot> get snapshots => [
     for (final run in _runs.values) run.snapshot(),
   ];
+
+  /// Metadata of retained runs, oldest first, without copying their history.
+  Iterable<ExecutionTraceRunInfo> get infos =>
+      _runs.values.map((run) => run.info);
   ExecutionTraceRunSnapshot? snapshotFor(String id) => _runs[id]?.snapshot();
   void create(ExecutionTraceRunInfo info) {
     _runs[info.executionId] = _TraceRunState(
@@ -86,7 +89,7 @@ final class _TraceRunState {
       case ExecutionRunEndedEvent():
         break;
       case ExecutionEdgeTraversedEvent(:final edge):
-        final key = jsonEncode([edge.from.key, edge.edgeId]);
+        final key = '${edge.from.key}\u0000${edge.edgeId}';
         edges[key] = ExecutionTraceEdgeSnapshot(
           edge,
           (edges[key]?.traversalCount ?? 0) + 1,

@@ -68,6 +68,7 @@
 - Forget the value of a deleted variable, which templates and triggers kept seeing, and change variables without rereading all of them.
 - Stop `Timer Elapsed` from firing for timers that ended before the profile started, for example at every app start.
 - Free the timers of waits that were cancelled instead of keeping them until they would have ended.
+- Run long automations without slowing down an open graph editor.
 
 ### Refactors
 - Use the standalone `material_ui` package, because Flutter 3.50 deprecates the bundled Material library.
