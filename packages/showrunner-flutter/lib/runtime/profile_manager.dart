@@ -88,7 +88,7 @@ final class DartProfileLifecycleManager {
     _managedIds.clear();
     _profiles.clear();
     _notifiedActive.clear();
-    _notifiedTriggers.clear();
+    _notifiedProfiles.clear();
     await release(runtime.dispose);
     if (failure != null) Error.throwWithStackTrace(failure!, failureStack!);
   }
@@ -155,7 +155,7 @@ final class DartProfileLifecycleManager {
       if (_notifiedActive.remove(profileId) == true) {
         onActivityChanged?.call(profileId, active: false, triggers: const []);
       }
-      _notifiedTriggers.remove(profileId);
+      _notifiedProfiles.remove(profileId);
     }
 
     for (final entry in _profiles.entries) {
@@ -211,13 +211,15 @@ final class DartProfileLifecycleManager {
   }
 
   void _notifyActivity(String profileId, Profile profile, bool active) {
-    final triggerSnapshot = jsonEncode(profile.triggers);
+    final notified = _notifiedProfiles[profileId];
+    _notifiedProfiles[profileId] = profile;
     if (_notifiedActive[profileId] == active &&
-        _notifiedTriggers[profileId] == triggerSnapshot) {
+        notified != null &&
+        (identical(notified, profile) ||
+            jsonEncode(notified.triggers) == jsonEncode(profile.triggers))) {
       return;
     }
     _notifiedActive[profileId] = active;
-    _notifiedTriggers[profileId] = triggerSnapshot;
     onActivityChanged?.call(
       profileId,
       active: active,
@@ -240,5 +242,5 @@ final class DartProfileLifecycleManager {
   }
 
   final Map<String, bool> _notifiedActive = {};
-  final Map<String, String> _notifiedTriggers = {};
+  final Map<String, Profile> _notifiedProfiles = {};
 }

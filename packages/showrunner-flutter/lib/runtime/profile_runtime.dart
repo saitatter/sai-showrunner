@@ -19,7 +19,9 @@ typedef _ProfileTriggerTarget = ({
   PluginId pluginId,
   TriggerId triggerId,
   JsonMap config,
-  JsonMap entry,
+  AutomationDocument automation,
+  String nodeId,
+  bool stop,
 });
 
 final class DartProfileRuntime {
@@ -63,7 +65,7 @@ final class DartProfileRuntime {
 
   final Map<String, bool> _activeProfiles = {};
   final Map<String, DartProfileSession> _managedSessions = {};
-  final Map<String, String> _boundProfiles = {};
+  final Map<String, Profile> _boundProfiles = {};
 
   /// State a profile is changing to while its automation still runs.
   final Map<String, bool> _transitions = {};
@@ -95,21 +97,27 @@ final class DartProfileRuntime {
       _managedSessions[profileId]?.isClosed == false;
 
   /// Whether the running triggers still match [profile].
-  bool isBoundTo(String profileId, Profile profile) =>
-      hasManagedSession(profileId) &&
-      _boundProfiles[profileId] == jsonEncode(profile.toJson());
-
-  bool shouldBeActive(Profile profile, {EvaluationContext? context}) {
-    final runtimeContext = _withRegistryState(context);
-    return switch (profile.activationMode) {
-      'always' || 'automation' => true,
-      'manual' => false,
-      _ => evaluateBooleanCondition(
-        profile.activationCondition,
-        runtimeContext,
-      ),
-    };
+  bool isBoundTo(String profileId, Profile profile) {
+    final bound = _boundProfiles[profileId];
+    if (!hasManagedSession(profileId) || bound == null) return false;
+    if (identical(bound, profile)) return true;
+    if (jsonEncode(bound.toJson()) != jsonEncode(profile.toJson())) {
+      return false;
+    }
+    // Equal documents read again: later checks compare the instance only.
+    _boundProfiles[profileId] = profile;
+    return true;
   }
+
+  bool shouldBeActive(Profile profile, {EvaluationContext? context}) =>
+      switch (profile.activationMode) {
+        'always' || 'automation' => true,
+        'manual' => false,
+        _ => evaluateBooleanCondition(
+          profile.activationCondition,
+          _withRegistryState(context),
+        ),
+      };
 
   Future<InvocationResult?> reconcile(
     String profileId,
@@ -363,7 +371,7 @@ final class DartProfileRuntime {
     _sessionGenerations[profileId] = generation;
     await _managedSessions.remove(profileId)?.dispose();
     if (_closed || generation != _sessionGenerations[profileId]) return;
-    _boundProfiles[profileId] = jsonEncode(profile.toJson());
+    _boundProfiles[profileId] = profile;
     _managedSessions[profileId] = watch(
       profileId,
       profile,
@@ -418,17 +426,11 @@ final class DartProfileRuntime {
     EvaluationContext? context,
     void Function(String nodeId)? onNodeEnter,
     void Function(String nodeId)? onNodeExit,
-    JsonMap? triggerEntry,
   }) async {
     if (_closed || !isActive(profileId)) return null;
     final typedPluginId = PluginId(pluginId);
     final typedTriggerId = TriggerId(triggerId);
     for (final target in _triggerTargets(profile)) {
-      if (triggerEntry != null &&
-          (target.entry['id'] != triggerEntry['id'] ||
-              target.entry['documentId'] != triggerEntry['documentId'])) {
-        continue;
-      }
       if (target.pluginId != typedPluginId ||
           target.triggerId != typedTriggerId) {
         continue;
@@ -478,6 +480,16 @@ final class DartProfileRuntime {
     final sessionContext = EvaluationContext(
       cancellationToken: session.cancellation,
     );
+    void run(_ProfileTriggerTarget target) => session.dispatch(
+      () => _runTriggerTarget(
+        profileId,
+        target,
+        {'triggerId': target.nodeId, 'profileId': profileId},
+        context: sessionContext,
+        onNodeEnter: onNodeEnter,
+        onNodeExit: onNodeExit,
+      ),
+    );
     try {
       final sharedTargets = <String, List<_ProfileTriggerTarget>>{};
       for (final target in _triggerTargets(profile)) {
@@ -487,19 +499,7 @@ final class DartProfileRuntime {
             triggerId == const TriggerId('autoRun')) {
           void listener() {
             if (!isActive(profileId)) return;
-            session.dispatch(
-              () => handleTrigger(
-                profileId,
-                profile,
-                pluginId.value,
-                triggerId.value,
-                {'triggerId': target.entry['id'], 'profileId': profileId},
-                context: sessionContext,
-                onNodeEnter: onNodeEnter,
-                onNodeExit: onNodeExit,
-                triggerEntry: target.entry,
-              ),
-            );
+            run(target);
           }
 
           registry.addListener(listener);
@@ -522,38 +522,14 @@ final class DartProfileRuntime {
           final initialValue = evaluate();
           lastValue ??= initialValue;
           if (lastValue == false && initialValue) {
-            session.dispatch(
-              () => handleTrigger(
-                profileId,
-                profile,
-                pluginId.value,
-                triggerId.value,
-                {'triggerId': target.entry['id'], 'profileId': profileId},
-                context: sessionContext,
-                onNodeEnter: onNodeEnter,
-                onNodeExit: onNodeExit,
-                triggerEntry: target.entry,
-              ),
-            );
+            if (isActive(profileId)) run(target);
             lastValue = true;
           }
           void listener() {
             if (!isActive(profileId)) return;
             final currentValue = evaluate();
             if (currentValue && lastValue != true) {
-              session.dispatch(
-                () => handleTrigger(
-                  profileId,
-                  profile,
-                  pluginId.value,
-                  triggerId.value,
-                  {'triggerId': target.entry['id'], 'profileId': profileId},
-                  context: sessionContext,
-                  onNodeEnter: onNodeEnter,
-                  onNodeExit: onNodeExit,
-                  triggerEntry: target.entry,
-                ),
-              );
+              run(target);
             }
             lastValue = currentValue;
           }
@@ -644,16 +620,9 @@ final class DartProfileRuntime {
           pluginId: PluginId(contract.$1),
           triggerId: TriggerId(contract.$2),
           config: _triggerConfig(node.data['config']),
-          entry: {
-            ...trigger,
-            'id': node.id,
-            'documentId': automation.id,
-            'plugin': contract.$1,
-            'trigger': contract.$2,
-            'config': _triggerConfig(node.data['config']),
-            'stop': node.data['stop'] == true,
-            'queue': automation.queueId,
-          },
+          automation: automation,
+          nodeId: node.id,
+          stop: node.data['stop'] == true,
         );
       }
     }
@@ -685,7 +654,7 @@ final class DartProfileRuntime {
         onNodeEnter: onNodeEnter,
         onNodeExit: onNodeExit,
       );
-      if (target.entry['stop'] == true) break;
+      if (target.stop) break;
     }
   }
 
@@ -704,18 +673,8 @@ final class DartProfileRuntime {
     void Function(String nodeId)? onNodeEnter,
     void Function(String nodeId)? onNodeExit,
   }) {
-    final rawAutomation = target.entry['automation'];
-    if (rawAutomation is! Map) {
-      throw const FormatException(
-        'Profile trigger must contain a version-1 automation document.',
-      );
-    }
-    final automation = AutomationDocument.fromJson(
-      Map<String, dynamic>.from(rawAutomation),
-    );
-    final sourceSubId = target.entry['id']?.toString();
     return _runAutomation(
-      automation,
+      target.automation,
       EvaluationContext(
         locals: Map<String, dynamic>.from(context?.locals ?? const {}),
         contextState: {
@@ -729,13 +688,12 @@ final class DartProfileRuntime {
       ),
       onNodeEnter: onNodeEnter,
       onNodeExit: onNodeExit,
-      queueId: target.entry['queue']?.toString(),
-      entryNodeId: target.entry['id']?.toString(),
+      queueId: target.automation.queueId,
+      entryNodeId: target.nodeId,
       sourceMetadata: {
         'sourceType': 'profile',
         'sourceId': profileId,
-        if (sourceSubId != null && sourceSubId.isNotEmpty)
-          'sourceSubId': sourceSubId,
+        if (target.nodeId.isNotEmpty) 'sourceSubId': target.nodeId,
       },
     );
   }
@@ -754,28 +712,28 @@ final class DartProfileRuntime {
     final parent = context.cancellationToken;
     parent?.addListener(token.cancel);
     _runTokens.add(token);
-    final execution = runZoned(
-      () =>
-          AutomationInvocationService(
-            engine: executionEngine,
-            registry: () => registry,
-            queues: queueManager,
-          ).invokeOrThrow(
-            GraphInvocation(
-              target: InvocationDocument(automation),
-              origin: InvocationOrigin.profile,
-              sourceId:
-                  sourceMetadata?['sourceId']?.toString() ?? automation.id,
-              sourceSubId: sourceMetadata?['sourceSubId']?.toString(),
-              dispatch: InvocationDispatch.documentQueue,
-              queueId: queueId,
-              entryNodeId: entryNodeId,
-              context: InvocationContext.capture(context),
-              cancellation: token,
-              onNodeEnter: onNodeEnter,
-              onNodeExit: onNodeExit,
-            ),
+    Future<InvocationResult> invoke() =>
+        AutomationInvocationService(
+          engine: executionEngine,
+          registry: () => registry,
+          queues: queueManager,
+        ).invokeOrThrow(
+          GraphInvocation(
+            target: InvocationDocument(automation),
+            origin: InvocationOrigin.profile,
+            sourceId: sourceMetadata?['sourceId']?.toString() ?? automation.id,
+            sourceSubId: sourceMetadata?['sourceSubId']?.toString(),
+            dispatch: InvocationDispatch.documentQueue,
+            queueId: queueId,
+            entryNodeId: entryNodeId,
+            context: InvocationContext.capture(context),
+            cancellation: token,
+            onNodeEnter: onNodeEnter,
+            onNodeExit: onNodeExit,
           ),
+        );
+    final execution = runZoned(
+      invoke,
       zoneValues: {_runningProfile: sourceMetadata?['sourceId']},
     );
     _executions.add(execution);

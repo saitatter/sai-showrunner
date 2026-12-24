@@ -134,9 +134,9 @@ final class DartActionQueue {
     _ensureOpen();
     final item = QueuedGraphExecution(
       id: 'queue-${_nextId++}',
-      source: Map<String, dynamic>.from(source),
-      contextState: Map<String, dynamic>.from(contextState),
-      locals: Map<String, dynamic>.from(locals),
+      source: source,
+      contextState: contextState,
+      locals: locals,
     );
     pending.add(item);
     _changes.add(item);
