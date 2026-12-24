@@ -1,3 +1,4 @@
+import 'filesystem/bounded_reads.dart';
 import 'filesystem/persistence_directory.dart';
 import 'document_revision.dart';
 import 'filesystem/typed_document_file.dart';
@@ -51,8 +52,11 @@ final class AutomationRepository implements AutomationStore {
     await location?.resolve();
     if (!await directory.exists()) return const <AutomationCatalogEntry>[];
     final entries = <AutomationCatalogEntry>[];
-    await for (final entity in directory.list()) {
-      if (entity is! File || !entity.path.endsWith('.yaml')) continue;
+    final files = [
+      await for (final entity in directory.list())
+        if (entity is File && entity.path.endsWith('.yaml')) entity,
+    ];
+    await forEachBounded(files, (entity) async {
       final fileName = entity.uri.pathSegments.last;
       try {
         entries.add(
@@ -67,7 +71,7 @@ final class AutomationRepository implements AutomationStore {
       } catch (error) {
         entries.add(AutomationCatalogEntry(fileName: fileName, error: error));
       }
-    }
+    });
     entries.sort((left, right) => left.fileName.compareTo(right.fileName));
     return entries;
   }

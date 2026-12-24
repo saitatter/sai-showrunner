@@ -7,6 +7,7 @@ import 'dart:io';
 
 import 'package:yaml/yaml.dart';
 
+import 'filesystem/bounded_reads.dart';
 import 'filesystem/file_transaction.dart';
 import 'filesystem/safe_path.dart';
 import '../services/structured_logger.dart';
@@ -87,7 +88,7 @@ class ResourceRepository {
       }
     }
     final resources = <ResourceCatalogEntry>[];
-    for (final entry in names.entries) {
+    await forEachBounded(names.entries, (entry) async {
       try {
         final resource = await load(entry.key);
         if (resource != null) {
@@ -106,9 +107,38 @@ class ResourceRepository {
           stackTrace: stackTrace,
         );
       }
-    }
+    });
     resources.sort((left, right) => left.fileName.compareTo(right.fileName));
     return resources;
+  }
+
+  /// When the stored file of [id] was last written, without reading it.
+  Future<DateTime?> modifiedAt(String id) async {
+    validateFileIdentifier(id);
+    for (final name in ['$id.json', '$id.yaml']) {
+      final stat = await FileStat.stat('${directory.path}/$name');
+      if (stat.type != FileSystemEntityType.notFound) return stat.modified;
+    }
+    return null;
+  }
+
+  /// [modifiedAt] of every stored resource.
+  Future<Map<String, DateTime>> modificationTimes() async {
+    if (!await directory.exists()) return const {};
+    final ids = {
+      await for (final entity in directory.list(followLinks: false))
+        if (entity is File)
+          if (RegExp(
+                r'^(.+)\.(json|yaml)$',
+              ).firstMatch(entity.uri.pathSegments.last)
+              case final match?)
+            match[1]!,
+    };
+    final times = <String, DateTime>{};
+    await forEachBounded(ids, (id) async {
+      if (await modifiedAt(id) case final time?) times[id] = time;
+    });
+    return times;
   }
 
   Future<ResourceData?> load(String id) async {
