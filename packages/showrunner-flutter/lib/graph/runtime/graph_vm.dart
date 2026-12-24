@@ -102,10 +102,12 @@ final class DartGraphVm {
           _activeNodeId = nodeId;
           onNodeEnter?.call(nodeId);
         }
+        // The edge belongs to the node before this one, so it is published
+        // before this node starts.
+        _publishInstructionEdge(instruction);
         if (nodeId != null && _isControlStartInstruction(instruction)) {
           _startControl(nodeId, instructionScope);
         }
-        _publishInstructionEdge(instruction);
         onStep?.call(instruction, _callStack.length);
         final advance = await _step(instruction, action);
         if (nodeId != null &&
