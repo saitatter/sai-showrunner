@@ -225,13 +225,12 @@ extension _ShowrunnerDocumentCommands on _ShowRunnerPageState {
     AutomationDocument? data,
     bool showFeedback = false,
   }) async {
-    final fileName = session.fileName;
     try {
       await _documents.saveAutomation(session, document: data);
       if (showFeedback && mounted) {
         showShowRunnerFeedback(
           context,
-          'Saved $fileName',
+          'Saved “${session.data.name}”',
           severity: ShowRunnerFeedbackSeverity.success,
         );
       }

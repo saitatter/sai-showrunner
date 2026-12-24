@@ -129,6 +129,12 @@ final class AutomationDocument {
   }
   final GraphDocument graph;
   String get id => graph.id;
+
+  /// The name given by the author; storage names are generated ids.
+  String get name => switch (metadata['name']) {
+    final String name when name.trim().isNotEmpty => name.trim(),
+    _ => 'Untitled automation',
+  };
   GraphJson get _host =>
       _object(graph.metadata[automationHostMetadata], 'showrunner metadata');
   GraphJson get settings => _object(_host['settings'], 'settings');

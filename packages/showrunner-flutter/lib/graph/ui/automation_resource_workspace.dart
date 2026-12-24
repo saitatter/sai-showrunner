@@ -71,19 +71,32 @@ class AutomationResourceWorkspace extends StatelessWidget {
                                   vertical: 10,
                                 ),
                                 child: Text(
-                                  '${session.data.metadata['name'] ?? session.fileName}${session.dirty ? ' *' : ''}',
+                                  '${session.data.name}${session.dirty ? ' *' : ''}',
                                   overflow: TextOverflow.ellipsis,
                                 ),
                               ),
                             ),
                           ),
                           IconButton(
-                            tooltip: 'Close ${session.fileName}',
+                            key: ValueKey('close-tab:${session.fileName}'),
+                            tooltip: 'Close ${session.data.name}',
                             onPressed: onClosed == null
                                 ? null
                                 : () => onClosed!(session.fileName),
-                            icon: const Icon(Icons.close, size: 16),
+                            icon: const Icon(Icons.close, size: 15),
+                            padding: EdgeInsets.zero,
+                            constraints: const BoxConstraints.tightFor(
+                              width: 22,
+                              height: 22,
+                            ),
+                            // Without this the hover fill covers the 40px
+                            // touch target instead of just the icon.
+                            style: IconButton.styleFrom(
+                              minimumSize: const Size.square(22),
+                              tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                            ),
                           ),
+                          const SizedBox(width: 9),
                         ],
                       ),
                     ),

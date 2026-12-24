@@ -69,9 +69,7 @@ class _ShowRunnerToastHostState extends State<ShowRunnerToastHost> {
       children: [
         widget.child,
         if (toast != null)
-          Positioned(
-            top: ShowRunnerSpacing.toolbarHeight + 12,
-            right: 20,
+          _ToastPosition(
             child: _ShowRunnerToastCard(toast: toast, onDismiss: dismissToast),
           ),
       ],
@@ -119,6 +117,21 @@ Duration _toastDuration(ShowRunnerFeedbackSeverity severity) =>
   ),
 };
 
+/// Bottom centre, clear of the toolbars and of the graph's minimap and status.
+class _ToastPosition extends StatelessWidget {
+  const _ToastPosition({required this.child});
+
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) => Positioned(
+    left: 20,
+    right: 20,
+    bottom: 56,
+    child: Center(heightFactor: 1, child: child),
+  );
+}
+
 class _ShowRunnerToastCard extends StatelessWidget {
   const _ShowRunnerToastCard({required this.toast, required this.onDismiss});
 
@@ -129,88 +142,71 @@ class _ShowRunnerToastCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final style = _toastStyle(toast.severity);
     final title = toast.title;
-    final toastWidth = (MediaQuery.sizeOf(context).width - 40)
-        .clamp(280.0, 480.0)
-        .toDouble();
     return Semantics(
       key: const ValueKey('showrunner-toast'),
       container: true,
       liveRegion: true,
       label: title == null ? toast.message : '$title: ${toast.message}',
-      child: Material(
-        color: Colors.transparent,
-        child: SizedBox(
-          width: toastWidth,
-          child: DecoratedBox(
-            decoration: BoxDecoration(
-              color: ShowRunnerColors.surfaceC,
-              border: Border.all(color: style.color.withValues(alpha: 0.48)),
-              borderRadius: BorderRadius.circular(5),
-              boxShadow: const [
-                BoxShadow(
-                  color: Color(0x66000000),
-                  blurRadius: 18,
-                  offset: Offset(0, 6),
+      child: ConstrainedBox(
+        constraints: const BoxConstraints(maxWidth: 480),
+        child: Material(
+          color: const Color(0xff1f2430),
+          elevation: 12,
+          shadowColor: Colors.black,
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(8),
+            side: const BorderSide(color: Color(0xff3a4157)),
+          ),
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(12, 8, 6, 8),
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Icon(style.icon, color: style.color, size: 20),
+                const SizedBox(width: 10),
+                Flexible(
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      if (title != null)
+                        Text(
+                          title,
+                          style: const TextStyle(
+                            color: Colors.white,
+                            fontWeight: FontWeight.w600,
+                          ),
+                        ),
+                      Text(
+                        toast.message,
+                        style: const TextStyle(
+                          color: ShowRunnerColors.text,
+                          height: 1.3,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+                const SizedBox(width: 6),
+                Semantics(
+                  button: true,
+                  label: 'Dismiss',
+                  child: IconButton(
+                    key: const ValueKey('showrunner-toast-dismiss'),
+                    onPressed: onDismiss,
+                    iconSize: 16,
+                    padding: EdgeInsets.zero,
+                    constraints: const BoxConstraints.tightFor(
+                      width: 28,
+                      height: 28,
+                    ),
+                    style: IconButton.styleFrom(
+                      tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                    ),
+                    icon: const Icon(Icons.close),
+                  ),
                 ),
               ],
-            ),
-            child: Container(
-              decoration: BoxDecoration(
-                border: Border(left: BorderSide(color: style.color, width: 3)),
-              ),
-              padding: const EdgeInsets.fromLTRB(14, 11, 8, 11),
-              child: Row(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Padding(
-                    padding: const EdgeInsets.only(top: 1),
-                    child: Icon(style.icon, color: style.color, size: 20),
-                  ),
-                  const SizedBox(width: 10),
-                  Expanded(
-                    child: Padding(
-                      padding: const EdgeInsets.only(top: 1),
-                      child: Column(
-                        mainAxisSize: MainAxisSize.min,
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          if (title != null)
-                            Padding(
-                              padding: const EdgeInsets.only(bottom: 2),
-                              child: Text(
-                                title,
-                                style: const TextStyle(
-                                  color: Colors.white,
-                                  fontWeight: FontWeight.w600,
-                                ),
-                              ),
-                            ),
-                          Text(
-                            toast.message,
-                            style: TextStyle(
-                              color: Colors.white.withValues(alpha: 0.92),
-                              height: 1.25,
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                  ),
-                  const SizedBox(width: 8),
-                  Semantics(
-                    button: true,
-                    label: 'Dismiss',
-                    child: IconButton(
-                      key: const ValueKey('showrunner-toast-dismiss'),
-                      onPressed: onDismiss,
-                      visualDensity: VisualDensity.compact,
-                      iconSize: 18,
-                      padding: EdgeInsets.zero,
-                      icon: const Icon(Icons.close),
-                    ),
-                  ),
-                ],
-              ),
             ),
           ),
         ),
@@ -252,9 +248,7 @@ void _showFallbackToast(
 }) {
   _fallbackToastEntry?.remove();
   final entry = OverlayEntry(
-    builder: (context) => Positioned(
-      top: ShowRunnerSpacing.toolbarHeight + 12,
-      right: 20,
+    builder: (context) => _ToastPosition(
       child: _ShowRunnerToastCard(
         toast: _ShowRunnerToast(
           message: message,

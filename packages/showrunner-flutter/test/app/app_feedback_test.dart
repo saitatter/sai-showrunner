@@ -37,6 +37,15 @@ void main() {
     await tester.pump();
 
     expect(find.text('Created Overlay'), findsOneWidget);
+    final surface = tester.widget<Material>(
+      find
+          .descendant(
+            of: find.byKey(const ValueKey('showrunner-toast')),
+            matching: find.byType(Material),
+          )
+          .first,
+    );
+    expect(surface.color!.a, 1, reason: 'content must not show through');
     expect(find.byType(MaterialBanner), findsNothing);
     expect(tester.getSize(find.byKey(contentKey)), originalSize);
   });

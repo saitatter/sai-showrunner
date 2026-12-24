@@ -17,6 +17,9 @@
 - Add `Settings > Backup & sharing`: complete project backups (including connections, groups, viewer data, quotes, variable values and counters) restored safely on the next start with replaced files kept, plus export and import of automations whose commands stay disabled until reviewed.
 
 ### Fixes
+- Show the automation's name instead of its file name when saving, running and in tabs.
+- Make notifications opaque and move them to the bottom centre, where they no longer cover the graph toolbar.
+- Limit the close highlight of automation tabs to the button itself.
 - Restyle switches with the app's violet accent and a constant-size thumb.
 - Use a compact switch in the integrations list, and organize the left sidebar into labelled sections with clearer selection, hover and expand states.
 - Make the node menu's filters list the matching nodes, and hide nodes that belong to disabled integrations.
