@@ -551,7 +551,13 @@ RuntimeMap _config(
   EvaluationContext context,
 ) {
   final config = node.data['config'];
-  final resolved = config is Map ? _cloneMap(config) : <String, dynamic>{};
+  // Only text written by the author is a template. Connected values can come
+  // from viewers, so they are added afterwards and never expanded.
+  final resolved = config is Map
+      ? Map<String, dynamic>.from(
+          interpolateRuntimeValue(_cloneMap(config), context) as Map,
+        )
+      : <String, dynamic>{};
   for (final wire in dataWires.where((wire) => wire.toNode == node.id)) {
     final source = node.projection.values.resolve(
       wire.fromNode,
@@ -560,10 +566,7 @@ RuntimeMap _config(
     );
     _setPath(resolved, wire.toPort, source);
   }
-  final interpolated = interpolateRuntimeValue(resolved, context);
-  return interpolated is Map
-      ? Map<String, dynamic>.from(interpolated)
-      : resolved;
+  return resolved;
 }
 
 RuntimeMap _subgraphInputs(

@@ -400,16 +400,17 @@ final class DartGraphVm {
 
   RuntimeMap _resolveActionConfig(RuntimeNode node) {
     final raw = node.data['config'];
+    // Only text written by the author is a template. Connected values can come
+    // from viewers, so they are added afterwards and never expanded.
     final config = raw is Map
-        ? vmCloneValue(raw) as RuntimeMap
+        ? Map<String, dynamic>.from(
+            interpolateRuntimeValue(vmCloneValue(raw), _context) as Map,
+          )
         : <String, dynamic>{};
     for (final wire in _nodeWireInputs[node.id] ?? const []) {
       vmSetPath(config, wire.toPort, _resolveWireSource(wire.source));
     }
-    final interpolated = interpolateRuntimeValue(config, _context);
-    return interpolated is Map
-        ? Map<String, dynamic>.from(interpolated)
-        : config;
+    return config;
   }
 
   void _execCall(DartGraphInstruction instruction) {
