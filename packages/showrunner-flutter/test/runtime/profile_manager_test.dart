@@ -388,6 +388,32 @@ void main() {
       expect(calls, ['bye']);
     });
 
+    test('a deleted profile stops reacting and says goodbye', () async {
+      await start(
+        triggers: [
+          eventFixture(
+            id: 'chat',
+            nodes: [
+              actionFixture('a', config: {'value': 'chat'}),
+            ],
+            next: 'a',
+          ),
+        ],
+        deactivation: automationFixture(
+          nodes: [
+            actionFixture('bye', config: {'value': 'bye'}),
+          ],
+          entryNodeId: 'bye',
+        ),
+      );
+      await File('${directory.path}/p.yaml').delete();
+      await manager.refresh();
+      events.add({});
+      await settle();
+      expect(calls, ['bye']);
+      expect(runtime.isActive('p.yaml'), isFalse);
+    });
+
     test('a deleted manual profile stops reacting', () async {
       final profile = await start(mode: 'manual');
       await runtime.setManagedActive('p.yaml', profile, active: true);

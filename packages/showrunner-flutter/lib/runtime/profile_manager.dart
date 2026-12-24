@@ -149,7 +149,20 @@ final class DartProfileLifecycleManager {
     if (_disposed) return;
     final known = {..._managedIds, ...runtime.managedProfileIds};
     for (final profileId in known.difference(_profiles.keys.toSet())) {
+      final removed = runtime.boundProfile(profileId);
       await runtime.disposeManagedSession(profileId);
+      if (removed != null && runtime.isActive(profileId)) {
+        try {
+          await runtime.deactivate(profileId, removed);
+        } on Object catch (error, stackTrace) {
+          StructuredLogger.instance.error(
+            'profiles',
+            'Removed profile "$profileId" could not be deactivated',
+            error: error,
+            stackTrace: stackTrace,
+          );
+        }
+      }
       runtime.forgetProfile(profileId);
       _managedIds.remove(profileId);
       if (_notifiedActive.remove(profileId) == true) {

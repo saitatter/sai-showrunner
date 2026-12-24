@@ -181,7 +181,7 @@ extension _ProjectCommands on _AppPageState {
       expectedRevision: DocumentRevision.of(profile.toJson()),
     );
     if (!mounted) return;
-    _updatePageState(() => _projectCatalogRevision++);
+    _onProjectCatalogChanged();
   }
 
   Future<void> _deleteProfileEntry(String fileName) async {
@@ -202,7 +202,7 @@ extension _ProjectCommands on _AppPageState {
       await profileController.reloadEntries();
     }
     if (!mounted) return;
-    _updatePageState(() => _projectCatalogRevision++);
+    _onProjectCatalogChanged();
   }
 
   Future<void> _renameResourceEntry(

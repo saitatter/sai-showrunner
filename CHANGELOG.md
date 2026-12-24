@@ -63,6 +63,7 @@
 - Say in the graph editor that triggers only work inside a profile when an automation outside one contains them.
 - Keep the app responsive while a stream is live: state changes no longer reread every profile, and queued runs share the values they start with instead of copying them.
 - Stop `Any State Changed` and condition triggers from starting themselves again when their automation changes a variable or state, which never ended.
+- Stop a profile deleted from the sidebar, which kept running until the next restart, and run its `On Deactivate` automation. Changes made to a profile from the sidebar apply at once.
 
 ### Refactors
 - Use the standalone `material_ui` package, because Flutter 3.50 deprecates the bundled Material library.
