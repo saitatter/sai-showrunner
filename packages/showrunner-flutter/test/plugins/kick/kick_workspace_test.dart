@@ -74,16 +74,17 @@ void main() {
         ),
       ),
     );
-    for (
-      var attempt = 0;
-      attempt < 50 && !tester.any(find.byType(PluginDetailsView));
-      attempt++
-    ) {
-      await tester.runAsync(
-        () => Future<void>.delayed(const Duration(milliseconds: 10)),
-      );
-      await tester.pump();
+    // Real file access can be slow while the whole suite runs in parallel.
+    Future<void> waitFor(Finder finder) async {
+      for (var attempt = 0; attempt < 500 && !tester.any(finder); attempt++) {
+        await tester.runAsync(
+          () => Future<void>.delayed(const Duration(milliseconds: 10)),
+        );
+        await tester.pump();
+      }
     }
+
+    await waitFor(find.byType(PluginDetailsView));
     expect(find.byType(PluginDetailsView), findsOneWidget);
     expect(find.text('Connect Kick').hitTestable(), findsOneWidget);
     expect(find.text('Start listener').hitTestable(), findsOneWidget);
@@ -93,9 +94,8 @@ void main() {
         find.widgetWithText(FilledButton, 'Connect Kick'),
       );
       button.onPressed!();
-      await Future<void>.delayed(const Duration(milliseconds: 30));
     });
-    await tester.pump();
+    await waitFor(find.textContaining('Kick operation failed.'));
     expect(find.textContaining('Kick operation failed.'), findsOneWidget);
     expect(tester.takeException(), isNull);
     expect(
