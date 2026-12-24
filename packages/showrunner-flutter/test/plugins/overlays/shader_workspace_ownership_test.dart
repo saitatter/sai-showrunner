@@ -5,7 +5,8 @@ import 'package:sai_nodes/sai_nodes.dart' show NodeEditor;
 import 'package:showrunner_flutter/plugins/overlays/shader_graph/editor.dart';
 import 'package:showrunner_flutter/plugins/overlays/shader_graph/model.dart';
 import 'package:showrunner_flutter/plugins/overlays/shader_graph/shader_node_definitions.dart';
-import 'shader_editor_workflow_test.dart' show open, click, controller;
+import 'shader_editor_workflow_test.dart'
+    show open, click, controller, nodeChoice, nodeSearch;
 
 void main() {
   testWidgets(
@@ -20,30 +21,21 @@ void main() {
       addTearDown(() => debugOnRebuildDirtyWidget = previous);
       await open(tester);
       final baseline = builds;
-      await tester.enterText(
-        find.widgetWithText(TextField, 'Search shader nodes'),
-        'Float',
-      );
+      await tester.enterText(nodeSearch(), 'Float');
       await tester.pump();
       expect(builds, baseline);
       await click(tester, 'Toggle node palette');
       await click(tester, 'Toggle node palette');
       expect(
         tester
-                .widget<TextField>(
-                  find.widgetWithText(TextField, 'Search shader nodes'),
-                )
-                .controller
-                ?.text ??
-            tester
-                .widget<EditableText>(
-                  find.descendant(
-                    of: find.widgetWithText(TextField, 'Search shader nodes'),
-                    matching: find.byType(EditableText),
-                  ),
-                )
-                .controller
-                .text,
+            .widget<EditableText>(
+              find.descendant(
+                of: nodeSearch(),
+                matching: find.byType(EditableText),
+              ),
+            )
+            .controller
+            .text,
         'Float',
       );
       await tester.pumpWidget(const SizedBox.shrink());
@@ -54,7 +46,8 @@ void main() {
     (tester) async {
       await open(tester);
       final before = controller(tester).activeSpace!.nodes.length;
-      await click(tester, 'Add shader node');
+      await tester.tap(find.byKey(const ValueKey('graph-add-node')));
+      await tester.pumpAndSettle();
       tester
           .widget<IconButton>(
             find.byWidgetPredicate(
@@ -64,17 +57,9 @@ void main() {
           )
           .onPressed!();
       await tester.pump();
-      await tester.enterText(
-        find.widgetWithText(TextField, 'Search shader nodes').last,
-        'Float Parameter',
-      );
+      await tester.enterText(nodeSearch().last, 'Float Parameter');
       await tester.pump();
-      await tester.tap(
-        find.descendant(
-          of: find.byType(AlertDialog),
-          matching: find.widgetWithText(ListTile, 'Float Parameter'),
-        ),
-      );
+      await tester.tap(nodeChoice('uniform_float').last);
       await tester.pumpAndSettle();
       expect(controller(tester).activeSpace!.nodes.length, before);
       await tester.pumpWidget(const SizedBox.shrink());

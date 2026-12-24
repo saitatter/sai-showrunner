@@ -3,25 +3,23 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:sai_nodes_core/sai_nodes_core.dart';
 import '../../design_system/tokens/tokens.dart';
-import '../controller/automation_editor_controller.dart';
-import 'automation_node_labels.dart';
-import 'automation_node_style.dart';
+import 'graph_editor_adapter.dart';
 
-/// Finds a node by what the canvas shows: its name, integration and values.
+/// Finds a node by what the canvas shows: its name, origin and values.
 /// Returns the ids of its space and of the node itself.
-Future<(String, String)?> showAutomationNodeSearch(
+Future<(String, String)?> showGraphNodeSearch(
   BuildContext context,
-  AutomationEditorController editor,
+  GraphEditorAdapter adapter,
 ) => showDialog<(String, String)>(
   context: context,
-  builder: (context) => _NodeSearchDialog(editor: editor),
+  builder: (context) => _NodeSearchDialog(adapter: adapter),
 );
 
 final class _Entry {
-  _Entry(AutomationEditorController editor, this.space, this.node)
-    : title = editor.nodeTitle(space, node),
-      origin = editor.nodeOrigin(node.type),
-      spaceName = editor.spaceName(space.id),
+  _Entry(GraphEditorAdapter adapter, this.space, this.node)
+    : title = adapter.nodeTitle(space, node),
+      origin = adapter.nodeOrigin(node.type),
+      spaceName = adapter.spaceName(space.id),
       values = _texts(node.data['config'] ?? node.data).toList();
   final GraphSpace space;
   final GraphNode node;
@@ -55,8 +53,8 @@ final class _Entry {
 }
 
 class _NodeSearchDialog extends StatefulWidget {
-  const _NodeSearchDialog({required this.editor});
-  final AutomationEditorController editor;
+  const _NodeSearchDialog({required this.adapter});
+  final GraphEditorAdapter adapter;
   @override
   State<_NodeSearchDialog> createState() => _NodeSearchDialogState();
 }
@@ -65,8 +63,9 @@ class _NodeSearchDialogState extends State<_NodeSearchDialog> {
   static const _rowHeight = 52.0;
   final _scroll = ScrollController();
   late final List<_Entry> _entries = [
-    for (final space in widget.editor.document.graph.spaces.values)
-      for (final node in space.nodes.values) _Entry(widget.editor, space, node),
+    for (final space in widget.adapter.graph.document.spaces.values)
+      for (final node in space.nodes.values)
+        _Entry(widget.adapter, space, node),
   ];
   late List<(_Entry, String?)> _matches = _find('');
   int _highlighted = 0;
@@ -186,11 +185,7 @@ class _NodeSearchDialogState extends State<_NodeSearchDialog> {
         minVerticalPadding: 0,
         minTileHeight: _rowHeight,
         titleAlignment: ListTileTitleAlignment.center,
-        leading: automationNodeIcon(
-          entry.node.type,
-          color: AutomationNodeGroup.of(entry.node.type).color,
-          size: 26,
-        ),
+        leading: widget.adapter.nodeIcon(entry.node.type, size: 26),
         title: Text(
           entry.title,
           maxLines: 1,
@@ -204,7 +199,7 @@ class _NodeSearchDialogState extends State<_NodeSearchDialog> {
           style: muted,
         ),
         // Where a node lives only matters when there is more than one place.
-        trailing: widget.editor.document.graph.spaces.length < 2
+        trailing: widget.adapter.graph.document.spaces.length < 2
             ? null
             : ConstrainedBox(
                 constraints: const BoxConstraints(maxWidth: 140),

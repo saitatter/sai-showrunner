@@ -4,6 +4,7 @@ import 'package:sai_nodes_core/sai_nodes_core.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
+import 'package:showrunner_flutter/graph/editor/graph_node_menu.dart';
 import 'package:showrunner_flutter/plugins/overlays/shader_graph/compiler.dart';
 import 'package:showrunner_flutter/plugins/overlays/shader_graph/editor.dart';
 import 'package:showrunner_flutter/plugins/overlays/shader_graph/model.dart';
@@ -302,7 +303,14 @@ void main() {
     );
     await tester.pump();
     expect(find.text('Shader Graph'), findsOneWidget);
-    expect(find.text('Input'), findsOneWidget);
-    expect(find.text('Output'), findsAtLeastNWidgets(1));
+    for (final category in ['Input', 'Output']) {
+      expect(
+        find.descendant(
+          of: find.byType(GraphNodeList),
+          matching: find.text(category),
+        ),
+        findsOneWidget,
+      );
+    }
   });
 }

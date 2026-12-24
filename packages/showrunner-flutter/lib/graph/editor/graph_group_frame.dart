@@ -4,8 +4,8 @@ import '../controller/graph_groups.dart';
 
 /// Canvas look of a node group. The title bar is the 28 px drag handle of the
 /// underlying frame.
-class AutomationGroupFrame extends StatelessWidget {
-  const AutomationGroupFrame({
+class GraphGroupFrame extends StatelessWidget {
+  const GraphGroupFrame({
     super.key,
     required this.group,
     required this.selected,

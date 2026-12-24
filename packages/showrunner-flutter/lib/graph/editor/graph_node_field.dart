@@ -6,8 +6,8 @@ import '../../design_system/tokens/tokens.dart';
 
 /// One-line field editor on a node card. Drafts that do not parse stay local
 /// and are marked, matching the inspector's rule for document history.
-class AutomationNodeField extends StatefulWidget {
-  const AutomationNodeField({
+class GraphNodeField extends StatefulWidget {
+  const GraphNodeField({
     super.key,
     required this.field,
     required this.value,
@@ -18,10 +18,10 @@ class AutomationNodeField extends StatefulWidget {
   final ValueChanged<Object?> onChanged;
 
   @override
-  State<AutomationNodeField> createState() => _AutomationNodeFieldState();
+  State<GraphNodeField> createState() => _GraphNodeFieldState();
 }
 
-class _AutomationNodeFieldState extends State<AutomationNodeField> {
+class _GraphNodeFieldState extends State<GraphNodeField> {
   late final _text = TextEditingController(text: _encode(widget.value));
   final _focus = FocusNode();
   bool _invalid = false;
@@ -33,7 +33,7 @@ class _AutomationNodeFieldState extends State<AutomationNodeField> {
   };
 
   @override
-  void didUpdateWidget(AutomationNodeField old) {
+  void didUpdateWidget(GraphNodeField old) {
     super.didUpdateWidget(old);
     if (!_focus.hasFocus && old.value != widget.value) {
       _text.text = _encode(widget.value);

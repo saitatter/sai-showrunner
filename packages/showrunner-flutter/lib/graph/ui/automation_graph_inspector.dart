@@ -1,150 +1,72 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:sai_nodes_core/sai_nodes_core.dart';
 import '../../components/data_inputs/resource_schema.dart';
-import '../../design_system/controls/controls.dart';
 import '../../design_system/tokens/tokens.dart';
 import '../../persistence/document_revision.dart';
 import '../../runtime/execution_trace.dart';
 import '../controller/automation_editor_controller.dart';
-import '../controller/graph_groups.dart';
-import '../definitions/showrunner_node_catalog.dart';
 import '../domain/automation_document.dart';
+import '../editor/graph_inspector.dart';
+import '../editor/graph_inspector_card.dart';
+import '../editor/graph_value_input.dart';
+import '../editor/graph_workspace_commands.dart';
 import '../execution/showrunner_execution_visual_adapter.dart';
 import 'automation_execution_path.dart';
+import 'automation_graph_adapter.dart';
 import 'automation_graph_schema_input.dart';
-import 'automation_inspector_card.dart';
-import 'automation_node_labels.dart';
-import 'automation_node_style.dart';
 import 'automation_parameter_dialog.dart';
-import 'graph_value_input.dart';
 
-/// Context panel for the canvas selection: a title naming what is selected,
-/// then one card per concern.
+/// What the shared inspector shows for automations.
 class AutomationGraphInspector extends StatelessWidget {
   const AutomationGraphInspector({
     super.key,
-    required this.editor,
-    required this.onError,
-    required this.onFocusNode,
-    required this.onGroup,
-    required this.onFitGroup,
+    required this.adapter,
+    required this.workspace,
     required this.onClose,
     this.execution,
     this.resourceOptionsLoader,
     this.onRunNode,
   });
-  final AutomationEditorController editor;
-  final ValueChanged<Object> onError;
-  final void Function(String spaceId, String nodeId) onFocusNode;
-  final VoidCallback onGroup;
-  final ValueChanged<String> onFitGroup;
+  final AutomationGraphAdapter adapter;
+  final GraphWorkspaceCommands workspace;
   final VoidCallback onClose;
   final ShowrunnerExecutionVisualAdapter? execution;
   final ResourceOptionsLoader? resourceOptionsLoader;
   final Future<void> Function(String nodeId)? onRunNode;
 
+  AutomationEditorController get editor => adapter.editor;
   GraphController get graph => editor.graph;
 
   @override
   Widget build(BuildContext context) {
-    final space = graph.activeSpace;
-    final selection = graph.selection;
-    final node = space?.nodes[selection.nodes.firstOrNull];
-    final group = space?.frames[selection.frames.firstOrNull];
-    final connection = space?.connections[selection.connections.firstOrNull];
     final signature = editor.activeSubgraph;
-    final (eyebrow, title, cards) = switch (null) {
-      _ when space != null && selection.nodes.length > 1 => (
-        'Selection',
-        '${selection.nodes.length} nodes',
-        [_selectionCard()],
-      ),
-      _ when space != null && node != null => (
-        AutomationNodeGroup.of(node.type) == AutomationNodeGroup.flow
-            ? 'Node'
-            : AutomationNodeGroup.of(node.type).label,
-        editor.nodeTitle(space, node),
-        _nodeCards(space, node),
-      ),
-      _ when group != null => (
-        'Node group',
-        group.title.isEmpty ? 'Untitled group' : group.title,
-        [_groupCard(group)],
-      ),
-      _ when space != null && connection != null => (
-        'Connection',
-        connection.kind == GraphConnectionKind.control ? 'Flow' : 'Value',
-        [_connectionCard(space, connection)],
-      ),
-      _ => (
-        signature == null ? 'Automation' : 'Subgraph',
-        'Select a node',
-        [
-          const Padding(
-            padding: EdgeInsets.only(top: 6),
-            child: Text(
-              'Click a node to edit it. Right-click the canvas to add nodes, '
-              'groups and comments.',
-              style: TextStyle(color: ShowRunnerColors.textMuted, height: 1.4),
-            ),
+    return GraphInspector(
+      adapter: adapter,
+      workspace: workspace,
+      onClose: onClose,
+      documentLabel: signature == null ? 'Automation' : 'Subgraph',
+      documentCards: [
+        signature == null
+            ? _automationCard()
+            : _subgraphCard(context, signature),
+      ],
+      nodeCards: _nodeCards,
+      trailingCards: [
+        _subgraphsCard(),
+        if (execution case final execution?)
+          AutomationExecutionPath(
+            execution: execution,
+            labelOf: (step) {
+              final space = graph.document.spaces[_spaceOf(step)];
+              final node = space?.nodes[step.nodeId];
+              return space == null || node == null
+                  ? step.nodeId
+                  : adapter.nodeTitle(space, node);
+            },
+            onSelect: (step) =>
+                workspace.focusNode(_spaceOf(step), step.nodeId),
           ),
-          if (signature == null)
-            _automationCard()
-          else
-            _subgraphCard(context, signature),
-        ],
-      ),
-    };
-    final issues = graph.resolution.diagnostics;
-    return Material(
-      color: ShowRunnerColors.panel,
-      shape: const Border(
-        left: BorderSide(color: ShowRunnerColors.panelBorder),
-      ),
-      child: ListView(
-        padding: const EdgeInsets.all(14),
-        children: [
-          _Header(
-            eyebrow: eyebrow,
-            title: title,
-            color: node == null || selection.nodes.length > 1
-                ? ShowRunnerColors.primary
-                : AutomationNodeGroup.of(node.type).color,
-            onClose: onClose,
-          ),
-          ...cards,
-          if (issues.isNotEmpty)
-            AutomationInspectorCard(
-              title: 'Graph Health',
-              icon: Icons.warning_amber,
-              iconColor: const Color(0xffffc46b),
-              trailing: '${issues.length}',
-              children: [
-                for (final issue in issues.take(20))
-                  _LinkRow(
-                    title: issue.message,
-                    maxLines: 3,
-                    onTap: issue.spaceId == null
-                        ? null
-                        : () => onFocusNode(issue.spaceId!, issue.entityId),
-                  ),
-              ],
-            ),
-          _subgraphsCard(),
-          if (execution case final execution?)
-            AutomationExecutionPath(
-              execution: execution,
-              labelOf: (step) {
-                final space = graph.document.spaces[_spaceOf(step)];
-                final node = space?.nodes[step.nodeId];
-                return space == null || node == null
-                    ? step.nodeId
-                    : editor.nodeTitle(space, node);
-              },
-              onSelect: (step) => onFocusNode(_spaceOf(step), step.nodeId),
-            ),
-        ],
-      ),
+      ],
     );
   }
 
@@ -153,228 +75,54 @@ class AutomationGraphInspector extends StatelessWidget {
     SubgraphScope(:final id) => 'space:subgraph:$id',
   };
 
-  List<Widget> _nodeCards(GraphSpace space, GraphNode node) {
-    final structure = graph.resolution.structures[space.id]?[node.id];
-    final plugin = automationNodePlugin(node.type);
-    final fields = structure?.fields ?? const <ResolvedField>[];
-    return [
-      AutomationInspectorCard(
-        key: ValueKey('${node.id}/details'),
-        title: 'Details',
-        icon: Icons.info_outline,
-        children: [
-          GraphValueInput(
-            key: ValueKey('${node.id}/title'),
-            field: ResolvedField(
-              id: 'title',
-              label: 'Title',
-              kind: GraphFieldKind.string,
-            ),
-            value: space.nodePresentations[node.id]?.title,
-            onChanged: (value) => graph.execute(
-              SetNodeTitleCommand(space.id, node.id, value as String),
-              label: 'Rename node',
-              coalesceKey: (node.id, 'title'),
-            ),
-          ),
-          const SizedBox(height: 12),
-          AutomationInspectorFact('Type', editor.nodeTypeName(space, node)),
-          AutomationInspectorFact(
-            'Source',
-            AutomationNodeCategory.of(node.type)?.label ??
-                (plugin == null
-                    ? 'Unknown'
-                    : editor.definitions.plugins.findPlugin(plugin)?.name ??
-                          plugin),
-          ),
-          AutomationInspectorFact('ID', node.id),
-          Wrap(
-            spacing: 8,
-            runSpacing: 8,
-            children: [
-              AutomationInspectorButton(
-                label: 'Set as entry node',
-                icon: Icons.flag_outlined,
-                onPressed: () {
-                  try {
-                    editor.setEntry(node.id);
-                  } catch (error) {
-                    onError(error);
-                  }
-                },
-              ),
-              if (onRunNode != null)
-                AutomationInspectorButton(
-                  label: 'Run from this node',
-                  icon: Icons.play_arrow,
-                  onPressed: () => onRunNode!(node.id),
-                ),
-            ],
-          ),
-        ],
-      ),
-      AutomationInspectorCard(
-        key: ValueKey('${node.id}/configure'),
-        title: 'Configure',
-        icon: Icons.tune,
-        children: [
-          if (structure == null)
-            const Text(
-              'Definition unavailable. Node data and connections are preserved.',
-            )
-          else if (fields.isEmpty)
-            const Text(
-              'This node has no settings.',
-              style: TextStyle(color: ShowRunnerColors.textMuted),
-            ),
-          for (final (index, field) in fields.indexed) ...[
-            if (index > 0) const SizedBox(height: 14),
-            _field(node, field),
-          ],
-        ],
-      ),
-    ];
-  }
-
-  Widget _selectionCard() => AutomationInspectorCard(
-    title: 'Selected nodes',
-    icon: Icons.select_all,
-    children: [
-      Wrap(
-        spacing: 8,
-        runSpacing: 8,
-        children: [
-          AutomationInspectorButton(
-            label: 'Group',
-            icon: Icons.select_all,
-            onPressed: onGroup,
-          ),
-          AutomationInspectorButton(
-            label: 'Delete',
-            icon: Icons.delete_outline,
-            onPressed: graph.deleteSelection,
-          ),
-        ],
-      ),
-    ],
-  );
-
-  Widget _connectionCard(GraphSpace space, GraphConnection connection) {
-    String end(PortRef ref) {
-      final node = space.nodes[ref.nodeId];
-      final port = graph.resolution.structures[space.id]?[ref.nodeId]?.port(
-        ref.portId,
-      );
-      return '${node == null ? ref.nodeId : editor.nodeTitle(space, node)}'
-          ' · ${port?.label ?? ref.portId}';
-    }
-
-    return AutomationInspectorCard(
-      key: ValueKey('${connection.id}/connection'),
-      title: 'Details',
-      icon: Icons.polyline_outlined,
-      children: [
-        AutomationInspectorFact('From', end(connection.from)),
-        AutomationInspectorFact('To', end(connection.to)),
-        Align(
-          alignment: Alignment.centerLeft,
-          child: AutomationInspectorButton(
-            label: 'Delete connection',
-            icon: Icons.link_off,
-            onPressed: graph.deleteSelection,
-          ),
-        ),
+  List<Widget> _nodeCards(GraphSpace space, GraphNode node) => [
+    GraphNodeDetailsCard(
+      adapter: adapter,
+      space: space,
+      node: node,
+      facts: [
+        ('Source', adapter.nodeOwner(node.type) ?? 'Unknown'),
+        ('ID', node.id),
       ],
-    );
-  }
-
-  Widget _groupCard(GraphFrame group) {
-    final nodes = group.memberNodeIds.length;
-    return AutomationInspectorCard(
-      key: ValueKey('${group.id}/group'),
-      title: 'Group',
-      icon: Icons.select_all,
-      trailing: '$nodes ${nodes == 1 ? 'node' : 'nodes'}',
-      children: [
-        GraphValueInput(
-          key: ValueKey('${group.id}/title'),
-          field: ResolvedField(
-            id: 'title',
-            label: 'Name',
-            kind: GraphFieldKind.string,
+      actions: [
+        GraphInspectorButton(
+          label: 'Set as entry node',
+          icon: Icons.flag_outlined,
+          onPressed: () {
+            try {
+              editor.setEntry(node.id);
+            } catch (error) {
+              workspace.showError(error);
+            }
+          },
+        ),
+        if (onRunNode != null)
+          GraphInspectorButton(
+            label: 'Run from this node',
+            icon: Icons.play_arrow,
+            onPressed: () => onRunNode!(node.id),
           ),
-          value: group.title,
-          onChanged: (value) => editor.updateGroup(
-            group.id,
-            (group) => group.copyWith(title: value as String),
-            label: 'Rename group',
-          ),
-        ),
-        const SizedBox(height: 14),
-        const Text(
-          'Color',
-          style: TextStyle(color: ShowRunnerColors.textMuted, fontSize: 12),
-        ),
-        const SizedBox(height: 8),
-        Wrap(
-          spacing: 8,
-          runSpacing: 8,
-          children: [
-            for (final (name, color) in groupColors)
-              _Swatch(
-                name: name,
-                color: Color(color),
-                selected: groupColor(group) == color,
-                onTap: () => editor.setGroupColor(group.id, color),
-              ),
-          ],
-        ),
-        const SizedBox(height: 14),
-        Row(
-          children: [
-            const Expanded(child: Text('Resize to fit its nodes')),
-            SrCompactSwitch(
-              label: 'Resize to fit its nodes',
-              value: group.autoFit,
-              onChanged: (value) => editor.updateGroup(
-                group.id,
-                (group) => group.copyWith(autoFit: value),
-              ),
-            ),
-          ],
-        ),
-        const SizedBox(height: 14),
-        const Text(
-          'Drag nodes into the group to add them, or out to remove them.',
-          style: TextStyle(color: ShowRunnerColors.textMuted, fontSize: 12.5),
-        ),
-        const SizedBox(height: 12),
-        Wrap(
-          spacing: 8,
-          runSpacing: 8,
-          children: [
-            AutomationInspectorButton(
-              label: 'Fit now',
-              icon: Icons.fit_screen_outlined,
-              onPressed: nodes == 0 ? null : () => onFitGroup(group.id),
-            ),
-            AutomationInspectorButton(
-              label: 'Ungroup',
-              icon: Icons.deselect,
-              onPressed: () => editor.removeGroup(group.id),
-            ),
-            AutomationInspectorButton(
-              label: 'Delete with nodes',
-              icon: Icons.delete_outline,
-              onPressed: () => editor.removeGroup(group.id, withNodes: true),
-            ),
-          ],
-        ),
       ],
-    );
-  }
+    ),
+    GraphNodeSettingsCard(
+      adapter: adapter,
+      space: space,
+      node: node,
+      fieldBuilder: (field, value, onChanged) =>
+          switch (editor.definitions.schemaForField(node.type, field)) {
+            final schema? => AutomationGraphSchemaInput(
+              key: ValueKey('${node.id}/${field.id}'),
+              schema: schema,
+              value: value,
+              onChanged: onChanged,
+              loader: resourceOptionsLoader,
+            ),
+            null => null,
+          },
+    ),
+  ];
 
-  Widget _automationCard() => AutomationInspectorCard(
+  Widget _automationCard() => GraphInspectorCard(
     title: 'Automation',
     icon: Icons.settings_outlined,
     children: [
@@ -405,7 +153,7 @@ class AutomationGraphInspector extends StatelessWidget {
   );
 
   Widget _subgraphCard(BuildContext context, AutomationSubgraph signature) =>
-      AutomationInspectorCard(
+      GraphInspectorCard(
         key: ValueKey('${signature.id}/signature'),
         title: 'Signature',
         icon: Icons.account_tree_outlined,
@@ -436,7 +184,7 @@ class AutomationGraphInspector extends StatelessWidget {
               Row(
                 children: [
                   Expanded(
-                    child: _LinkRow(
+                    child: GraphInspectorLink(
                       title: parameter.name,
                       subtitle: parameter.type,
                       onTap: () => _addParameter(
@@ -459,7 +207,7 @@ class AutomationGraphInspector extends StatelessWidget {
             const SizedBox(height: 6),
             Align(
               alignment: Alignment.centerLeft,
-              child: AutomationInspectorButton(
+              child: GraphInspectorButton(
                 onPressed: () => _addParameter(context, signature, output),
                 icon: Icons.add,
                 label: output ? 'Add output' : 'Add parameter',
@@ -469,7 +217,7 @@ class AutomationGraphInspector extends StatelessWidget {
           const SizedBox(height: 14),
           Align(
             alignment: Alignment.centerLeft,
-            child: AutomationInspectorButton(
+            child: GraphInspectorButton(
               onPressed: () => editor.deleteSubgraph(signature.id),
               icon: Icons.delete_outline,
               label: 'Delete subgraph',
@@ -482,14 +230,14 @@ class AutomationGraphInspector extends StatelessWidget {
     final signatures = editor.document.subgraphs.values.toList();
     String count(int value, String noun) =>
         '$value ${value == 1 ? noun : '${noun}s'}';
-    return AutomationInspectorCard(
+    return GraphInspectorCard(
       key: const ValueKey('subgraphs'),
       title: 'Subgraphs',
       icon: Icons.account_tree_outlined,
       trailing: signatures.isEmpty ? null : '${signatures.length}',
       children: [
         for (final signature in signatures)
-          _LinkRow(
+          GraphInspectorLink(
             title: signature.name,
             subtitle: [
               count(signature.parameters.length, 'parameter'),
@@ -503,7 +251,7 @@ class AutomationGraphInspector extends StatelessWidget {
             onTap: () => graph.setActiveSpace(signature.spaceId),
           ),
         if (graph.activeSpaceId != mainAutomationSpace)
-          _LinkRow(
+          GraphInspectorLink(
             title: 'Back to the main graph',
             onTap: () => graph.setActiveSpace(mainAutomationSpace),
           ),
@@ -515,7 +263,7 @@ class AutomationGraphInspector extends StatelessWidget {
         const SizedBox(height: 10),
         Align(
           alignment: Alignment.centerLeft,
-          child: AutomationInspectorButton(
+          child: GraphInspectorButton(
             label: 'Create subgraph',
             icon: Icons.add,
             onPressed: editor.createSubgraph,
@@ -523,29 +271,6 @@ class AutomationGraphInspector extends StatelessWidget {
         ),
       ],
     );
-  }
-
-  Widget _field(GraphNode node, ResolvedField field) {
-    Object? value = node.data;
-    for (final key in field.dataPath) {
-      value = value is Map ? value[key] : null;
-    }
-    final schema = editor.definitions.schemaForField(node.type, field);
-    void changed(Object? value) => editor.updateField(node.id, field, value);
-    return schema != null
-        ? AutomationGraphSchemaInput(
-            key: ValueKey('${node.id}/${field.id}'),
-            schema: schema,
-            value: value,
-            onChanged: changed,
-            loader: resourceOptionsLoader,
-          )
-        : GraphValueInput(
-            key: ValueKey('${node.id}/${field.id}'),
-            field: field,
-            value: value,
-            onChanged: changed,
-          );
   }
 
   void _removeParameter(AutomationSubgraph signature, String id, bool output) =>
@@ -580,7 +305,9 @@ class AutomationGraphInspector extends StatelessWidget {
     if (current == null ||
         DocumentRevision.of(current.toJson()) !=
             DocumentRevision.of(signature.toJson())) {
-      onError(StateError('Subgraph changed while editing its parameter.'));
+      workspace.showError(
+        StateError('Subgraph changed while editing its parameter.'),
+      );
       return;
     }
     try {
@@ -603,153 +330,7 @@ class AutomationGraphInspector extends StatelessWidget {
         ),
       );
     } catch (error) {
-      onError(error);
+      workspace.showError(error);
     }
   }
-}
-
-class _Header extends StatelessWidget {
-  const _Header({
-    required this.eyebrow,
-    required this.title,
-    required this.color,
-    required this.onClose,
-  });
-  final String eyebrow;
-  final String title;
-  final Color color;
-  final VoidCallback onClose;
-
-  @override
-  Widget build(BuildContext context) => Row(
-    crossAxisAlignment: CrossAxisAlignment.start,
-    children: [
-      Expanded(
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text(
-              eyebrow.toUpperCase(),
-              style: TextStyle(
-                color: color,
-                fontSize: 11.5,
-                fontWeight: FontWeight.w700,
-              ),
-            ),
-            const SizedBox(height: 3),
-            Text(
-              title,
-              maxLines: 2,
-              overflow: TextOverflow.ellipsis,
-              style: const TextStyle(
-                color: Colors.white,
-                fontSize: 17,
-                fontWeight: FontWeight.w700,
-              ),
-            ),
-          ],
-        ),
-      ),
-      const SizedBox(width: 8),
-      IconButton(
-        tooltip: 'Close inspector',
-        onPressed: onClose,
-        icon: const Icon(Icons.close, size: 17),
-        constraints: const BoxConstraints.tightFor(width: 32, height: 32),
-        padding: EdgeInsets.zero,
-      ),
-    ],
-  );
-}
-
-class _LinkRow extends StatelessWidget {
-  const _LinkRow({
-    required this.title,
-    required this.onTap,
-    this.subtitle,
-    this.maxLines = 1,
-    this.selected = false,
-  });
-  final String title;
-  final String? subtitle;
-  final int maxLines;
-  final bool selected;
-  final VoidCallback? onTap;
-
-  @override
-  Widget build(BuildContext context) => Material(
-    color: selected ? ShowRunnerColors.accentSoft : Colors.transparent,
-    borderRadius: BorderRadius.circular(4),
-    clipBehavior: Clip.antiAlias,
-    child: InkWell(
-      onTap: onTap,
-      child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 6),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            Text(
-              title,
-              maxLines: maxLines,
-              overflow: TextOverflow.ellipsis,
-              style: const TextStyle(fontSize: 13),
-            ),
-            if (subtitle case final subtitle?)
-              Text(
-                subtitle,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: const TextStyle(
-                  color: ShowRunnerColors.textMuted,
-                  fontSize: 12,
-                ),
-              ),
-          ],
-        ),
-      ),
-    ),
-  );
-}
-
-class _Swatch extends StatelessWidget {
-  const _Swatch({
-    required this.name,
-    required this.color,
-    required this.selected,
-    required this.onTap,
-  });
-  final String name;
-  final Color color;
-  final bool selected;
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) => Tooltip(
-    message: name,
-    child: Semantics(
-      button: true,
-      selected: selected,
-      child: Material(
-        color: color,
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(5),
-          side: BorderSide(
-            color: selected ? Colors.white : Colors.transparent,
-            width: 2,
-          ),
-        ),
-        clipBehavior: Clip.antiAlias,
-        child: InkWell(
-          mouseCursor: SystemMouseCursors.click,
-          onTap: onTap,
-          child: SizedBox.square(
-            dimension: 26,
-            child: selected
-                ? const Icon(Icons.check, size: 16, color: Color(0xff14161c))
-                : null,
-          ),
-        ),
-      ),
-    ),
-  );
 }

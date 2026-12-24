@@ -8,7 +8,7 @@ import 'package:showrunner_flutter/graph/controller/automation_editor_controller
 import 'package:showrunner_flutter/graph/controller/graph_groups.dart';
 import 'package:showrunner_flutter/graph/domain/automation_document.dart';
 import 'package:showrunner_flutter/graph/ui/automation_graph_workspace.dart';
-import 'package:showrunner_flutter/graph/ui/automation_group_frame.dart';
+import 'package:showrunner_flutter/graph/editor/graph_group_frame.dart';
 
 void main() {
   late AutomationEditorController editor;
@@ -59,7 +59,7 @@ void main() {
     expect(groupColor(group()), 0xfff472b6);
     expect(
       find.descendant(
-        of: find.byType(AutomationGroupFrame),
+        of: find.byType(GraphGroupFrame),
         matching: find.text('2 nodes'),
       ),
       findsOneWidget,

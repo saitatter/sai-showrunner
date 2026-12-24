@@ -1,85 +1,69 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:sai_nodes/sai_nodes.dart' show ConnectionRouting;
 import '../../design_system/tokens/tokens.dart';
-import '../controller/automation_editor_controller.dart';
 import '../controller/graph_arrange.dart';
-import '../domain/automation_document.dart';
-import '../../design_system/controls/controls.dart';
+import 'graph_workspace_commands.dart';
 
-class AutomationGraphToolbar extends StatelessWidget {
-  const AutomationGraphToolbar({
+/// Commands every graph editor offers, with room for the host's own.
+class GraphToolbar extends StatelessWidget {
+  const GraphToolbar({
     super.key,
-    required this.editor,
-    required this.snapping,
-    required this.routing,
-    required this.inspector,
-    required this.running,
-    required this.onAdd,
-    required this.onFit,
-    required this.onZoom,
-    required this.onResetZoom,
-    required this.onFind,
-    required this.onArrange,
-    required this.onGroup,
-    required this.onToggleSnapping,
-    required this.onRoutingChanged,
-    required this.onToggleInspector,
-    this.onRun,
+    required this.workspace,
+    this.title,
+    this.start = const [],
+    this.tools = const [],
+    this.end = const [],
   });
-  final AutomationEditorController editor;
-  final bool snapping, inspector, running;
-  final ConnectionRouting routing;
-  final VoidCallback onAdd,
-      onGroup,
-      onFit,
-      onResetZoom,
-      onFind,
-      onToggleSnapping,
-      onToggleInspector;
-  final ValueChanged<double> onZoom;
-  final ValueChanged<GraphArrangement> onArrange;
-  final ValueChanged<ConnectionRouting> onRoutingChanged;
-  final VoidCallback? onRun;
+  final GraphWorkspaceCommands workspace;
+  final String? title;
+
+  /// Host controls after `Add node`, after the shared tools, and at the right.
+  final List<Widget> start, tools, end;
 
   @override
   Widget build(BuildContext context) {
-    final graph = editor.graph;
+    final graph = workspace.graph;
     final selected = graph.selection.nodes.length;
     final left = [
+      if (title case final title?)
+        Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 6),
+          child: Text(
+            title,
+            style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w700),
+          ),
+        ),
       FilledButton.icon(
         key: const ValueKey('graph-add-node'),
-        onPressed: onAdd,
-        style: FilledButton.styleFrom(
-          minimumSize: const Size(0, 34),
-          padding: const EdgeInsets.symmetric(horizontal: 12),
-          tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-        ),
+        onPressed: workspace.addNode,
+        style: graphToolbarButtonStyle,
         icon: const Icon(Icons.add, size: 18),
         label: const Text('Add node'),
       ),
-      _ToolGroup([
-        _ToolButton(
+      ...start,
+      GraphToolGroup([
+        GraphToolButton(
           tooltip: 'Undo',
           icon: Icons.undo,
           onPressed: graph.canUndo ? graph.undo : null,
         ),
-        _ToolButton(
+        GraphToolButton(
           tooltip: 'Redo',
           icon: Icons.redo,
           onPressed: graph.canRedo ? graph.redo : null,
         ),
       ]),
-      _ToolGroup([
-        _ToolButton(
+      GraphToolGroup([
+        GraphToolButton(
           tooltip: 'Zoom out',
           icon: Icons.remove,
-          onPressed: () => onZoom(1 / 1.2),
+          onPressed: () => workspace.zoom(1 / 1.2),
         ),
         Tooltip(
           message: 'Reset zoom to 100%',
           child: InkWell(
             mouseCursor: SystemMouseCursors.click,
-            onTap: onResetZoom,
+            onTap: workspace.resetZoom,
             child: SizedBox(
               width: 46,
               height: 32,
@@ -94,35 +78,35 @@ class AutomationGraphToolbar extends StatelessWidget {
             ),
           ),
         ),
-        _ToolButton(
+        GraphToolButton(
           tooltip: 'Zoom in',
           icon: Icons.add,
-          onPressed: () => onZoom(1.2),
+          onPressed: () => workspace.zoom(1.2),
         ),
-        _ToolButton(
+        GraphToolButton(
           tooltip: 'Fit graph',
           icon: Icons.fit_screen_outlined,
-          onPressed: onFit,
+          onPressed: workspace.fitGraph,
         ),
       ]),
-      _ToolGroup([
-        _ToolButton(
+      GraphToolGroup([
+        GraphToolButton(
           tooltip: 'Snap to grid',
           icon: Icons.grid_4x4,
-          selected: snapping,
-          onPressed: onToggleSnapping,
+          selected: workspace.snapping,
+          onPressed: workspace.toggleSnapping,
         ),
-        _ToolButton(
+        GraphToolButton(
           tooltip: selected == 0
               ? 'Add a node group'
               : 'Group selected nodes (Ctrl+G)',
           icon: Icons.select_all,
-          onPressed: onGroup,
+          onPressed: workspace.group,
         ),
-        _ToolMenu<GraphArrangement>(
+        GraphToolMenu<GraphArrangement>(
           tooltip: 'Arrange nodes',
           icon: Icons.auto_awesome_mosaic_outlined,
-          onSelected: onArrange,
+          onSelected: workspace.arrange,
           items: [
             for (final (value, label, needed) in const [
               (GraphArrangement.tidy, 'Tidy up the graph', 0),
@@ -138,10 +122,10 @@ class AutomationGraphToolbar extends StatelessWidget {
               ),
           ],
         ),
-        _ToolMenu<ConnectionRouting>(
+        GraphToolMenu<ConnectionRouting>(
           tooltip: 'Connection style',
           icon: Icons.polyline_outlined,
-          onSelected: onRoutingChanged,
+          onSelected: workspace.setRouting,
           items: [
             for (final (value, label) in const [
               (ConnectionRouting.bezier, 'Curved'),
@@ -155,7 +139,7 @@ class AutomationGraphToolbar extends StatelessWidget {
                   children: [
                     SizedBox(
                       width: 24,
-                      child: value == routing
+                      child: value == workspace.routing
                           ? const Icon(
                               Icons.check,
                               size: 16,
@@ -170,84 +154,23 @@ class AutomationGraphToolbar extends StatelessWidget {
           ],
         ),
       ]),
-      _ToolGroup([
-        Padding(
-          padding: const EdgeInsets.only(left: 10, right: 4),
-          child: SrDropdown<String>(
-            key: const ValueKey('graph-space'),
-            value: graph.activeSpaceId,
-            isDense: true,
-            iconSize: 18,
-            underline: const SizedBox.shrink(),
-            style: const TextStyle(
-              color: Color(0xffe4e8f2),
-              fontFamily: ShowRunnerTypography.uiFontFamily,
-              fontSize: 13,
-            ),
-            items: [
-              const DropdownMenuItem(
-                value: mainAutomationSpace,
-                child: Text('Main graph'),
-              ),
-              for (final signature in editor.document.subgraphs.values)
-                DropdownMenuItem(
-                  value: signature.spaceId,
-                  child: ConstrainedBox(
-                    constraints: const BoxConstraints(maxWidth: 160),
-                    child: Tooltip(
-                      message: signature.name,
-                      child: Text(
-                        signature.name,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                      ),
-                    ),
-                  ),
-                ),
-            ],
-            onChanged: (value) {
-              if (value != null) graph.setActiveSpace(value);
-            },
-          ),
-        ),
-        _ToolButton(
-          tooltip: 'New subgraph',
-          icon: Icons.account_tree_outlined,
-          onPressed: () => editor.createSubgraph(),
-        ),
-      ]),
+      ...tools,
     ];
     final right = [
-      _ToolGroup([
-        _ToolButton(
+      GraphToolGroup([
+        GraphToolButton(
           tooltip: 'Find in graph',
           icon: Icons.search,
-          onPressed: onFind,
+          onPressed: workspace.findNode,
         ),
-        _ToolButton(
+        GraphToolButton(
           tooltip: 'Inspector',
           icon: Icons.tune,
-          selected: inspector,
-          onPressed: onToggleInspector,
+          selected: workspace.inspectorOpen,
+          onPressed: workspace.toggleInspector,
         ),
       ]),
-      TextButton.icon(
-        onPressed:
-            onRun != null && !running && graph.resolution.diagnostics.isEmpty
-            ? onRun
-            : null,
-        style: TextButton.styleFrom(
-          minimumSize: const Size(0, 34),
-          padding: const EdgeInsets.symmetric(horizontal: 12),
-          tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-          foregroundColor: const Color(0xff8fe39b),
-        ),
-        icon: Icon(
-          running ? Icons.hourglass_empty : Icons.play_arrow,
-          size: 18,
-        ),
-        label: const Text('Run'),
-      ),
+      ...end,
     ];
     return Material(
       color: ShowRunnerColors.panel,
@@ -256,27 +179,51 @@ class AutomationGraphToolbar extends StatelessWidget {
       ),
       child: Padding(
         padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 7),
-        child: Row(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Expanded(
-              child: Wrap(
-                crossAxisAlignment: WrapCrossAlignment.center,
-                spacing: 8,
-                runSpacing: 7,
-                children: left,
-              ),
-            ),
-            for (final tool in right) ...[const SizedBox(width: 8), tool],
-          ],
+        child: LayoutBuilder(
+          builder: (context, constraints) {
+            Widget wrap(List<Widget> children) => Wrap(
+              crossAxisAlignment: WrapCrossAlignment.center,
+              spacing: 8,
+              runSpacing: 7,
+              children: children,
+            );
+            // Too narrow for two sides: everything flows in one block.
+            if (constraints.maxWidth <
+                MediaQuery.textScalerOf(context).scale(760)) {
+              return Align(
+                alignment: Alignment.centerLeft,
+                child: wrap([...left, ...right]),
+              );
+            }
+            return Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Expanded(child: wrap(left)),
+                for (final tool in right) ...[const SizedBox(width: 8), tool],
+              ],
+            );
+          },
         ),
       ),
     );
   }
 }
 
-class _ToolGroup extends StatelessWidget {
-  const _ToolGroup(this.children);
+/// Size of the text buttons that sit next to the tool groups.
+const graphToolbarButtonStyle = ButtonStyle(
+  minimumSize: WidgetStatePropertyAll(Size(0, 34)),
+  padding: WidgetStatePropertyAll(EdgeInsets.symmetric(horizontal: 12)),
+  tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+);
+
+const graphToolbarTextStyle = TextStyle(
+  color: Color(0xffe4e8f2),
+  fontFamily: ShowRunnerTypography.uiFontFamily,
+  fontSize: 13,
+);
+
+class GraphToolGroup extends StatelessWidget {
+  const GraphToolGroup(this.children, {super.key});
   final List<Widget> children;
 
   @override
@@ -294,8 +241,9 @@ class _ToolGroup extends StatelessWidget {
   );
 }
 
-class _ToolButton extends StatelessWidget {
-  const _ToolButton({
+class GraphToolButton extends StatelessWidget {
+  const GraphToolButton({
+    super.key,
     required this.tooltip,
     required this.icon,
     required this.onPressed,
@@ -323,8 +271,9 @@ class _ToolButton extends StatelessWidget {
   );
 }
 
-class _ToolMenu<T> extends StatelessWidget {
-  const _ToolMenu({
+class GraphToolMenu<T> extends StatelessWidget {
+  const GraphToolMenu({
+    super.key,
     required this.tooltip,
     required this.icon,
     required this.items,
