@@ -66,6 +66,31 @@ void main() {
     }
   });
 
+  test('a timer that ended before the profile started stays quiet', () async {
+    final plugin = createTimePlugin();
+    Future<Object?> run(String id, RuntimeMap config) => plugin.actions
+        .firstWhere((action) => action.actionId.value == id)
+        .invokeFromRuntime(config, EvaluationContext());
+    await run('setTimer', {'timer': 'earlier', 'duration': 0.05});
+    await run('toggleTimer', {'timer': 'earlier', 'on': true});
+    await Future<void>.delayed(const Duration(milliseconds: 100));
+
+    final events = <RuntimeMap>[];
+    final subscription = _listen('timer', {
+      'timer': 'earlier',
+      'offset': 0,
+    }).listen(events.add);
+    addTearDown(subscription.cancel);
+    await Future<void>.delayed(const Duration(milliseconds: 50));
+    expect(events, isEmpty);
+
+    await run('toggleTimer', {'timer': 'earlier', 'on': false});
+    await run('setTimer', {'timer': 'earlier', 'duration': 0.05});
+    await run('toggleTimer', {'timer': 'earlier', 'on': true});
+    await Future<void>.delayed(const Duration(milliseconds: 200));
+    expect(events, hasLength(1));
+  });
+
   test('cron weekday ranges may end on Sunday as 7', () {
     expect(CronSchedule.parse('0 0 * * 5-7').daysOfWeek, {5, 6, 0});
     expect(CronSchedule.parse('0 0 * * 7').daysOfWeek, {0});
