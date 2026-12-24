@@ -762,7 +762,7 @@ Future<DartActionQueue?> _resolveQueue(
 Future<RuntimeMap> _convertNumberToString(
   ShowRunnerNumberValueConfig config,
   EvaluationContext context,
-) async => {'value': '${config.value}'};
+) async => {'value': runtimeText(config.value)};
 
 Future<RuntimeMap> _convertBooleanToString(
   ShowRunnerBooleanValueConfig config,

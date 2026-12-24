@@ -53,6 +53,7 @@
 - Make `File > Exit`, `Install and Restart` and update rollback actually exit instead of hiding to the tray, and cancel the pending update when the restart is cancelled.
 - Update portable copies without touching their user data, keep the Windows uninstaller and installed version entry intact, relaunch after a failed update and show why it failed.
 - Attribute quotes without an author to the viewer who triggered them.
+- Show whole numbers without a decimal point (`5` instead of `5.0`) in templates and in math, random and conversion results, and let `min` and `max` compare every value.
 
 ### Refactors
 - Use the standalone `material_ui` package, because Flutter 3.50 deprecates the bundled Material library.

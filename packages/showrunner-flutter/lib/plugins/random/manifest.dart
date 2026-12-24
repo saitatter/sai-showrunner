@@ -155,7 +155,7 @@ Future<RuntimeMap> _random(
   final minVal = config.min.toDouble();
   final maxVal = config.max.toDouble();
   final value = minVal + _randomGenerator.nextDouble() * (maxVal - minVal);
-  return {'value': value};
+  return {'value': wholeNumber(value)};
 }
 
 Future<RuntimeMap> _spinWheel(
