@@ -148,7 +148,7 @@ scenarios:
     plugin: "chatCommands"
     action: "delete"
     config: {"commandId":""}
-  - name: "Heart Rate: Connect Preferred Device"
+  - name: "Heart Rate: Connect Heart Rate Device"
     enabled: false
     plugin: "heartrate"
     action: "connectPreferredDevice"
@@ -173,47 +173,47 @@ scenarios:
     plugin: "heartrate"
     action: "resetStatistics"
     config: {}
-  - name: "ShowRunner: Convert Boolean To String"
+  - name: "ShowRunner: Convert Boolean to Text"
     enabled: false
     plugin: "ShowRunner"
     action: "convertBooleanToString"
     config: {"value":false}
-  - name: "ShowRunner: Convert String To Number"
+  - name: "ShowRunner: Convert Text to Number"
     enabled: false
     plugin: "ShowRunner"
     action: "convertStringToNumber"
     config: {"value":""}
-  - name: "ShowRunner: Convert Boolean To Number"
+  - name: "ShowRunner: Convert Boolean to Number"
     enabled: false
     plugin: "ShowRunner"
     action: "convertBooleanToNumber"
     config: {"value":false}
-  - name: "ShowRunner: Convert Number To Boolean"
+  - name: "ShowRunner: Convert Number to Boolean"
     enabled: false
     plugin: "ShowRunner"
     action: "convertNumberToBoolean"
     config: {"value":0}
-  - name: "ShowRunner: Convert String To Boolean"
+  - name: "ShowRunner: Convert Text to Boolean"
     enabled: false
     plugin: "ShowRunner"
     action: "convertStringToBoolean"
     config: {"value":""}
-  - name: "ShowRunner: Convert Object To JSON String"
+  - name: "ShowRunner: Convert Object to JSON"
     enabled: false
     plugin: "ShowRunner"
     action: "convertObjectToJsonString"
     config: {"value":{}}
-  - name: "ShowRunner: Convert Array To JSON String"
+  - name: "ShowRunner: Convert List to JSON"
     enabled: false
     plugin: "ShowRunner"
     action: "convertArrayToJsonString"
     config: {"value":[]}
-  - name: "ShowRunner: Convert JSON String To Object"
+  - name: "ShowRunner: Convert JSON to Object"
     enabled: false
     plugin: "ShowRunner"
     action: "convertJsonStringToObject"
     config: {"value":""}
-  - name: "ShowRunner: Convert JSON String To Array"
+  - name: "ShowRunner: Convert JSON to List"
     enabled: false
     plugin: "ShowRunner"
     action: "convertJsonStringToArray"
@@ -228,7 +228,7 @@ scenarios:
     plugin: "ShowRunner"
     action: "completeQueueItem"
     config: {}
-  - name: "ShowRunner: Cancel Queue Item"
+  - name: "ShowRunner: Skip Current Queue Item"
     enabled: false
     plugin: "ShowRunner"
     action: "cancelQueueItem"
@@ -238,22 +238,22 @@ scenarios:
     plugin: "ShowRunner"
     action: "clearQueue"
     config: {"queue":""}
-  - name: "ShowRunner: Queue Skip"
+  - name: "ShowRunner: Skip Current Queue Item"
     enabled: false
     plugin: "ShowRunner"
     action: "skip"
     config: {"queue":""}
-  - name: "ShowRunner: Pause Queue"
+  - name: "ShowRunner: Pause or Resume Queue"
     enabled: false
     plugin: "ShowRunner"
     action: "pause"
     config: {"queue":"","paused":"toggle"}
-  - name: "ShowRunner: Profile Activation"
+  - name: "ShowRunner: Activate or Deactivate Profile"
     enabled: false
     plugin: "ShowRunner"
     action: "profileActivation"
     config: {"profile":"","activation":"true"}
-  - name: "ShowRunner: Toggle Profile Activation"
+  - name: "ShowRunner: Toggle Profile"
     enabled: false
     plugin: "ShowRunner"
     action: "toggleProfileActivation"
@@ -268,7 +268,7 @@ scenarios:
     plugin: "ShowRunner"
     action: "math"
     config: {"operation":"add","a":0,"b":0}
-  - name: "ShowRunner: String Operation"
+  - name: "ShowRunner: Text Operation"
     enabled: false
     plugin: "ShowRunner"
     action: "stringOp"
@@ -283,7 +283,7 @@ scenarios:
     plugin: "obs"
     action: "scene"
     config: {"scene":""}
-  - name: "OBS Studio: Previous Scene"
+  - name: "OBS Studio: Return to Previous Scene"
     enabled: false
     plugin: "obs"
     action: "prevScene"
@@ -303,32 +303,32 @@ scenarios:
     plugin: "obs"
     action: "setPreviewScene"
     config: {"scene":""}
-  - name: "OBS Studio: Hotkey"
+  - name: "OBS Studio: Trigger OBS Hotkey"
     enabled: false
     plugin: "obs"
     action: "hotkey"
     config: {"hotkey":""}
-  - name: "OBS Studio: Stream Start/Stop"
+  - name: "OBS Studio: Start or Stop Stream"
     enabled: false
     plugin: "obs"
     action: "streamStartStop"
     config: {"streaming":true}
-  - name: "OBS Studio: Recording Start/Stop"
+  - name: "OBS Studio: Start or Stop Recording"
     enabled: false
     plugin: "obs"
     action: "recordingStartStop"
     config: {"recording":true}
-  - name: "OBS Studio: Pause/Resume Recording"
+  - name: "OBS Studio: Pause or Resume Recording"
     enabled: false
     plugin: "obs"
     action: "pauseResumeRecord"
     config: {"paused":true}
-  - name: "OBS Studio: Virtual Cam Start/Stop"
+  - name: "OBS Studio: Start or Stop Virtual Camera"
     enabled: false
     plugin: "obs"
     action: "virtualCamStartStop"
     config: {"virtualCam":true}
-  - name: "OBS Studio: Replay Buffer Start/Stop"
+  - name: "OBS Studio: Start or Stop Replay Buffer"
     enabled: false
     plugin: "obs"
     action: "replayBufferStartStop"
@@ -338,42 +338,42 @@ scenarios:
     plugin: "obs"
     action: "replaySave"
     config: {}
-  - name: "OBS Studio: Toggle Studio Mode"
+  - name: "OBS Studio: Turn Studio Mode On or Off"
     enabled: false
     plugin: "obs"
     action: "toggleStudioMode"
     config: {"studioMode":true}
-  - name: "OBS Studio: Trigger Studio Mode Transition"
+  - name: "OBS Studio: Transition Preview to Program"
     enabled: false
     plugin: "obs"
     action: "triggerStudioModeTransition"
     config: {}
-  - name: "OBS Studio: Mute Source"
+  - name: "OBS Studio: Mute or Unmute Source"
     enabled: false
     plugin: "obs"
     action: "mute"
     config: {"source":"","muted":true}
-  - name: "OBS Studio: Change Volume"
+  - name: "OBS Studio: Set Source Volume"
     enabled: false
     plugin: "obs"
     action: "changeVolume"
     config: {"source":"","volume":100}
-  - name: "OBS Studio: Source Visibility"
+  - name: "OBS Studio: Show or Hide Source"
     enabled: false
     plugin: "obs"
     action: "source"
     config: {"scene":"","source":0,"enabled":true}
-  - name: "OBS Studio: Get Input Settings"
+  - name: "OBS Studio: Get Source Settings"
     enabled: false
     plugin: "obs"
     action: "getInputSettings"
     config: {"sourceName":""}
-  - name: "OBS Studio: Set Input Settings"
+  - name: "OBS Studio: Set Source Settings"
     enabled: false
     plugin: "obs"
     action: "setInputSettings"
     config: {"sourceName":"","inputSettings":{}}
-  - name: "OBS Studio: Filter Visibility"
+  - name: "OBS Studio: Turn Filter On or Off"
     enabled: false
     plugin: "obs"
     action: "filter"
@@ -383,17 +383,17 @@ scenarios:
     plugin: "obs"
     action: "text"
     config: {"sourceName":"","text":""}
-  - name: "OBS Studio: Media Controls"
+  - name: "OBS Studio: Control Media Source"
     enabled: false
     plugin: "obs"
     action: "mediaAction"
     config: {"source":"","action":"Play"}
-  - name: "OBS Studio: Play Media"
+  - name: "OBS Studio: Play Media Source"
     enabled: false
     plugin: "obs"
     action: "playMedia"
     config: {"scene":"","source":0}
-  - name: "OBS Studio: Chapter Marker"
+  - name: "OBS Studio: Add Recording Chapter"
     enabled: false
     plugin: "obs"
     action: "chapterMarker"
@@ -408,27 +408,27 @@ scenarios:
     plugin: "obs"
     action: "browserRefresh"
     config: {"source":""}
-  - name: "OBS Studio: Refresh Browser"
+  - name: "OBS Studio: Refresh Browser Source"
     enabled: false
     plugin: "obs"
     action: "refreshBrowser"
     config: {"sourceName":""}
-  - name: "OBS Studio: Set Browser URL"
+  - name: "OBS Studio: Set Browser Source URL"
     enabled: false
     plugin: "obs"
     action: "setBrowserURL"
     config: {"sourceName":"","url":""}
-  - name: "OBS Studio: Set Image Source"
+  - name: "OBS Studio: Set Image Source File"
     enabled: false
     plugin: "obs"
     action: "setImage"
     config: {"sourceName":"","image":""}
-  - name: "OBS Studio: Screenshot Source"
+  - name: "OBS Studio: Save Source Screenshot"
     enabled: false
     plugin: "obs"
     action: "screenshot"
     config: {"directory":"","filename":"screenshot.png"}
-  - name: "OBS Studio: Source Transform"
+  - name: "OBS Studio: Set Source Transform"
     enabled: false
     plugin: "obs"
     action: "transform"
@@ -438,32 +438,32 @@ scenarios:
     plugin: "aitum"
     action: "verticalScene"
     config: {"scene":""}
-  - name: "Aitum: Vertical Stream Start/Stop"
+  - name: "Aitum: Start or Stop Vertical Stream"
     enabled: false
     plugin: "aitum"
     action: "verticalStreamStartStop"
     config: {"streaming":"true"}
-  - name: "Aitum: Vertical Recording Start/Stop"
+  - name: "Aitum: Start or Stop Vertical Recording"
     enabled: false
     plugin: "aitum"
     action: "verticalRecordingStartStop"
     config: {"streaming":"true"}
-  - name: "Aitum: Vertical Backtrack Start/Stop"
+  - name: "Aitum: Start or Stop Vertical Backtrack"
     enabled: false
     plugin: "aitum"
     action: "verticalBacktrackStartStop"
     config: {"streaming":"true"}
-  - name: "Aitum: Save Backtrack"
+  - name: "Aitum: Save Vertical Backtrack"
     enabled: false
     plugin: "aitum"
     action: "saveBacktrack"
     config: {}
-  - name: "Aitum: Vertical Chapter Marker"
+  - name: "Aitum: Add Vertical Recording Chapter"
     enabled: false
     plugin: "aitum"
     action: "verticalChapterMarker"
     config: {}
-  - name: "Advanced Scene Switcher: Advanced Scene Switcher Message"
+  - name: "Advanced Scene Switcher: Send Advanced Scene Switcher Message"
     enabled: false
     plugin: "advss"
     action: "AdvSSMessage"
@@ -478,17 +478,17 @@ scenarios:
     plugin: "youtube"
     action: "deleteMessage"
     config: {"messageId":""}
-  - name: "YouTube: Ban User from Chat"
+  - name: "YouTube: Ban Viewer"
     enabled: false
     plugin: "youtube"
     action: "banUser"
     config: {"channelId":"","banDurationSeconds":0}
-  - name: "YouTube: Unban User from Chat"
+  - name: "YouTube: Unban Viewer"
     enabled: false
     plugin: "youtube"
     action: "removeBan"
     config: {"banId":""}
-  - name: "YouTube: Timeout User in Chat"
+  - name: "YouTube: Time Out Viewer"
     enabled: false
     plugin: "youtube"
     action: "timeoutUser"
@@ -498,7 +498,7 @@ scenarios:
     plugin: "youtube"
     action: "updateBroadcast"
     config: {"broadcastId":"","title":""}
-  - name: "YouTube: Transition Broadcast State"
+  - name: "YouTube: Change Broadcast Status"
     enabled: false
     plugin: "youtube"
     action: "transitionBroadcast"
@@ -513,17 +513,17 @@ scenarios:
     plugin: "kick"
     action: "deleteMessage"
     config: {"messageId":""}
-  - name: "Kick: Ban User"
+  - name: "Kick: Ban Viewer"
     enabled: false
     plugin: "kick"
     action: "banUser"
     config: {"userId":""}
-  - name: "Kick: Timeout User"
+  - name: "Kick: Time Out Viewer"
     enabled: false
     plugin: "kick"
     action: "timeoutUser"
     config: {"userId":"","durationMinutes":1}
-  - name: "Kick: Unban User"
+  - name: "Kick: Unban Viewer"
     enabled: false
     plugin: "kick"
     action: "unbanUser"
@@ -543,7 +543,7 @@ scenarios:
     plugin: "twitch"
     action: "getPredictions"
     config: {"ids":[]}
-  - name: "Twitch: Terminate Poll"
+  - name: "Twitch: End Poll"
     enabled: false
     plugin: "twitch"
     action: "terminatePoll"
@@ -673,17 +673,17 @@ scenarios:
     plugin: "twitch"
     action: "createClip"
     config: {"createAfterDelay":true}
-  - name: "Twitch: Place Stream Marker"
+  - name: "Twitch: Create Stream Marker"
     enabled: false
     plugin: "twitch"
     action: "streamMarker"
     config: {"markerName":""}
-  - name: "Twitch: Run Ad"
+  - name: "Twitch: Start Ad Break"
     enabled: false
     plugin: "twitch"
     action: "runAd"
     config: {"duration":30}
-  - name: "Twitch: Snooze Ads"
+  - name: "Twitch: Snooze Next Ad Break"
     enabled: false
     plugin: "twitch"
     action: "snoozeAds"
@@ -693,22 +693,22 @@ scenarios:
     plugin: "twitch"
     action: "createPrediction"
     config: {"title":"","duration":30,"outcomes":[]}
-  - name: "Twitch: Chat Message"
+  - name: "Twitch: Send Chat Message"
     enabled: false
     plugin: "twitch"
     action: "chat"
     config: {"account":"broadcaster","message":""}
-  - name: "Twitch: Make Announcement"
+  - name: "Twitch: Send Announcement"
     enabled: false
     plugin: "twitch"
     action: "annoucement"
     config: {"message":"","color":"primary"}
-  - name: "Twitch: Make Announcement"
+  - name: "Twitch: Send Announcement"
     enabled: false
     plugin: "twitch"
     action: "announcement"
     config: {"message":"","color":"primary"}
-  - name: "Twitch: Shoutout"
+  - name: "Twitch: Send Shoutout"
     enabled: false
     plugin: "twitch"
     action: "shoutout"
@@ -758,7 +758,7 @@ scenarios:
     plugin: "twitch"
     action: "updateChannelPointRedemption"
     config: {"rewardId":"","redemptionId":"","status":"FULFILLED"}
-  - name: "Twitch: Timeout Viewer"
+  - name: "Twitch: Time Out Viewer"
     enabled: false
     plugin: "twitch"
     action: "timeout"
@@ -803,17 +803,17 @@ scenarios:
     plugin: "moderation"
     action: "sendTestMessage"
     config: {}
-  - name: "Moderation Docker: Request Moderation Override"
+  - name: "Moderation Docker: Override Moderation Decision"
     enabled: false
     plugin: "moderation"
     action: "requestOverride"
     config: {"messageId":"","action":"approve"}
-  - name: "Discord: Discord Message"
+  - name: "Discord: Send Discord Message"
     enabled: false
     plugin: "discord"
     action: "discordMessage"
     config: {"webhook":"","message":"","files":[]}
-  - name: "BlueSky: BlueSky Post"
+  - name: "BlueSky: Publish Bluesky Post"
     enabled: false
     plugin: "bluesky"
     action: "post"
@@ -833,12 +833,12 @@ scenarios:
     plugin: "sound"
     action: "sound"
     config: {"sound":"","volume":100,"startTime":0}
-  - name: "Sound & TTS: Speak Text-to-Speech"
+  - name: "Sound & TTS: Speak Text (TTS)"
     enabled: false
     plugin: "sound"
     action: "speakTTS"
     config: {"text":"","voice":"","volume":100,"pitch":0,"rate":0}
-  - name: "Sound & TTS: Text to Speech"
+  - name: "Sound & TTS: Speak Text (TTS)"
     enabled: false
     plugin: "sound"
     action: "tts"
@@ -848,22 +848,22 @@ scenarios:
     plugin: "sound"
     action: "stopAllSounds"
     config: {}
-  - name: "Minecraft: Minecraft RCON Command"
+  - name: "Minecraft: Run Minecraft Command"
     enabled: false
     plugin: "minecraft"
     action: "mineCmd"
     config: {"server":"","command":""}
-  - name: "HTTP: HTTP Request"
+  - name: "HTTP: Send HTTP Request"
     enabled: false
     plugin: "http"
     action: "request"
-    config: {"url":"","method":"GET","contentType":"application/json"}
+    config: {"url":"","method":"GET","contentType":"application/json","failOnHttpError":false}
   - name: "Time: Delay"
     enabled: false
     plugin: "time"
     action: "delay"
     config: {"duration":1}
-  - name: "Time: Toggle Timer"
+  - name: "Time: Start or Stop Timer"
     enabled: false
     plugin: "time"
     action: "toggleTimer"
@@ -873,22 +873,22 @@ scenarios:
     plugin: "time"
     action: "setTimer"
     config: {"timer":"","duration":5}
-  - name: "Time: Offset Timer"
+  - name: "Time: Add Time to Timer"
     enabled: false
     plugin: "time"
     action: "offsetTimer"
     config: {"timer":"","duration":5}
-  - name: "Time: Current Time"
+  - name: "Time: Get Current Time"
     enabled: false
     plugin: "time"
     action: "currentTime"
     config: {}
-  - name: "Operating System: PowerShell Command"
+  - name: "Operating System: Run PowerShell Command"
     enabled: false
     plugin: "os"
     action: "powershell"
     config: {"command":""}
-  - name: "Operating System: Launch Process"
+  - name: "Operating System: Launch App"
     enabled: false
     plugin: "os"
     action: "launchProcess"
@@ -908,7 +908,7 @@ scenarios:
     plugin: "quotes"
     action: "getQuote"
     config: {"id":0}
-  - name: "Quotes: Random Quote"
+  - name: "Quotes: Get Random Quote"
     enabled: false
     plugin: "quotes"
     action: "randomQuote"
@@ -923,7 +923,7 @@ scenarios:
     plugin: "quotes"
     action: "listQuotes"
     config: {}
-  - name: "Random: Random Decision"
+  - name: "Random: Generate Random Number"
     enabled: false
     plugin: "random"
     action: "random"
@@ -938,7 +938,7 @@ scenarios:
     plugin: "variables"
     action: "set"
     config: {"variable":""}
-  - name: "Variables: Offset Variable"
+  - name: "Variables: Add to Variable"
     enabled: false
     plugin: "variables"
     action: "offset"
@@ -968,7 +968,7 @@ scenarios:
     plugin: "variables"
     action: "getViewerVar"
     config: {"viewer":{"id":""},"variable":""}
-  - name: "Variables: Offset Viewer Variable"
+  - name: "Variables: Add to Viewer Variable"
     enabled: false
     plugin: "variables"
     action: "offsetViewerVar"
@@ -978,17 +978,17 @@ scenarios:
     plugin: "overlays"
     action: "triggerWidget"
     config: {"widgetId":"","payload":{}}
-  - name: "Overlays: Show Alert"
+  - name: "Overlays: Show Overlay Alert"
     enabled: false
     plugin: "overlays"
     action: "alert"
     config: {"alert":{"widgetId":"","overlayId":""},"title":"","subtitle":""}
-  - name: "Overlays: Push Chat Message"
+  - name: "Overlays: Show Overlay Chat Message"
     enabled: false
     plugin: "overlays"
     action: "pushChatMessage"
     config: {"targetWidget":{},"messageId":"","platform":"twitch","viewerName":"","message":"","badges":""}
-  - name: "Overlays: Push Paid Alert"
+  - name: "Overlays: Show Overlay Paid Alert"
     enabled: false
     plugin: "overlays"
     action: "pushPaidAlert"
@@ -1008,7 +1008,7 @@ scenarios:
     plugin: "overlays"
     action: "spawnEmotes"
     config: {"bouncer":{"widgetId":""},"message":""}
-  - name: "Overlays: Widget Visibility"
+  - name: "Overlays: Show or Hide Overlay Widget"
     enabled: false
     plugin: "overlays"
     action: "widgetVisibility"
@@ -1028,7 +1028,7 @@ scenarios:
     plugin: "iot"
     action: "setLightColor"
     config: {"lightId":""}
-  - name: "IoT & Smart Home: Toggle Light"
+  - name: "IoT & Smart Home: Turn Light On or Off"
     enabled: false
     plugin: "iot"
     action: "toggleLight"
@@ -1038,7 +1038,7 @@ scenarios:
     plugin: "iot"
     action: "light"
     config: {"light":"","on":"true","transition":0.5}
-  - name: "IoT & Smart Home: Switch Plug"
+  - name: "IoT & Smart Home: Turn Plug On or Off"
     enabled: false
     plugin: "iot"
     action: "plug"
@@ -1053,17 +1053,17 @@ scenarios:
     plugin: "govee"
     action: "getDeviceState"
     config: {"device":"","model":""}
-  - name: "Govee: Set Power"
+  - name: "Govee: Turn Device On or Off"
     enabled: false
     plugin: "govee"
     action: "setPower"
     config: {"device":"","model":"","state":"on"}
-  - name: "Govee: Set Color"
+  - name: "Govee: Set Device Color"
     enabled: false
     plugin: "govee"
     action: "setColor"
     config: {"device":"","model":""}
-  - name: "Govee: Set Brightness"
+  - name: "Govee: Set Device Brightness"
     enabled: false
     plugin: "govee"
     action: "setBrightness"
@@ -1078,7 +1078,7 @@ scenarios:
     plugin: "philips-hue"
     action: "listGroups"
     config: {}
-  - name: "Philips Hue: List Scenes"
+  - name: "Philips Hue: List Hue Scenes"
     enabled: false
     plugin: "philips-hue"
     action: "listScenes"
@@ -1093,12 +1093,12 @@ scenarios:
     plugin: "philips-hue"
     action: "setPlugState"
     config: {"lightId":"","state":"on"}
-  - name: "Philips Hue: Recall Hue Scene"
+  - name: "Philips Hue: Set Hue Scene"
     enabled: false
     plugin: "philips-hue"
     action: "recallScene"
     config: {}
-  - name: "Philips Hue: Set HUE Scene"
+  - name: "Philips Hue: Set Hue Scene"
     enabled: false
     plugin: "philips-hue"
     action: "scene"
@@ -1128,17 +1128,17 @@ scenarios:
     plugin: "twinkly"
     action: "turnOff"
     config: {"ip":""}
-  - name: "Twinkly: List Movies"
+  - name: "Twinkly: List LED Movies"
     enabled: false
     plugin: "twinkly"
     action: "listMovies"
     config: {"ip":""}
-  - name: "Twinkly: Set Movie"
+  - name: "Twinkly: Set LED Movie"
     enabled: false
     plugin: "twinkly"
     action: "setMovie"
     config: {"ip":"","movieId":""}
-  - name: "Twinkly: Twinkly Movie"
+  - name: "Twinkly: Set LED Movie"
     enabled: false
     plugin: "twinkly"
     action: "movie"
@@ -1183,12 +1183,12 @@ scenarios:
     plugin: "lifx"
     action: "getState"
     config: {}
-  - name: "LIFX: Set Power"
+  - name: "LIFX: Turn Light On or Off"
     enabled: false
     plugin: "lifx"
     action: "setPower"
     config: {"state":"on","port":56700,"transition":0.5}
-  - name: "LIFX: Set Color"
+  - name: "LIFX: Set Light Color"
     enabled: false
     plugin: "lifx"
     action: "setColor"
@@ -1198,7 +1198,7 @@ scenarios:
     plugin: "lifx"
     action: "setLightState"
     config: {"state":"on","port":56700,"transition":0.5}
-  - name: "Wyze: Login"
+  - name: "Wyze: Log In to Wyze"
     enabled: false
     plugin: "wyze"
     action: "login"
@@ -1228,22 +1228,22 @@ scenarios:
     plugin: "dashboards"
     action: "updateButton"
     config: {"dashboardId":"","buttonId":""}
-  - name: "Input: Simulate Keyboard"
+  - name: "Input: Press Keyboard Key"
     enabled: false
     plugin: "input"
     action: "pressKey"
     config: {"duration":0.1}
-  - name: "Input: Simulate Mouse"
+  - name: "Input: Click Mouse Button"
     enabled: false
     plugin: "input"
     action: "mouseButton"
     config: {"button":"left","duration":0.1}
-  - name: "Stream Plans: Next Segment"
+  - name: "Stream Plans: Go to Next Segment"
     enabled: false
     plugin: "stream-plans"
     action: "nextSegment"
     config: {}
-  - name: "Stream Plans: Previous Segment"
+  - name: "Stream Plans: Go to Previous Segment"
     enabled: false
     plugin: "stream-plans"
     action: "prevSegment"

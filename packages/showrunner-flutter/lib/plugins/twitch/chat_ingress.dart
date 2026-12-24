@@ -15,6 +15,7 @@ List<StreamSubscription<Map<String, dynamic>>> subscribeTwitchChat(
     'redemption',
     'bits',
     'raid',
+    'watchstreak',
     'ban',
     'timeout',
   ]) {

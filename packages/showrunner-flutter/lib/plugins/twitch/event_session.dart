@@ -3,6 +3,7 @@ import '../../services/plugin_event_hub.dart';
 import '../runtime/provider_operation_policy.dart';
 import 'connection_factory.dart';
 import 'event_worker.dart';
+import 'first_chat_listener.dart';
 import 'account_runtime.dart';
 
 final class TwitchEventSession {
@@ -12,9 +13,12 @@ final class TwitchEventSession {
     required this.onChanged,
     this.twitchRequestFactory,
     this.twitchSocketFactory = connectEventSubSocket,
+    this.twitchChatConnector = connectTwitchChat,
   });
   final TwitchRuntimeRequestFactory? twitchRequestFactory;
   final EventSubSocketFactory twitchSocketFactory;
+  final TwitchChatConnector twitchChatConnector;
+  TwitchFirstChatListener? _firstChat;
   ProviderOperationScope? _twitchScope;
   ProviderOperationScope? _botScope;
   TwitchEventSubWorker? twitch;
@@ -27,6 +31,10 @@ final class TwitchEventSession {
   final ShowRunnerDataService dataService;
   final DartPluginEventHub eventHub;
   final void Function() onChanged;
+
+  /// Why first-time chat messages are unavailable, if they are.
+  Object? get firstChatError => _firstChat?.lastError;
+
   void _notify() {
     if (!_disposed) onChanged();
   }
@@ -74,6 +82,7 @@ final class TwitchEventSession {
     }
     final scope = ProviderOperationScope();
     _twitchScope = scope;
+    late final TwitchFirstChatListener firstChat;
     final worker = TwitchEventSubWorker(
       accessToken: token!,
       clientId: clientId!,
@@ -87,8 +96,19 @@ final class TwitchEventSession {
           createAuthenticatedTwitchRequest(dataService, scope),
       socketFactory: twitchSocketFactory,
       eventHub: eventHub,
+      onStatusChanged: () {
+        if (twitch?.isRunning == true) firstChat.start();
+        _notify();
+      },
+    );
+    firstChat = TwitchFirstChatListener(
+      accessToken: token,
+      loadLogin: () => _loadLogin(worker),
+      onFirstMessage: worker.emitFirstTimeChat,
+      connect: twitchChatConnector,
       onStatusChanged: _notify,
     );
+    _firstChat = firstChat;
     twitch = worker;
     try {
       await worker.start(retryConnection: retryConnection);
@@ -132,7 +152,19 @@ final class TwitchEventSession {
     if (_currentTwitch(generation)) _notify();
   }
 
+  Future<String> _loadLogin(TwitchEventSubWorker worker) async {
+    final response = await worker.request('GET', '/helix/users', {
+      'id': worker.broadcasterId,
+    }, {});
+    if (response['data'] case [{'login': final String login}, ...]) {
+      return login;
+    }
+    throw StateError('Twitch did not return the channel login.');
+  }
+
   Future<void> _stopTwitchOwned() async {
+    final firstChat = _firstChat;
+    _firstChat = null;
     final channel = twitch;
     final bot = botWhispers;
     final scopes = [_twitchScope, _botScope];
@@ -141,6 +173,7 @@ final class TwitchEventSession {
     _twitchScope = null;
     _botScope = null;
     await Future.wait<void>([
+      if (firstChat != null) firstChat.stop(),
       if (channel != null) channel.stop(),
       if (bot != null) bot.stop(),
       for (final scope in scopes)

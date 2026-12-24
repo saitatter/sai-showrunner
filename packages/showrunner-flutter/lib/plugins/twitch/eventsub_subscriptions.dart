@@ -87,6 +87,19 @@ List<TwitchEventSubSubscription> defaultTwitchEventSubSubscriptions(
       },
     ),
   TwitchEventSubSubscription(
+    type: 'stream.online',
+    version: '1',
+    condition: {'broadcaster_user_id': broadcasterId},
+  ),
+  TwitchEventSubSubscription(
+    type: 'channel.moderate',
+    version: '2',
+    condition: {
+      'broadcaster_user_id': broadcasterId,
+      'moderator_user_id': broadcasterId,
+    },
+  ),
+  TwitchEventSubSubscription(
     type: 'channel.follow',
     version: '2',
     condition: {

@@ -19,6 +19,7 @@ export '../youtube/event_worker.dart';
 export 'provider_worker_status.dart';
 
 import '../twitch/event_session.dart';
+import '../twitch/first_chat_listener.dart';
 import '../youtube/event_session.dart';
 import '../kick/event_session.dart';
 
@@ -29,6 +30,7 @@ final class ProviderEventRuntime extends ChangeNotifier {
     TwitchRuntimeRequestFactory? twitchRequestFactory,
     YouTubeRuntimeRequestFactory? youtubeRequestFactory,
     EventSubSocketFactory twitchSocketFactory = connectEventSubSocket,
+    TwitchChatConnector twitchChatConnector = connectTwitchChat,
     KickEventApi Function(ShowRunnerDataService)? kickClientFactory,
   }) {
     twitchSession = TwitchEventSession(
@@ -37,6 +39,7 @@ final class ProviderEventRuntime extends ChangeNotifier {
       onChanged: _notify,
       twitchRequestFactory: twitchRequestFactory,
       twitchSocketFactory: twitchSocketFactory,
+      twitchChatConnector: twitchChatConnector,
     );
     youtubeSession = YouTubeEventSession(
       dataService: dataService,
@@ -81,8 +84,11 @@ final class ProviderEventRuntime extends ChangeNotifier {
   Object? get twitchLastError => twitch?.lastError;
   Object? get youtubeLastError => youtube?.lastError;
   int get twitchReconnectAttempts => twitch?.reconnectAttempts ?? 0;
-  List<String> get twitchSubscriptionErrors =>
-      twitch?.subscriptionErrors ?? const [];
+  List<String> get twitchSubscriptionErrors => [
+    ...?twitch?.subscriptionErrors,
+    if (twitchSession.firstChatError case final error?)
+      'First-time chat messages: $error',
+  ];
   int get youtubeFailureCount => youtube?.failureCount ?? 0;
   Map<String, dynamic>? get youtubeBroadcast => youtubeSession.broadcast;
   ProviderWorkerState get twitchState =>

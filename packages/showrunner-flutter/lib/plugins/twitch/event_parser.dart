@@ -29,6 +29,29 @@ RuntimeMap normalizeTwitchEvent(String eventId, Map event) {
   copyIfPresent('targetBroadcasterId', event['to_broadcaster_user_id']);
   copyIfPresent('viewers', event['viewers']);
 
+  // These events name both channels instead of a single user.
+  if (eventId == 'raid' || eventId == 'shoutoutReceived') {
+    copyIfPresent('viewerId', event['from_broadcaster_user_id']);
+    copyIfPresent('viewerName', event['from_broadcaster_user_name']);
+  }
+  if (eventId == 'raidOut' || eventId == 'shoutoutSent') {
+    copyIfPresent('viewerId', event['to_broadcaster_user_id']);
+    copyIfPresent('viewerName', event['to_broadcaster_user_name']);
+  }
+  if (eventId == 'raidStarted' || eventId == 'raidCanceled') {
+    final raid = event[event['action']];
+    if (raid is Map) {
+      copyIfPresent('targetBroadcasterId', raid['user_id']);
+      copyIfPresent('targetName', raid['user_name']);
+      copyIfPresent('viewers', raid['viewer_count']);
+    }
+  }
+  final streak = event['watch_streak'];
+  if (streak is Map) {
+    copyIfPresent('streak', streak['streak_count']);
+    copyIfPresent('channelPoints', streak['channel_points_awarded']);
+  }
+
   if (eventId.startsWith('poll')) {
     copyIfPresent('pollId', event['id']);
     copyIfPresent('choices', event['choices']);
@@ -83,12 +106,17 @@ String? twitchDomainEventType(String? type, Map event, String broadcasterId) {
     'channel.chat.clear_user_messages' => 'twitchUserChatCleared',
     'user.whisper.message' => 'twitchWhisper',
     'channel.chat.notification' =>
-      event['notice_type'] == 'first_message' ? 'firstTimeChat' : 'chat',
+      event['notice_type'] == 'watch_streak' ? 'watchstreak' : 'chat',
     'channel.ban' =>
       event['is_permanent'] == false || event['ends_at'] != null
           ? 'timeout'
           : 'ban',
-    'channel.moderate' => event['action'] == 'timeout' ? 'timeout' : null,
+    // Other moderation actions arrive through their own subscriptions.
+    'channel.moderate' => switch (event['action']) {
+      'raid' => 'raidStarted',
+      'unraid' => 'raidCanceled',
+      _ => null,
+    },
     'channel.ad_break.begin' => 'adStarted',
     'channel.ad_break.end' => 'adEnded',
     'channel.ad_schedule' => 'adSchedule',

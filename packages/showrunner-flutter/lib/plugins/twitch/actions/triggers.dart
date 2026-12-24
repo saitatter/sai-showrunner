@@ -210,8 +210,57 @@ DartTriggerContract _twitchTrigger(
       return _emptyTwitchTrigger(
         eventId,
         eventHub,
-        _eventTypeSchema,
-        TwitchEventTypeEvent.fromRuntime,
+        eventId == 'raidStarted'
+            ? _raidStartedEventSchema
+            : _raidTargetEventSchema,
+        TwitchRaidTargetEvent.fromRuntime,
+      );
+    case 'beforeRaid':
+      return TriggerSpec<TwitchRaidCountdownConfig, TwitchRaidTargetEvent>(
+        pluginId: PluginId('twitch'),
+        triggerId: TriggerId(eventId),
+        displayName: _twitchTriggerNames[eventId]!,
+        configSchema: _raidCountdownSchema,
+        configCodec: twitchRaidCountdownConfigCodec,
+        listen: () => const Stream.empty(),
+        listenForConfig: (config) => _raidCountdownEvents(eventHub, config),
+        eventSchema: _raidStartedEventSchema,
+        eventDecoder: TwitchRaidTargetEvent.fromRuntime,
+        eventEncoder: _encodeTwitchEvent,
+      );
+    case 'walkon':
+      return TriggerSpec<TwitchWalkOnConfig, TwitchViewerEvent>(
+        pluginId: PluginId('twitch'),
+        triggerId: TriggerId(eventId),
+        displayName: _twitchTriggerNames[eventId]!,
+        configSchema: _walkOnSchema,
+        configCodec: twitchWalkOnConfigCodec,
+        listen: () => _twitchEventStream(
+          eventHub,
+          eventId,
+          TwitchViewerEvent.fromRuntime,
+        ),
+        eventSchema: _viewerEventSchema,
+        eventDecoder: TwitchViewerEvent.fromRuntime,
+        eventEncoder: _encodeTwitchEvent,
+        matches: (config, event) => config.matches(event),
+      );
+    case 'watchstreak':
+      return TriggerSpec<TwitchWatchStreakConfig, TwitchWatchStreakEvent>(
+        pluginId: PluginId('twitch'),
+        triggerId: TriggerId(eventId),
+        displayName: _twitchTriggerNames[eventId]!,
+        configSchema: _watchStreakSchema,
+        configCodec: twitchWatchStreakConfigCodec,
+        listen: () => _twitchEventStream(
+          eventHub,
+          eventId,
+          TwitchWatchStreakEvent.fromRuntime,
+        ),
+        eventSchema: _watchStreakEventSchema,
+        eventDecoder: TwitchWatchStreakEvent.fromRuntime,
+        eventEncoder: _encodeTwitchEvent,
+        matches: (config, event) => (event.streak ?? 0) >= config.minimum,
       );
     case 'shoutoutSent':
     case 'shoutoutReceived':
@@ -229,6 +278,46 @@ DartTriggerContract _twitchTrigger(
         TwitchEventTypeEvent.fromRuntime,
       );
   }
+}
+
+/// Twitch starts a raid 90 seconds after it is announced, unless the
+/// broadcaster sends it earlier or cancels it.
+const _raidCountdown = Duration(seconds: 90);
+
+Stream<TwitchRaidTargetEvent> _raidCountdownEvents(
+  DartPluginEventHub? eventHub,
+  TwitchRaidCountdownConfig config,
+) {
+  if (eventHub == null) return const Stream.empty();
+  Timer? timer;
+  final subscriptions = <StreamSubscription<RuntimeMap>>[];
+  late final StreamController<TwitchRaidTargetEvent> events;
+  events = StreamController(
+    onListen: () {
+      subscriptions.add(
+        eventHub.stream('raidStarted').listen((raid) {
+          timer?.cancel();
+          final wait =
+              _raidCountdown -
+              Duration(milliseconds: (config.advance * 1000).round());
+          timer = Timer(
+            wait.isNegative ? Duration.zero : wait,
+            () => events.add(TwitchRaidTargetEvent.fromRuntime(raid)),
+          );
+        }),
+      );
+      for (final ended in const ['raidCanceled', 'raidOut']) {
+        subscriptions.add(
+          eventHub.stream(ended).listen((_) => timer?.cancel()),
+        );
+      }
+    },
+    onCancel: () async {
+      timer?.cancel();
+      await Future.wait(subscriptions.map((item) => item.cancel()));
+    },
+  );
+  return events.stream;
 }
 
 TriggerSpec<TwitchEmptyConfig, T> _emptyTwitchTrigger<T>(
@@ -255,6 +344,19 @@ RuntimeMap _encodeTwitchEvent(Object? event) => switch (event) {
     if (value.message != null) 'message': value.message,
     if (value.messageId != null) 'messageId': value.messageId,
     if (value.badges != null) 'badges': value.badges,
+  },
+  TwitchWatchStreakEvent value => {
+    'viewerId': value.viewerId,
+    if (value.viewerName != null) 'viewerName': value.viewerName,
+    if (value.streak != null) 'streak': value.streak,
+    if (value.channelPoints != null) 'channelPoints': value.channelPoints,
+    if (value.message != null) 'message': value.message,
+  },
+  TwitchRaidTargetEvent value => {
+    if (value.targetBroadcasterId != null)
+      'targetBroadcasterId': value.targetBroadcasterId,
+    if (value.targetName != null) 'targetName': value.targetName,
+    if (value.viewers != null) 'viewers': value.viewers,
   },
   TwitchBitsEvent value => {
     'viewerId': value.viewerId,

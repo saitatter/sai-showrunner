@@ -202,6 +202,63 @@ final _raidEventSchema = _twitchObject('Twitch raid event', [
   ),
 ]);
 
+final _raidTargetEventSchema = _twitchObject('Twitch raid target event', [
+  _twitchText('Target Broadcaster ID', 'targetBroadcasterId'),
+  _twitchText('Target Name', 'targetName'),
+]);
+
+final _raidStartedEventSchema = _twitchObject('Twitch raid started event', [
+  ..._raidTargetEventSchema.fields,
+  DartDataInputSchema(
+    label: 'Viewers',
+    key: 'viewers',
+    kind: DartDataInputKind.number,
+  ),
+]);
+
+final _raidCountdownSchema = _twitchObject('Raid countdown', [
+  DartDataInputSchema(
+    label: 'Seconds before the raid starts',
+    key: 'advance',
+    kind: DartDataInputKind.number,
+    required: true,
+    defaultValue: TwitchRaidCountdownConfig.defaultAdvance,
+  ),
+]);
+
+final _walkOnSchema = _twitchObject('Walk-on filter', [
+  DartDataInputSchema(
+    label: 'Viewer names (empty accepts all)',
+    key: 'viewers',
+    kind: DartDataInputKind.array,
+    itemKind: DartDataInputKind.text,
+  ),
+]);
+
+final _watchStreakSchema = _twitchObject('Watch streak filter', [
+  DartDataInputSchema(
+    label: 'Minimum streak',
+    key: 'minimum',
+    kind: DartDataInputKind.number,
+    defaultValue: 0,
+  ),
+]);
+
+final _watchStreakEventSchema = _twitchObject('Twitch watch streak event', [
+  ..._viewerEventSchema.fields,
+  DartDataInputSchema(
+    label: 'Streak',
+    key: 'streak',
+    kind: DartDataInputKind.number,
+  ),
+  DartDataInputSchema(
+    label: 'Channel Points',
+    key: 'channelPoints',
+    kind: DartDataInputKind.number,
+  ),
+  _twitchText('Message', 'message'),
+]);
+
 final _eventTypeSchema = _twitchObject('Twitch event', [
   _twitchText('Event Type', 'eventType', required: true),
 ]);
