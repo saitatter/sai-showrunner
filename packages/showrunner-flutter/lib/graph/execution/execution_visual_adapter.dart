@@ -37,17 +37,21 @@ final class ExecutionVisualAdapter implements GraphExecutionVisualSource {
   String? _pinnedId;
   bool _disposed = false;
   String? get pinnedExecutionId => _pinnedId;
-  List<ExecutionTraceRunSnapshot> get runs {
-    final available =
-        (documentId == null
-                ? service.snapshotsFor(_source)
-                : service.snapshots
-                      .where((run) => run.info.source.documentId == documentId)
-                      .toList())
-            .indexed
-            .toList();
+  List<ExecutionTraceRunSnapshot> get runs => [
+    for (final info in _infos) service.snapshotFor(info.executionId)!,
+  ];
+
+  /// Retained runs of this document, newest first.
+  List<ExecutionTraceRunInfo> get _infos {
+    final available = [
+      for (final info in service.infos)
+        if (documentId == null
+            ? _source.matches(info.source)
+            : info.source.documentId == documentId)
+          info,
+    ].indexed.toList();
     available.sort((a, b) {
-      final time = b.$2.info.startedAt.compareTo(a.$2.info.startedAt);
+      final time = b.$2.startedAt.compareTo(a.$2.startedAt);
       // Windows clocks can give multiple runs the same timestamp. Retention
       // insertion order is authoritative for ties, independent of sort stability.
       return time == 0 ? b.$1.compareTo(a.$1) : time;
@@ -70,24 +74,25 @@ final class ExecutionVisualAdapter implements GraphExecutionVisualSource {
 
   void _refresh() {
     if (_disposed) return;
-    final available = runs;
+    final available = _infos;
     final pinned = _pinnedId == null
         ? null
-        : available
-              .where((run) => run.info.executionId == _pinnedId)
-              .firstOrNull;
+        : available.where((info) => info.executionId == _pinnedId).firstOrNull;
     final active = available
         .where(
-          (run) =>
-              run.info.status == ExecutionTraceRunStatus.running ||
-              run.info.status == ExecutionTraceRunStatus.starting,
+          (info) =>
+              info.status == ExecutionTraceRunStatus.running ||
+              info.status == ExecutionTraceRunStatus.starting,
         )
         .toList();
-    final selected = _pinnedId != null
+    final visible = _pinnedId != null
         ? [?pinned]
         : active.isNotEmpty
         ? active
         : available.take(1).toList();
+    final selected = [
+      for (final info in visible) service.snapshotFor(info.executionId)!,
+    ];
     final nodes = <ScopedNodeRef, NodeExecutionVisual>{};
     final connections = <ScopedConnectionRef, ConnectionExecutionVisual>{};
     for (final run in selected) {
