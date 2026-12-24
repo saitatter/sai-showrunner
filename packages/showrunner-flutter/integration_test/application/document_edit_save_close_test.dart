@@ -59,9 +59,9 @@ void main() {
       'Saved conversion',
     );
 
-    await tester.tap(find.byTooltip('Close $fileName'));
+    await tester.tap(find.byKey(ValueKey('close-tab:$fileName')));
     await _pumpApplication(tester);
-    expect(find.byTooltip('Close $fileName'), findsNothing);
+    expect(find.byKey(ValueKey('close-tab:$fileName')), findsNothing);
 
     await _openAutomation(tester, 'Graph edit');
     final reopenedGraph = tester.widget<AutomationGraphWorkspace>(
@@ -96,7 +96,7 @@ void main() {
       const GraphPoint(80, 80),
     );
     await tester.pump();
-    await tester.tap(find.byTooltip('Close close-flow.yaml'));
+    await tester.tap(find.byKey(const ValueKey('close-tab:close-flow.yaml')));
     await _pumpApplication(tester);
     expect(
       find.descendant(
@@ -107,13 +107,19 @@ void main() {
     );
     await tester.tap(find.widgetWithText(TextButton, 'Cancel'));
     await _pumpApplication(tester);
-    expect(find.byTooltip('Close close-flow.yaml'), findsOneWidget);
+    expect(
+      find.byKey(const ValueKey('close-tab:close-flow.yaml')),
+      findsOneWidget,
+    );
 
-    await tester.tap(find.byTooltip('Close close-flow.yaml'));
+    await tester.tap(find.byKey(const ValueKey('close-tab:close-flow.yaml')));
     await _pumpApplication(tester);
     await tester.tap(find.widgetWithText(TextButton, "Don't Save"));
     await _pumpApplication(tester);
-    expect(find.byTooltip('Close close-flow.yaml'), findsNothing);
+    expect(
+      find.byKey(const ValueKey('close-tab:close-flow.yaml')),
+      findsNothing,
+    );
     expect(
       (await AutomationRepository(
         File('${directory.path}/automations/close-flow.yaml'),
@@ -130,11 +136,14 @@ void main() {
       const GraphPoint(80, 80),
     );
     await tester.pump();
-    await tester.tap(find.byTooltip('Close close-flow.yaml'));
+    await tester.tap(find.byKey(const ValueKey('close-tab:close-flow.yaml')));
     await _pumpApplication(tester);
     await tester.tap(find.widgetWithText(FilledButton, 'Save'));
     await _pumpApplication(tester);
-    expect(find.byTooltip('Close close-flow.yaml'), findsNothing);
+    expect(
+      find.byKey(const ValueKey('close-tab:close-flow.yaml')),
+      findsNothing,
+    );
     expect(
       (await AutomationRepository(
         File('${directory.path}/automations/close-flow.yaml'),

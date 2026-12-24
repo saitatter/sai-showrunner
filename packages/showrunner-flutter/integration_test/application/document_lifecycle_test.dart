@@ -1,5 +1,6 @@
 import 'dart:io';
 
+import 'package:flutter/foundation.dart' show ValueKey;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:integration_test/integration_test.dart';
 import 'package:showrunner_flutter/persistence/automation_repository.dart';
@@ -34,11 +35,11 @@ void main() {
     await tester.tap(find.text('E2E Automation'));
     await _pumpApplication(tester);
     expect(find.text('E2E Automation'), findsAtLeastNWidgets(1));
-    expect(find.byTooltip('Close $fileName'), findsOneWidget);
+    expect(find.byKey(ValueKey('close-tab:$fileName')), findsOneWidget);
 
-    await tester.tap(find.byTooltip('Close $fileName'));
+    await tester.tap(find.byKey(ValueKey('close-tab:$fileName')));
     await _pumpApplication(tester);
-    expect(find.byTooltip('Close $fileName'), findsNothing);
+    expect(find.byKey(ValueKey('close-tab:$fileName')), findsNothing);
 
     await _pumpUntilVisible(tester, find.text('E2E Automation'));
     await tester.tap(find.text('E2E Automation'));
@@ -50,7 +51,10 @@ void main() {
         .where((entity) => entity is File && entity.path.endsWith('.yaml'))
         .toList();
     expect(files, hasLength(1));
-    expect(find.byTooltip('Close ${_fileName(files.single)}'), findsOneWidget);
+    expect(
+      find.byKey(ValueKey('close-tab:${_fileName(files.single)}')),
+      findsOneWidget,
+    );
   });
 }
 

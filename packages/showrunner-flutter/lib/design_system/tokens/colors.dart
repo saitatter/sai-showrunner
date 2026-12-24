@@ -5,7 +5,6 @@ abstract final class ShowRunnerColors {
   static const surface0 = Color(0xff0e1315);
   static const surfaceA = Color(0xff212121);
   static const surfaceB = Color(0xff121212);
-  static const surfaceC = Color(0x149eadE6);
   static const surfaceD = Color(0xff3c3c3c);
   static const surfaceSection = Color(0xff232323);
   static const surfaceCard = Color(0xff161616);

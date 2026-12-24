@@ -560,7 +560,7 @@ class _ShowRunnerPageState extends State<ShowRunnerPage> with WindowListener {
     setState(() => _projectCatalogRevision++);
     showShowRunnerFeedback(
       context,
-      'Saved ${resource.name}',
+      'Saved “${resource.name}”',
       severity: ShowRunnerFeedbackSeverity.success,
     );
     unawaited(_persistNavigation());
@@ -655,8 +655,15 @@ class _ShowRunnerPageState extends State<ShowRunnerPage> with WindowListener {
       if (!mounted) return;
       showShowRunnerFeedback(
         context,
-        '${item.status == 'pending' ? 'Queued' : 'Executed'} ${item.id}',
-        severity: ShowRunnerFeedbackSeverity.success,
+        switch (item.status) {
+          'completed' => '“${automation.name}” finished',
+          'pending' => '“${automation.name}” is waiting in its queue',
+          'running' => '“${automation.name}” is running',
+          _ => '“${automation.name}” was stopped',
+        },
+        severity: item.status == 'completed'
+            ? ShowRunnerFeedbackSeverity.success
+            : ShowRunnerFeedbackSeverity.info,
       );
     } catch (error) {
       if (mounted) {
