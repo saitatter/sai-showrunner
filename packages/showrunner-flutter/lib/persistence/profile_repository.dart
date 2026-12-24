@@ -1,3 +1,4 @@
+import 'filesystem/bounded_reads.dart';
 import 'filesystem/persistence_directory.dart';
 import 'document_revision.dart';
 import 'filesystem/typed_document_file.dart';
@@ -38,8 +39,11 @@ final class ProfileRepository implements ProfileStore {
     await location?.resolve();
     if (!await directory.exists()) return const <ProfileCatalogEntry>[];
     final entries = <ProfileCatalogEntry>[];
-    await for (final entity in directory.list()) {
-      if (entity is! File || !entity.path.endsWith('.yaml')) continue;
+    final files = [
+      await for (final entity in directory.list())
+        if (entity is File && entity.path.endsWith('.yaml')) entity,
+    ];
+    await forEachBounded(files, (entity) async {
       final fileName = entity.uri.pathSegments.last;
       try {
         entries.add(
@@ -51,7 +55,7 @@ final class ProfileRepository implements ProfileStore {
       } catch (error) {
         entries.add(ProfileCatalogEntry(fileName: fileName, error: error));
       }
-    }
+    });
     entries.sort((left, right) {
       final leftName = left.profile?.name ?? left.fileName;
       final rightName = right.profile?.name ?? right.fileName;
