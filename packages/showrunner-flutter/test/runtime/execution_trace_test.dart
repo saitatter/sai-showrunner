@@ -426,6 +426,32 @@ void main() {
       },
     );
   }
+  test('steps are recorded in the order they run', () async {
+    final traced = await trace(
+      automationFixture(
+        nodes: [
+          GraphNode(id: 'if', type: 'showrunner.if', data: {'condition': true}),
+          GraphNode(
+            id: 'for',
+            type: 'showrunner.for',
+            data: {'start': 0, 'end': 2, 'step': 1},
+          ),
+          actionFixture('body'),
+        ],
+        entryNodeId: 'if',
+        connections: [
+          controlFixture('then', 'if', 'for', port: 'flow:then'),
+          controlFixture('round', 'for', 'body', port: 'flow:body'),
+        ],
+      ),
+    );
+    expect(traced.error, isNull);
+    expect(traced.snapshot.nodes.values.map((step) => step.node.nodeId), [
+      'if',
+      'for',
+      'body',
+    ]);
+  });
   for (final count in [0, 3]) {
     test('loop trace records exactly $count executed iterations', () async {
       final traced = await trace(
