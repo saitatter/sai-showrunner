@@ -103,6 +103,9 @@ final class DartProfileRuntime {
   bool hasManagedSession(String profileId) =>
       _managedSessions[profileId]?.isClosed == false;
 
+  /// The document the running triggers of a profile came from.
+  Profile? boundProfile(String profileId) => _boundProfiles[profileId];
+
   /// Whether the running triggers still match [profile].
   bool isBoundTo(String profileId, Profile profile) {
     final bound = _boundProfiles[profileId];
