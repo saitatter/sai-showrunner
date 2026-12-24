@@ -60,7 +60,21 @@ Future<void> cancellableDelay(
     await Future<void>.delayed(duration);
     return;
   }
-  await Future.any<void>([Future<void>.delayed(duration), token.whenCancelled]);
+  // Both sides release the other: a cancelled wait leaves no timer behind and a
+  // finished one leaves no listener on a long-lived token.
+  final finished = Completer<void>();
+  final timer = Timer(duration, finished.complete);
+  void stop() {
+    timer.cancel();
+    if (!finished.isCompleted) finished.complete();
+  }
+
+  token.addListener(stop);
+  try {
+    await finished.future;
+  } finally {
+    token.removeListener(stop);
+  }
   token.throwIfCancelled();
 }
 

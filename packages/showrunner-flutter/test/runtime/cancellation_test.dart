@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter_test/flutter_test.dart';
 import 'package:showrunner_flutter/runtime/cancellation.dart';
 
@@ -43,4 +45,29 @@ void main() {
       );
     },
   );
+
+  test('a cancelled wait leaves no timer behind', () async {
+    final timers = <Timer>[];
+    final token = DartCancellationToken();
+    await runZoned(
+      () async {
+        final waiting = expectLater(
+          cancellableDelay(const Duration(hours: 1), token),
+          throwsA(anything),
+        );
+        await cancellableDelay(const Duration(milliseconds: 1), token);
+        token.cancel();
+        await waiting;
+      },
+      zoneSpecification: ZoneSpecification(
+        createTimer: (self, parent, zone, duration, callback) {
+          final timer = parent.createTimer(zone, duration, callback);
+          timers.add(timer);
+          return timer;
+        },
+      ),
+    );
+    expect(timers, hasLength(2));
+    expect(timers.where((timer) => timer.isActive), isEmpty);
+  });
 }
