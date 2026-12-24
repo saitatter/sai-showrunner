@@ -48,6 +48,7 @@
 - Deliver YouTube deletions (including those made by moderators), bans, milestones and gifted memberships to their own triggers instead of empty chat messages.
 - Subscribe to and decode the Kick follow, subscription, gifted subscription and livestream status events behind their existing triggers.
 - Bound HTTP Request actions and provider calls with a timeout, response limit and cancellation, and optionally stop an automation when the server reports an error.
+- Send HTTP Request text in any language, including emoji and the body of a `GET`, and offer the status code, success, response text and response data as separate outputs. Automations that read the response from `Result` now find it in its `data`.
 - Add a PowerShell `Input` field that passes viewer text as data through `$env:SHOWRUNNER_INPUT`, honour its working directory, and refuse shell syntax in launched app arguments.
 - Send the correct `$type` field in Bluesky posts.
 - Make `File > Exit`, `Install and Restart` and update rollback actually exit instead of hiding to the tray, and cancel the pending update when the restart is cancelled.

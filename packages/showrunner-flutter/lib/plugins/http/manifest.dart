@@ -346,6 +346,34 @@ const _requestSchema = DartDataInputSchema(
   ],
 );
 
+const _requestResult = DartDataInputSchema(
+  label: 'Returns',
+  kind: DartDataInputKind.object,
+  fields: [
+    DartDataInputSchema(
+      label: 'Status code',
+      key: 'status',
+      kind: DartDataInputKind.number,
+    ),
+    DartDataInputSchema(
+      label: 'Succeeded',
+      key: 'ok',
+      kind: DartDataInputKind.boolean,
+    ),
+    DartDataInputSchema(
+      label: 'Response text',
+      key: 'body',
+      kind: DartDataInputKind.text,
+    ),
+    DartDataInputSchema(
+      label: 'Response data',
+      key: 'data',
+      kind: DartDataInputKind.text,
+      graphEditor: DartGraphEditorHints(dataType: 'core.any'),
+    ),
+  ],
+);
+
 const _endpointSchema = DartDataInputSchema(
   label: 'HTTP Endpoint',
   kind: DartDataInputKind.object,
@@ -376,12 +404,13 @@ DartPluginManifest createHttpPlugin({
     id: PluginId('http'),
     name: 'HTTP',
     actions: [
-      ActionSpec<HttpRequestConfig, Object?>(
+      ActionSpec<HttpRequestConfig, RuntimeMap>(
         pluginId: PluginId('http'),
         actionId: ActionId('request'),
         displayName: 'Send HTTP Request',
         invoke: _httpRequest,
         configSchema: _requestSchema,
+        resultSchema: _requestResult,
         configCodec: httpRequestConfigCodec,
       ),
     ],
@@ -402,7 +431,7 @@ DartPluginManifest createHttpPlugin({
   );
 }
 
-Future<Object?> _httpRequest(
+Future<RuntimeMap> _httpRequest(
   HttpRequestConfig config,
   EvaluationContext context,
 ) async {
@@ -435,7 +464,7 @@ Future<Object?> _httpRequest(
   }
 }
 
-Future<Object?> _exchange(
+Future<RuntimeMap> _exchange(
   HttpClient client,
   String method,
   Uri requestUri,
@@ -448,7 +477,16 @@ Future<Object?> _exchange(
       body.isNotEmpty &&
       contentType != null &&
       contentType.isNotEmpty) {
-    request.headers.contentType = ContentType.parse(contentType);
+    final type = ContentType.parse(contentType);
+    request.headers.contentType =
+        type.charset == null && type.primaryType == 'text'
+        ? ContentType(
+            type.primaryType,
+            type.subType,
+            charset: 'utf-8',
+            parameters: type.parameters,
+          )
+        : type;
   }
   final rawHeaders = config.headers;
   if (rawHeaders != null && rawHeaders.isNotEmpty) {
@@ -465,7 +503,13 @@ Future<Object?> _exchange(
     }
   }
   if (body != null && body.isNotEmpty) {
-    request.write(body);
+    // Encoding the text here supports every language, and the explicit length
+    // is what allows a body on GET requests.
+    final charset = request.headers.contentType?.charset;
+    final bytes = (Encoding.getByName(charset) ?? utf8).encode(body);
+    request
+      ..contentLength = bytes.length
+      ..add(bytes);
   }
   final response = await request.close();
   final responseBody = await readProviderHttpText(
@@ -482,16 +526,23 @@ Future<Object?> _exchange(
       details: {'statusCode': response.statusCode, 'host': requestUri.host},
     );
   }
-  final responseContentType = response.headers.contentType?.mimeType;
-  if (responseContentType == 'application/json' ||
-      responseContentType == 'text/json') {
-    try {
-      return jsonDecode(responseBody);
-    } on FormatException {
-      return responseBody;
-    }
+  return {
+    'status': response.statusCode,
+    'ok': response.statusCode < 400,
+    'body': responseBody,
+    'data': _decodeResponse(response.headers.contentType, responseBody),
+  };
+}
+
+Object? _decodeResponse(ContentType? type, String body) {
+  if (type?.mimeType != 'application/json' && type?.mimeType != 'text/json') {
+    return body;
   }
-  return responseBody;
+  try {
+    return jsonDecode(body);
+  } on FormatException {
+    return body;
+  }
 }
 
 Uri _appendQuery(Uri uri, String rawQuery) {
