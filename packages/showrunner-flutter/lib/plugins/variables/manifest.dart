@@ -425,8 +425,7 @@ Future<RuntimeMap> _resetVariable(
 ) async {
   final variable = config.variable;
   if (variableRuntime != null) {
-    await variableRuntime.reload();
-    final definition = variableRuntime.definitionOf(variable);
+    final definition = await variableRuntime.resolve(variable);
     if (definition == null) {
       return {'variable': variable, 'value': null, 'reset': false};
     }
@@ -445,8 +444,7 @@ Future<RuntimeMap> _setVariable(
   final variable = config.variable;
   final value = config.value;
   if (variableRuntime != null) {
-    await variableRuntime.reload();
-    final definition = variableRuntime.definitionOf(variable);
+    final definition = await variableRuntime.resolve(variable);
     if (definition == null) {
       return {'variable': variable, 'value': null, 'updated': false};
     }
@@ -467,8 +465,7 @@ Future<RuntimeMap> _getVariable(
 ) async {
   final variable = config.variable;
   if (variableRuntime != null) {
-    await variableRuntime.reload();
-    final definition = variableRuntime.definitionOf(variable);
+    final definition = await variableRuntime.resolve(variable);
     if (definition == null) return {'variable': variable, 'value': null};
     final value = definition.currentValue;
     _setContextVariable(context, definition.id, value);
@@ -485,8 +482,7 @@ Future<RuntimeMap> _offsetVariable(
 ) async {
   final variable = config.variable;
   if (variableRuntime != null) {
-    await variableRuntime.reload();
-    final definition = variableRuntime.definitionOf(variable);
+    final definition = await variableRuntime.resolve(variable);
     final offset = config.offset;
     if (definition == null || offset is! num) {
       return {

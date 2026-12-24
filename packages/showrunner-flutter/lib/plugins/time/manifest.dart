@@ -434,8 +434,7 @@ Future<Object?> _toggleTimer(
 ) async {
   final timer = config.timer ?? '';
   if (variableRuntime != null) {
-    await variableRuntime.reload();
-    final definition = variableRuntime.definitionOf(timer);
+    final definition = await variableRuntime.resolve(timer);
     if (definition == null) return {'timerRunning': false};
     final value = _timerValue(definition.currentValue) ?? _TimerValue();
     final on = config.mode == TimeToggleMode.toggle
@@ -464,8 +463,7 @@ Future<Object?> _setTimer(
   final timer = config.timer ?? '';
   final seconds = config.duration.toDouble();
   if (variableRuntime != null) {
-    await variableRuntime.reload();
-    final definition = variableRuntime.definitionOf(timer);
+    final definition = await variableRuntime.resolve(timer);
     if (definition == null) return {'timer': timer, 'duration': seconds};
     final value = _timerValue(definition.currentValue) ?? _TimerValue();
     final wasRunning = value.running;
@@ -494,8 +492,7 @@ Future<Object?> _offsetTimer(
   final timer = config.timer ?? '';
   final seconds = config.duration.toDouble();
   if (variableRuntime != null) {
-    await variableRuntime.reload();
-    final definition = variableRuntime.definitionOf(timer);
+    final definition = await variableRuntime.resolve(timer);
     if (definition == null) return {'timer': timer, 'duration': 0};
     final value = _timerValue(definition.currentValue) ?? _TimerValue();
     final duration = Duration(milliseconds: (seconds * 1000).round());

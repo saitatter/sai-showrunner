@@ -14,6 +14,7 @@ DartVariableRuntime createPluginVariableRuntime({
   directory: dataService.storage.location('variables').directory,
   repository: dataService.storage.resource(const ResourceTypeId('Variable')),
   onChanged: (id, value) => registry.updateDynamicState('variables', id, value),
+  onRemoved: (id) => registry.removeDynamicState('variables', id),
 );
 
 void registerConfiguredVariables(

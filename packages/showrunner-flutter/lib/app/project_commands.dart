@@ -234,6 +234,7 @@ extension _ProjectCommands on _AppPageState {
         expectedRevision: DocumentRevision.of(updated.toJson()),
       );
     }
+    if (resourceType == 'Variable') await _variableRuntime.reload();
     if (!mounted) return;
     _updatePageState(() => _projectCatalogRevision++);
   }
@@ -263,6 +264,7 @@ extension _ProjectCommands on _AppPageState {
       }
       _workspaceDocuments.close(workspace);
     }
+    if (resourceType == 'Variable') await _variableRuntime.reload();
     if (!mounted) return;
     _updatePageState(() => _projectCatalogRevision++);
   }

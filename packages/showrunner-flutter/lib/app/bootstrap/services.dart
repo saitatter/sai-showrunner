@@ -67,6 +67,7 @@ final class AppServices {
   factory AppServices.create({
     required DataService dataService,
     required void Function(String id, dynamic value) onVariableChanged,
+    void Function(String id)? onVariableRemoved,
     ShowRunnerProfileActivation? activateProfile,
     bool smokeMode = false,
     Future<DartPluginRegistry> Function()? ownedRegistryFactory,
@@ -89,6 +90,7 @@ final class AppServices {
       ),
       valueStore: pluginDataStore.forPlugin(const PluginId('variables')),
       onChanged: onVariableChanged,
+      onRemoved: onVariableRemoved,
     );
     final providerEvents = ProviderEventRuntime(
       dataService: dataService,
