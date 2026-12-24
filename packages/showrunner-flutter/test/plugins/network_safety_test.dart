@@ -10,7 +10,7 @@ import 'package:showrunner_flutter/plugins/overlays/manifest.dart';
 import 'package:showrunner_flutter/plugins/overlays/websocket_bridge.dart';
 import 'package:showrunner_flutter/plugins/registry/plugin_bootstrap.dart';
 import 'package:showrunner_flutter/services/plugin_event_hub.dart';
-import 'package:showrunner_flutter/services/showrunner_data_service.dart';
+import 'package:showrunner_flutter/services/data_service.dart';
 import 'package:showrunner_flutter/plugins/remote/dashboard_host.dart';
 import 'package:showrunner_flutter/plugins/remote/satellite.dart';
 

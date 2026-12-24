@@ -3,7 +3,7 @@ import '../../graph/runtime/graph_execution_engine.dart';
 import 'dart:async';
 import '../../graph/domain/automation_document.dart';
 import '../../runtime/automation_queue_manager.dart';
-import '../../services/showrunner_data_service.dart';
+import '../../services/data_service.dart';
 import '../registry/plugin_registry.dart';
 import 'manifest.dart';
 

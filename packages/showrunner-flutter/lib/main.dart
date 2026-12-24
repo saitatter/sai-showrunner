@@ -11,11 +11,11 @@ import 'app/data_directory.dart';
 import 'app/single_instance_lock.dart';
 import 'app/window_configuration.dart';
 import 'persistence/project_backup_service.dart';
-import 'services/showrunner_data_service.dart';
+import 'services/data_service.dart';
 import 'services/update_check_service.dart';
 
-import 'app/showrunner_page.dart';
-export 'app/showrunner_page.dart' show ShowRunnerPage;
+import 'app/page.dart';
+export 'app/page.dart' show ShowRunnerPage;
 
 Future<void> main(List<String> args) async {
   final smokeMode = args.any((arg) => arg.startsWith('--showrunner-smoke='));

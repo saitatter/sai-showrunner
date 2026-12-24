@@ -5,7 +5,7 @@ import 'package:showrunner_flutter/plugins/twitch/chat_profiles.dart';
 import 'package:showrunner_flutter/plugins/twitch/event_parser.dart';
 import 'package:showrunner_flutter/plugins/youtube/chat_profiles.dart';
 import 'package:showrunner_flutter/runtime/expression.dart';
-import 'package:showrunner_flutter/services/showrunner_data_service.dart';
+import 'package:showrunner_flutter/services/data_service.dart';
 
 void main() {
   late Directory root;

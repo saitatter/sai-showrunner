@@ -17,7 +17,7 @@ import 'package:showrunner_flutter/graph/runtime/graph_execution_engine.dart';
 import '../support/graph_fixtures.dart';
 import 'package:showrunner_flutter/services/http_provider_transports.dart';
 import 'package:showrunner_flutter/services/plugin_event_hub.dart';
-import 'package:showrunner_flutter/services/showrunner_data_service.dart';
+import 'package:showrunner_flutter/services/data_service.dart';
 
 void main() {
   final path = Platform.environment['SHOWRUNNER_LIVE_CONFIG'];

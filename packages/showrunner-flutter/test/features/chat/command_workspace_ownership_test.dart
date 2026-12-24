@@ -6,7 +6,7 @@ import 'package:showrunner_flutter/features/chat/commands_workspace.dart';
 import 'package:showrunner_flutter/features/chat/command_editor_dialog.dart';
 import 'package:showrunner_flutter/domain/chat/command.dart';
 import 'package:showrunner_flutter/runtime/chat/command_manager.dart';
-import 'package:showrunner_flutter/services/showrunner_data_service.dart';
+import 'package:showrunner_flutter/services/data_service.dart';
 
 void main() {
   testWidgets('a command dialog cannot save through a replacement manager', (

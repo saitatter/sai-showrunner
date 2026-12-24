@@ -11,7 +11,7 @@ import '../../schema/resource.dart';
 import '../../plugins/twitch/account_runtime.dart';
 import '../../plugins/youtube/auth_service.dart';
 import '../../services/oauth_token.dart';
-import '../../services/showrunner_data_service.dart';
+import '../../services/data_service.dart';
 import 'obs_setup_persistence.dart';
 
 part 'setup_widgets.dart';

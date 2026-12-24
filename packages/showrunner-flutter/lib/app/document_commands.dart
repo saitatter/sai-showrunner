@@ -1,4 +1,4 @@
-part of 'showrunner_page.dart';
+part of 'page.dart';
 
 extension _ShowrunnerDocumentCommands on _ShowRunnerPageState {
   Future<void> _closeTab(WorkspaceId workspace) async {

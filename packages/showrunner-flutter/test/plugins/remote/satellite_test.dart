@@ -6,7 +6,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:showrunner_flutter/plugins/remote/satellite.dart';
 import 'package:showrunner_flutter/plugins/remote/remote_protocol.generated.dart';
 import 'package:showrunner_flutter/plugins/spellcast/cloud_pubsub.dart';
-import 'package:showrunner_flutter/services/showrunner_data_service.dart';
+import 'package:showrunner_flutter/services/data_service.dart';
 
 void main() {
   test(

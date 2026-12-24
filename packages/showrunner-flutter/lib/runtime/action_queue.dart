@@ -3,7 +3,7 @@ import 'expression.dart';
 import 'dart:async';
 import 'dart:math';
 
-import '../domain/errors/showrunner_error.dart';
+import '../domain/errors/error.dart';
 import 'cancellation.dart';
 
 final class QueuedGraphExecution {

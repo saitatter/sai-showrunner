@@ -1,4 +1,4 @@
-import '../../services/showrunner_data_service.dart';
+import '../../services/data_service.dart';
 import 'manifest.dart';
 import '../registry/plugin_registry.dart';
 

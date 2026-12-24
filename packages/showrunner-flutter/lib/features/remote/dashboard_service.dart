@@ -1,7 +1,7 @@
 import 'dart:convert';
 import 'dart:io';
 import '../../services/provider_http_policy.dart';
-import '../../services/showrunner_data_service.dart';
+import '../../services/data_service.dart';
 import '../../plugins/twitch/account_runtime.dart';
 
 typedef RemoteDashboardFetcher =

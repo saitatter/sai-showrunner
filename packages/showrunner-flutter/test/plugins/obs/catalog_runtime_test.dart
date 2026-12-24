@@ -6,7 +6,7 @@ import 'package:showrunner_flutter/plugins/obs/actions.dart';
 import 'package:showrunner_flutter/plugins/obs/catalog_runtime.dart';
 import 'package:showrunner_flutter/plugins/obs/ui/obs_workspace.dart';
 import 'package:showrunner_flutter/plugins/registry/plugin_registry.dart';
-import 'package:showrunner_flutter/services/showrunner_data_service.dart';
+import 'package:showrunner_flutter/services/data_service.dart';
 
 void main() {
   test('exposes structured settings schemas for common OBS source kinds', () {

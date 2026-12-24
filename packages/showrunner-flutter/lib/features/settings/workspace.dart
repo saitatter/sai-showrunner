@@ -3,7 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../runtime/chat/command_manager.dart';
 import 'backup_panel.dart';
 import '../../plugins/registry/plugin_registry.dart';
-import '../../services/showrunner_data_service.dart';
+import '../../services/data_service.dart';
 import '../plugins/metadata.dart';
 import 'interface_preferences.dart';
 import 'plugin_preferences_panel.dart';

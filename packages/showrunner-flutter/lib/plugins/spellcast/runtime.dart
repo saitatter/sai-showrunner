@@ -1,6 +1,6 @@
 import '../../runtime/expression.dart';
 import '../../services/http_provider_transports.dart';
-import '../../services/showrunner_data_service.dart';
+import '../../services/data_service.dart';
 import '../twitch/account_runtime.dart';
 
 typedef SpellcastRequest =

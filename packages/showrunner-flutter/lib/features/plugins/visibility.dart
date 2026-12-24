@@ -1,5 +1,5 @@
 import '../../plugins/registry/plugin_registry.dart';
-import '../../services/showrunner_data_service.dart';
+import '../../services/data_service.dart';
 
 Future<void> persistPluginEnabled({
   required ShowRunnerDataService dataService,

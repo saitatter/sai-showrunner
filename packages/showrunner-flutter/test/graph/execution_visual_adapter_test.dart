@@ -1,7 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:sai_nodes_core/sai_nodes_core.dart';
 import 'package:showrunner_flutter/graph/domain/automation_document.dart';
-import 'package:showrunner_flutter/graph/execution/showrunner_execution_visual_adapter.dart';
+import 'package:showrunner_flutter/graph/execution/execution_visual_adapter.dart';
 import 'package:showrunner_flutter/runtime/execution_trace.dart';
 
 void main() {

@@ -2,7 +2,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../plugins/registry/plugin_registry.dart';
 import '../../plugins/runtime/provider_event_workers.dart';
-import '../../services/showrunner_data_service.dart';
+import '../../services/data_service.dart';
 import '../resources/editor_registry.dart';
 import '../resources/workspace.dart';
 import 'workspace.dart';

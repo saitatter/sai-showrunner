@@ -1,5 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:showrunner_flutter/domain/errors/showrunner_error.dart';
+import 'package:showrunner_flutter/domain/errors/error.dart';
 import 'package:showrunner_flutter/schema/identifiers.dart';
 
 void main() {

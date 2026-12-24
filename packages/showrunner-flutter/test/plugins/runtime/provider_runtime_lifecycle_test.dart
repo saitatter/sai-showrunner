@@ -8,7 +8,7 @@ import 'package:showrunner_flutter/plugins/runtime/provider_event_workers.dart';
 import 'package:showrunner_flutter/plugins/runtime/provider_operation_policy.dart';
 import 'package:showrunner_flutter/plugins/twitch/first_chat_listener.dart';
 import 'package:showrunner_flutter/services/plugin_event_hub.dart';
-import 'package:showrunner_flutter/services/showrunner_data_service.dart';
+import 'package:showrunner_flutter/services/data_service.dart';
 
 void main() {
   late ShowRunnerDataService data;

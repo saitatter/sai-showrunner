@@ -4,7 +4,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:showrunner_flutter/graph/controller/automation_editor_controller.dart';
 import 'package:showrunner_flutter/graph/domain/automation_document.dart';
-import 'package:showrunner_flutter/graph/execution/showrunner_execution_visual_adapter.dart';
+import 'package:showrunner_flutter/graph/execution/execution_visual_adapter.dart';
 import 'package:showrunner_flutter/graph/ui/automation_graph_workspace.dart';
 import 'package:showrunner_flutter/plugins/registry/plugin_registry.dart';
 import 'package:showrunner_flutter/runtime/execution_trace.dart';

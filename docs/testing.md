@@ -134,12 +134,12 @@ described in the [ownership matrix](architecture.md#dependency-and-lifecycle-own
 | --- | --- |
 | Validated immutable settings snapshots, safe unknown-ID omission, ordered early navigation, coalesced writes and failure recovery | `test/app/workspace_navigation_controller_test.dart`; atomic settings patches preserve other preferences |
 | Save All, save/discard/cancel, revision and document-identity checks, pending modal cancellation | `test/app/document_session_coordinator_test.dart`; real repository round trips plus injected blocked writers |
-| Root owner restoration and awaited, repeatable shutdown; isolated Stream Plan state | `test/app/application_controller_test.dart`, `showrunner_services_test.dart` |
+| Root owner restoration and awaited, repeatable shutdown; isolated Stream Plan state | `test/app/application_controller_test.dart`, `services_test.dart` |
 | Dependency order, shutdown during blocked start, failed-start cleanup and continued cleanup after failures | `test/app/application_runtime_test.dart`, service tests and `test/plugins/registry/plugin_registry_test.dart`; failed start releases a real loopback listener |
 | Active action cancellation, retained pending queue work and no live gap timer after close | `test/runtime/automation_queue_manager_test.dart`; widget binding rejects leaked timers |
 | Variable writes finish before registry/notifier shutdown, late edits are rejected | `test/plugins/variables/variable_runtime_test.dart` holds a real resource transaction lock and verifies both persisted value and registry state |
 | Event writes finish before the event hub closes | `test/persistence/viewer_data_sync_test.dart` blocks a real SQLite write transaction |
-| Tray initialization/close race and exactly one icon destruction | `test/app/showrunner_tray_test.dart` mocks the platform method channel; this is not a claim about manual OS tray interaction |
+| Tray initialization/close race and exactly one icon destruction | `test/app/tray_test.dart` mocks the platform method channel; this is not a claim about manual OS tray interaction |
 | Cancelled document/profile guards and hide-to-tray keep services alive; duplicate close is guarded; timeout leaves the window open and teardown running | `test/app/window_close_coordinator_test.dart` |
 | Command routing follows the visible workspace and runtime availability | `test/app/app_command_registrar_test.dart`; the hidden-graph run probe failed against the original registrar before the guard was added |
 | All stable workspace IDs and resource document builders remain registered | `test/app/workspace_registry_test.dart`; product evidence points to the feature-owned builder files |

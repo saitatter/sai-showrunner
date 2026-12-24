@@ -3,7 +3,7 @@ import 'package:sai_nodes_core/sai_nodes_core.dart';
 import '../../components/data_inputs/data_input.dart';
 import '../../components/data_inputs/resource_schema.dart';
 import '../../graph/controller/automation_editor_controller.dart';
-import '../../graph/definitions/showrunner_graph_types.dart';
+import '../../graph/definitions/graph_types.dart';
 import '../../graph/domain/automation_document.dart';
 import '../../graph/ui/inline_automation_graph.dart';
 import '../../plugins/registry/plugin_registry.dart';

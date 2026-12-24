@@ -6,7 +6,7 @@ import '../../persistence/viewer_data_repository.dart';
 import '../../persistence/sqlite_viewer_data_repository.dart';
 import '../../runtime/automation_queue_manager.dart';
 import '../../services/plugin_event_hub.dart';
-import '../../services/showrunner_data_service.dart';
+import '../../services/data_service.dart';
 import '../../services/structured_logger.dart';
 import '../bluesky/bootstrap.dart';
 import '../chat_commands/bootstrap.dart';

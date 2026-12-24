@@ -5,7 +5,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:showrunner_flutter/plugins/elgato/bootstrap.dart';
 import 'package:showrunner_flutter/plugins/registry/plugin_bootstrap.dart';
 import 'package:showrunner_flutter/plugins/registry/plugin_registry.dart';
-import 'package:showrunner_flutter/services/showrunner_data_service.dart';
+import 'package:showrunner_flutter/services/data_service.dart';
 
 void main() {
   testWidgets(

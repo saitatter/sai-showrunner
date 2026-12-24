@@ -9,7 +9,7 @@ import '../../app/feedback.dart';
 import '../../runtime/action_queue.dart';
 import '../../runtime/automation_queue_manager.dart';
 import '../../schema/queue.dart';
-import '../../services/showrunner_data_service.dart';
+import '../../services/data_service.dart';
 
 class QueueWorkspace extends StatefulWidget {
   const QueueWorkspace({

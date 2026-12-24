@@ -8,7 +8,7 @@ import 'package:showrunner_flutter/app/system_bar.dart';
 import 'package:showrunner_flutter/app/workspace_registry.dart';
 import 'package:showrunner_flutter/features/settings/interface_preferences.dart';
 import 'package:showrunner_flutter/plugins/registry/plugin_registry.dart';
-import 'package:showrunner_flutter/services/showrunner_data_service.dart';
+import 'package:showrunner_flutter/services/data_service.dart';
 
 void main() {
   testWidgets('renders the reference system bar chrome', (tester) async {

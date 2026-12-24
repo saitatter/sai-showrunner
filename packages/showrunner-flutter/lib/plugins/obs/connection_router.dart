@@ -3,7 +3,7 @@ import '../../schema/identifiers.dart';
 import '../../schema/resource.dart';
 import '../../runtime/expression.dart';
 import '../../services/plugin_event_hub.dart';
-import '../../services/showrunner_data_service.dart';
+import '../../services/data_service.dart';
 import 'actions.dart';
 import 'transport.dart';
 

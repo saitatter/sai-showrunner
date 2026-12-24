@@ -1,7 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../../../schema/resource.dart';
-import '../../../services/showrunner_data_service.dart';
+import '../../../services/data_service.dart';
 import '../account_runtime.dart';
 
 class BlueskyWorkspace extends StatefulWidget {

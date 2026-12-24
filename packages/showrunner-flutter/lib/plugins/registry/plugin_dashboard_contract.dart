@@ -1,7 +1,7 @@
 import 'package:flutter/widgets.dart';
 
 import '../../app/workspace_registry.dart';
-import '../../services/showrunner_data_service.dart';
+import '../../services/data_service.dart';
 import '../runtime/provider_event_workers.dart';
 import 'plugin_registry.dart';
 

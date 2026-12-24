@@ -3,7 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:sai_nodes_core/sai_nodes_core.dart';
 import 'package:showrunner_flutter/graph/controller/automation_document_sessions.dart';
 import 'package:showrunner_flutter/graph/controller/automation_editor_controller.dart';
-import 'package:showrunner_flutter/graph/definitions/showrunner_graph_types.dart';
+import 'package:showrunner_flutter/graph/definitions/graph_types.dart';
 import 'package:showrunner_flutter/graph/domain/automation_document.dart';
 import 'package:showrunner_flutter/graph/ui/automation_graph_workspace.dart';
 import 'package:showrunner_flutter/graph/ui/automation_resource_workspace.dart';

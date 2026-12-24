@@ -7,7 +7,7 @@ import 'twitch_reward_dialog.dart';
 import '../../registry/plugin_registry.dart';
 import '../../runtime/provider_event_workers.dart';
 import '../../../runtime/expression.dart';
-import '../../../services/showrunner_data_service.dart';
+import '../../../services/data_service.dart';
 import '../../../schema/resource.dart';
 import '../../../features/resources/duration_field.dart';
 import '../channel_runtime.dart';

@@ -4,7 +4,7 @@ import 'package:showrunner_flutter/schema/identifiers.dart';
 import '../../persistence/resource_repository.dart';
 import '../../runtime/expression.dart';
 import '../../schema/resource.dart';
-import '../../services/showrunner_data_service.dart';
+import '../../services/data_service.dart';
 import 'manifest.dart';
 
 typedef BlueskyAccountLogin =

@@ -5,7 +5,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../persistence/automation_repository.dart';
 import '../../graph/domain/automation_validation.dart';
-import '../../services/showrunner_data_service.dart';
+import '../../services/data_service.dart';
 
 class AutomationCatalogWorkspace extends StatefulWidget {
   const AutomationCatalogWorkspace({

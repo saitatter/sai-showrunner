@@ -6,7 +6,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../registry/plugin_registry.dart';
 import '../../../services/provider_settings_validator.dart';
-import '../../../services/showrunner_data_service.dart';
+import '../../../services/data_service.dart';
 import '../../../runtime/expression.dart';
 import '../catalog_runtime.dart';
 import 'obs_workspace_dialogs.dart';

@@ -1,5 +1,5 @@
 import 'package:sai_nodes_core/sai_nodes_core.dart';
-import 'showrunner_graph_types.dart';
+import 'graph_types.dart';
 
 /// Shelves for the nodes the app itself provides. Integrations are listed by
 /// plugin instead, so [of] returns null for their nodes.

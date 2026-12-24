@@ -1,4 +1,4 @@
-import '../../services/showrunner_data_service.dart';
+import '../../services/data_service.dart';
 import '../../services/plugin_event_hub.dart';
 import '../../schema/json.dart';
 import '../runtime/provider_event.dart';

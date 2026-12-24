@@ -7,7 +7,7 @@ import '../../persistence/resource_repository.dart';
 import '../../plugins/variables/runtime.dart';
 import '../../schema/resource.dart';
 import '../../services/plugin_event_hub.dart';
-import '../../services/showrunner_data_service.dart';
+import '../../services/data_service.dart';
 
 import 'catalog_controller.dart';
 import 'inputs.dart';

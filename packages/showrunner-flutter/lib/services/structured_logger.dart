@@ -2,7 +2,7 @@ import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 
-import '../domain/errors/showrunner_error.dart';
+import '../domain/errors/error.dart';
 
 enum LogLevel { debug, info, warning, error }
 

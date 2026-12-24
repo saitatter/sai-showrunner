@@ -10,7 +10,7 @@ import 'package:showrunner_flutter/plugins/registry/default_plugin_registrar.dar
 import 'package:showrunner_flutter/plugins/runtime/provider_event_workers.dart';
 import 'package:showrunner_flutter/runtime/action_queue.dart';
 import 'package:showrunner_flutter/services/plugin_event_hub.dart';
-import 'package:showrunner_flutter/services/showrunner_data_service.dart';
+import 'package:showrunner_flutter/services/data_service.dart';
 
 void main() {
   testWidgets('Home widgets can be moved, removed, added and reset', (

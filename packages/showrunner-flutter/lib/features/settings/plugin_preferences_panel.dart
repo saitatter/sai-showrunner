@@ -1,6 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 import '../../plugins/registry/plugin_registry.dart';
-import '../../services/showrunner_data_service.dart';
+import '../../services/data_service.dart';
 import '../../persistence/document_revision.dart';
 import '../plugins/settings_snapshot.dart';
 import '../plugins/setting_value.dart';

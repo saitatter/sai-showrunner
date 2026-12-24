@@ -2,7 +2,7 @@ import 'dart:async';
 
 import 'package:flutter/foundation.dart';
 
-import '../../services/showrunner_data_service.dart';
+import '../../services/data_service.dart';
 import '../workspace_document_manager.dart';
 import '../workspace_registry.dart';
 

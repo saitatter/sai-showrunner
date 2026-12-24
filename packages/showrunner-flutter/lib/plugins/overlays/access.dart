@@ -2,7 +2,7 @@ import 'dart:convert';
 import 'dart:math';
 import 'dart:io';
 import 'package:crypto/crypto.dart';
-import '../../services/showrunner_data_service.dart';
+import '../../services/data_service.dart';
 
 /// Installation-owned secret; browser capabilities are derived per resource.
 final class OverlayAccessTokens {

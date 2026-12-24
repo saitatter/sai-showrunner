@@ -2,7 +2,7 @@ import '../../services/http_provider_transports.dart';
 import '../runtime/provider_operation_policy.dart';
 import 'actions.dart';
 import 'oauth_session.dart';
-import '../../services/showrunner_data_service.dart';
+import '../../services/data_service.dart';
 
 typedef TwitchRuntimeRequestFactory =
     TwitchRequest Function({

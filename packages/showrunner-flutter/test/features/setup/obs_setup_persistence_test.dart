@@ -1,4 +1,4 @@
-import 'package:showrunner_flutter/services/showrunner_data_service.dart';
+import 'package:showrunner_flutter/services/data_service.dart';
 import 'package:showrunner_flutter/schema/identifiers.dart';
 import 'dart:io';
 

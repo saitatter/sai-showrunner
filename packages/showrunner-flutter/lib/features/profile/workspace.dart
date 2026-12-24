@@ -19,7 +19,7 @@ import '../../plugins/runtime/provider_event_workers.dart';
 import '../../runtime/profile_runtime.dart';
 import '../../schema/json.dart';
 import '../../schema/profile.dart';
-import '../../services/showrunner_data_service.dart';
+import '../../services/data_service.dart';
 import '../resources/options.dart';
 import 'boolean_expression_editor.dart';
 import 'trigger_editor_card.dart';

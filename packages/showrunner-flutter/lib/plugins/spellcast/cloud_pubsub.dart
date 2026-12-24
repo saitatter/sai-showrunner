@@ -8,7 +8,7 @@ import '../../schema/json.dart';
 import '../../schema/resource.dart';
 import '../../services/http_provider_transports.dart';
 import '../../services/plugin_event_hub.dart';
-import '../../services/showrunner_data_service.dart';
+import '../../services/data_service.dart';
 import '../twitch/account_runtime.dart';
 
 typedef CloudPubSubNegotiator = Future<String> Function(String accessToken);

@@ -6,7 +6,7 @@ import 'package:flutter_tts/flutter_tts.dart';
 import 'package:showrunner_flutter/plugins/sound/output.dart';
 import 'package:showrunner_flutter/plugins/sound/bootstrap.dart';
 import 'package:showrunner_flutter/plugins/registry/plugin_registry.dart';
-import 'package:showrunner_flutter/services/showrunner_data_service.dart';
+import 'package:showrunner_flutter/services/data_service.dart';
 import 'package:showrunner_flutter/plugins/sound/tts_runtime.dart';
 import 'package:showrunner_flutter/runtime/cancellation.dart';
 

@@ -1,8 +1,8 @@
 import 'dart:async';
-import '../../graph/definitions/showrunner_graph_types.dart';
+import '../../graph/definitions/graph_types.dart';
 import '../../graph/domain/automation_document.dart';
 import '../../services/plugin_event_hub.dart';
-import '../../services/showrunner_data_service.dart';
+import '../../services/data_service.dart';
 import '../registry/plugin_factory_settings.dart';
 import '../registry/plugin_registry.dart';
 import 'dashboard_host.dart';

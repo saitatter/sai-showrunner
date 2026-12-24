@@ -8,7 +8,7 @@ import '../../persistence/automation_bundle_service.dart';
 import '../../persistence/filesystem/atomic_file.dart';
 import '../../persistence/project_backup_service.dart';
 import '../../runtime/chat/command_manager.dart';
-import '../../services/showrunner_data_service.dart';
+import '../../services/data_service.dart';
 import '../support/external_url.dart';
 
 const _bundleExtension = '.showrunner-bundle.json';

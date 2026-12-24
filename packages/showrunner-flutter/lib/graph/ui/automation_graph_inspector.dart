@@ -10,7 +10,7 @@ import '../editor/graph_inspector.dart';
 import '../editor/graph_inspector_card.dart';
 import '../editor/graph_value_input.dart';
 import '../editor/graph_workspace_commands.dart';
-import '../execution/showrunner_execution_visual_adapter.dart';
+import '../execution/execution_visual_adapter.dart';
 import 'automation_execution_path.dart';
 import 'automation_graph_adapter.dart';
 import 'automation_graph_schema_input.dart';
