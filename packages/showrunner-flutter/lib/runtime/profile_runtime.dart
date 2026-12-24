@@ -1,4 +1,5 @@
 import 'cancellation.dart';
+import 'trigger_chain.dart';
 import 'profile_session.dart';
 export 'profile_session.dart';
 import 'automation_invocation_service.dart';
@@ -76,6 +77,12 @@ final class DartProfileRuntime {
 
   /// Zone value naming the profile whose automation is running.
   static const _runningProfile = #runningProfile;
+
+  static String _chainKey(String profileId, _ProfileTriggerTarget target) =>
+      '$profileId\u0000${target.automation.id}\u0000${target.nodeId}';
+
+  static bool _causedBy(String profileId, _ProfileTriggerTarget target) =>
+      TriggerChain.current.contains(_chainKey(profileId, target));
 
   Set<String> get managedProfileIds => _managedSessions.keys.toSet();
 
@@ -498,7 +505,7 @@ final class DartProfileRuntime {
         if (pluginId == const PluginId('ShowRunner') &&
             triggerId == const TriggerId('autoRun')) {
           void listener() {
-            if (!isActive(profileId)) return;
+            if (!isActive(profileId) || _causedBy(profileId, target)) return;
             run(target);
           }
 
@@ -528,7 +535,9 @@ final class DartProfileRuntime {
           void listener() {
             if (!isActive(profileId)) return;
             final currentValue = evaluate();
-            if (currentValue && lastValue != true) {
+            if (currentValue &&
+                lastValue != true &&
+                !_causedBy(profileId, target)) {
               run(target);
             }
             lastValue = currentValue;
@@ -690,6 +699,7 @@ final class DartProfileRuntime {
       onNodeExit: onNodeExit,
       queueId: target.automation.queueId,
       entryNodeId: target.nodeId,
+      chainKey: _chainKey(profileId, target),
       sourceMetadata: {
         'sourceType': 'profile',
         'sourceId': profileId,
@@ -703,6 +713,7 @@ final class DartProfileRuntime {
     EvaluationContext context, {
     String? queueId,
     String? entryNodeId,
+    String? chainKey,
     RuntimeMap? sourceMetadata,
     void Function(String nodeId)? onNodeEnter,
     void Function(String nodeId)? onNodeExit,
@@ -733,7 +744,7 @@ final class DartProfileRuntime {
           ),
         );
     final execution = runZoned(
-      invoke,
+      () => TriggerChain.run({...TriggerChain.current, ?chainKey}, invoke),
       zoneValues: {_runningProfile: sourceMetadata?['sourceId']},
     );
     _executions.add(execution);

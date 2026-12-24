@@ -1,5 +1,6 @@
 import 'queued_automation_source.dart';
 import 'snapshot.dart';
+import 'trigger_chain.dart';
 import '../graph/domain/automation_document.dart';
 import 'dart:async';
 
@@ -42,6 +43,10 @@ final class DartAutomationQueueManager {
   bool _disposed = false;
   Future<void>? _disposeFuture;
   final _gapWaits = <Completer<void>>{};
+
+  /// Zone that queued each item. One drain serves items from many callers, and
+  /// zone values such as the profile a run belongs to must stay with the item.
+  final _callers = Expando<({Zone zone, Set<String> triggers})>();
 
   DartActionQueue get defaultQueue => _queues['default']!;
 
@@ -130,6 +135,7 @@ final class DartAutomationQueueManager {
       metadata: metadata,
     ).toWire();
     final item = queue.enqueue(source, state, locals: locals);
+    _callers[item] = (zone: Zone.current, triggers: TriggerChain.current);
     unawaited(drain(queueKey));
     return item;
   }
@@ -246,14 +252,25 @@ final class DartAutomationQueueManager {
             'startedAt': item.startedAt?.toIso8601String(),
           });
           final source = QueuedAutomationSource.fromWire(item.source);
-          return execute(
-            source.document,
-            EvaluationContext(
-              locals: copyRuntimeMap(item.locals),
-              contextState: copyRuntimeMap(item.contextState),
-              cancellationToken: queue.runningCancellationToken,
+          final caller = _callers[item];
+          // Errors cannot leave their error zone, so only a caller sharing it
+          // can host the run.
+          final zone = caller?.zone.errorZone == Zone.current.errorZone
+              ? caller!.zone
+              : Zone.current;
+          return zone.run(
+            () => TriggerChain.run(
+              caller?.triggers ?? const {},
+              () => execute(
+                source.document,
+                EvaluationContext(
+                  locals: copyRuntimeMap(item.locals),
+                  contextState: copyRuntimeMap(item.contextState),
+                  cancellationToken: queue.runningCancellationToken,
+                ),
+                item,
+              ),
             ),
-            item,
           );
         }, timeout: queue.defaultTimeout);
       } catch (_) {
