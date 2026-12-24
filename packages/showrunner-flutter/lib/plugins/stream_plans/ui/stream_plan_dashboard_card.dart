@@ -200,104 +200,98 @@ class _StreamPlanDashboardCardState extends State<StreamPlanDashboardCard> {
     return DashboardCard(
       icon: mdiIcon(0xF00F0),
       title: 'Stream Plan',
-      child: SizedBox(
-        height: 292,
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            Row(
-              children: [
-                Expanded(
-                  child: SrDropdown<String>(
-                    isExpanded: true,
-                    value: selected?.id,
-                    hint: const Text('Select a plan'),
-                    items: [
-                      for (final plan in widget.plans)
-                        DropdownMenuItem(
-                          value: plan.id,
-                          child: Text(plan.name),
-                        ),
-                    ],
-                    onChanged: widget.plans.isEmpty || active
-                        ? null
-                        : (value) => setState(() => _selectedPlanId = value),
-                  ),
-                ),
-                const SizedBox(width: 8),
-                IconButton(
-                  tooltip: active
-                      ? 'Deactivate stream plan'
-                      : 'Activate stream plan',
-                  onPressed:
-                      _busy || selected == null || (!active && parsed == null)
-                      ? null
-                      : _toggle,
-                  icon: Icon(active ? Icons.stop_circle : Icons.play_circle),
-                ),
-              ],
-            ),
-            const SizedBox(height: 4),
-            Expanded(
-              child: Container(
-                decoration: BoxDecoration(
-                  border: Border.all(color: ShowRunnerColors.surfaceBorder),
-                  borderRadius: BorderRadius.circular(4),
-                ),
-                padding: const EdgeInsets.all(4),
-                child: selected == null
-                    ? const SizedBox.expand()
-                    : SingleChildScrollView(
-                        scrollDirection: Axis.horizontal,
-                        child: Row(
-                          children: [
-                            for (final segment
-                                in parsed?.segments ??
-                                    <StreamPlanSegmentData>[])
-                              Padding(
-                                padding: const EdgeInsets.only(right: 4),
-                                child: Chip(label: Text(segment.name)),
-                              ),
-                          ],
-                        ),
-                      ),
-              ),
-            ),
-            if (selected != null && parsed != null) ...[
-              const SizedBox(height: 4),
-              Text(
-                active
-                    ? 'Active${runtime?.activeSegmentId == null ? '' : ' · ${runtime!.activeSegmentId}'}'
-                    : '${parsed.segments.length} segments',
-              ),
-              if (active)
-                Row(
-                  children: [
-                    IconButton(
-                      tooltip: 'Previous segment',
-                      onPressed: () => _move(false),
-                      icon: const Icon(Icons.skip_previous),
-                    ),
-                    IconButton(
-                      tooltip: 'Next segment',
-                      onPressed: () => _move(true),
-                      icon: const Icon(Icons.skip_next),
-                    ),
+      fillFrom: 292,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Row(
+            children: [
+              Expanded(
+                child: SrDropdown<String>(
+                  isExpanded: true,
+                  value: selected?.id,
+                  hint: const Text('Select a plan'),
+                  items: [
+                    for (final plan in widget.plans)
+                      DropdownMenuItem(value: plan.id, child: Text(plan.name)),
                   ],
+                  onChanged: widget.plans.isEmpty || active
+                      ? null
+                      : (value) => setState(() => _selectedPlanId = value),
                 ),
-            ],
-            if (loadError != null)
-              Text(
-                'Invalid stream plan: $loadError',
-                style: TextStyle(color: Theme.of(context).colorScheme.error),
               ),
-            if (_error != null)
-              Text(
-                'Stream Plan action failed: $_error',
-                style: TextStyle(color: Theme.of(context).colorScheme.error),
+              const SizedBox(width: 8),
+              IconButton(
+                tooltip: active
+                    ? 'Deactivate stream plan'
+                    : 'Activate stream plan',
+                onPressed:
+                    _busy || selected == null || (!active && parsed == null)
+                    ? null
+                    : _toggle,
+                icon: Icon(active ? Icons.stop_circle : Icons.play_circle),
+              ),
+            ],
+          ),
+          const SizedBox(height: 4),
+          Expanded(
+            child: Container(
+              decoration: BoxDecoration(
+                border: Border.all(color: ShowRunnerColors.surfaceBorder),
+                borderRadius: BorderRadius.circular(4),
+              ),
+              padding: const EdgeInsets.all(4),
+              child: selected == null
+                  ? const SizedBox.expand()
+                  : SingleChildScrollView(
+                      scrollDirection: Axis.horizontal,
+                      child: Row(
+                        children: [
+                          for (final segment
+                              in parsed?.segments ?? <StreamPlanSegmentData>[])
+                            Padding(
+                              padding: const EdgeInsets.only(right: 4),
+                              child: Chip(label: Text(segment.name)),
+                            ),
+                        ],
+                      ),
+                    ),
+            ),
+          ),
+          if (selected != null && parsed != null) ...[
+            const SizedBox(height: 4),
+            Text(
+              active
+                  ? 'Active${runtime?.activeSegmentId == null ? '' : ' · ${runtime!.activeSegmentId}'}'
+                  : '${parsed.segments.length} segments',
+            ),
+            if (active)
+              Row(
+                children: [
+                  IconButton(
+                    tooltip: 'Previous segment',
+                    onPressed: () => _move(false),
+                    icon: const Icon(Icons.skip_previous),
+                  ),
+                  IconButton(
+                    tooltip: 'Next segment',
+                    onPressed: () => _move(true),
+                    icon: const Icon(Icons.skip_next),
+                  ),
+                ],
               ),
           ],
-        ),
+          if (loadError != null)
+            Text(
+              'Invalid stream plan: $loadError',
+              style: TextStyle(color: Theme.of(context).colorScheme.error),
+            ),
+          if (_error != null)
+            Text(
+              'Stream Plan action failed: $_error',
+              style: TextStyle(color: Theme.of(context).colorScheme.error),
+            ),
+        ],
       ),
     );
   }

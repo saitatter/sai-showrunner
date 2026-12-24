@@ -319,42 +319,49 @@ class _TwitchDashboardCardState extends State<TwitchDashboardCard> {
         final botConfigured = _botConfigured(
           accounts.length > 1 ? accounts[1] : null,
         );
-        return Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            if (_accountError != null)
-              WorkspaceNotice(
-                message:
-                    'Twitch sign-in failed. Check the account connection and retry.',
-                icon: Icons.error_outline,
-                color: Theme.of(context).colorScheme.error,
-              ),
-            if (!channelConfigured)
-              WorkspaceNotice(
-                message: 'ShowRunner needs your Twitch account to run',
-                icon: Icons.cancel_outlined,
-                color: Theme.of(context).colorScheme.error,
-                action: _accountButton(
-                  context,
-                  accountId: 'channel',
-                  label: 'Sign into Channel',
-                ),
-              ),
-            if (!botConfigured)
-              WorkspaceNotice(
-                message:
-                    'ShowRunner needs a bot account to run. You can use a separate bot account or just sign into your channel again.',
-                icon: Icons.cancel_outlined,
-                color: Theme.of(context).colorScheme.error,
-                action: _accountButton(
-                  context,
-                  accountId: 'bot',
-                  label: 'Sign into Bot',
-                ),
-              ),
-            if (channelConfigured) _buildChannelStats(context),
-            _buildStreamInfo(context),
-          ],
+        return LayoutBuilder(
+          builder: (context, constraints) {
+            final narrow = constraints.maxWidth < 380;
+            return Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                if (_accountError != null)
+                  WorkspaceNotice(
+                    message:
+                        'Twitch sign-in failed. Check the account connection and retry.',
+                    icon: Icons.error_outline,
+                    color: Theme.of(context).colorScheme.error,
+                  ),
+                if (!channelConfigured)
+                  WorkspaceNotice(
+                    stacked: narrow,
+                    message: 'ShowRunner needs your Twitch account to run',
+                    icon: Icons.cancel_outlined,
+                    color: Theme.of(context).colorScheme.error,
+                    action: _accountButton(
+                      context,
+                      accountId: 'channel',
+                      label: 'Sign into Channel',
+                    ),
+                  ),
+                if (!botConfigured)
+                  WorkspaceNotice(
+                    stacked: narrow,
+                    message:
+                        'ShowRunner needs a bot account to run. You can use a separate bot account or just sign into your channel again.',
+                    icon: Icons.cancel_outlined,
+                    color: Theme.of(context).colorScheme.error,
+                    action: _accountButton(
+                      context,
+                      accountId: 'bot',
+                      label: 'Sign into Bot',
+                    ),
+                  ),
+                if (channelConfigured) _buildChannelStats(context),
+                _buildStreamInfo(context, wide: constraints.maxWidth >= 560),
+              ],
+            );
+          },
         );
       },
     ),
@@ -415,19 +422,32 @@ class _TwitchDashboardCardState extends State<TwitchDashboardCard> {
     ),
   );
 
-  Widget _buildStreamInfo(BuildContext context) => Column(
+  /// The fields share a line when [wide].
+  Widget _buildStreamInfo(BuildContext context, {required bool wide}) => Column(
     crossAxisAlignment: CrossAxisAlignment.stretch,
     children: [
-      TextField(
-        controller: _titleController,
-        focusNode: _titleFocus,
-        decoration: const InputDecoration(labelText: 'Title'),
-      ),
-      const SizedBox(height: 8),
-      TextField(
-        controller: _categoryController,
-        focusNode: _categoryFocus,
-        decoration: const InputDecoration(labelText: 'Category'),
+      Flex(
+        direction: wide ? Axis.horizontal : Axis.vertical,
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Flexible(
+            flex: wide ? 3 : 0,
+            child: TextField(
+              controller: _titleController,
+              focusNode: _titleFocus,
+              decoration: const InputDecoration(labelText: 'Title'),
+            ),
+          ),
+          const SizedBox.square(dimension: 8),
+          Flexible(
+            flex: wide ? 2 : 0,
+            child: TextField(
+              controller: _categoryController,
+              focusNode: _categoryFocus,
+              decoration: const InputDecoration(labelText: 'Category'),
+            ),
+          ),
+        ],
       ),
       if (_tags.isNotEmpty) ...[
         const SizedBox(height: 8),

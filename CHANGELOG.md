@@ -3,7 +3,7 @@
 ## Unreleased
 
 ### Features
-- Make Home customizable: `Customize` reorders widgets by dragging or with buttons, switches them between half and full width, removes them and adds them back, including new optional `YouTube` and `Shortcuts` widgets; the arrangement is saved and `Reset` restores the default.
+- Make Home customizable: `Customize` turns it into a 12-column grid where widgets are dragged by their header and resized by their edges or corner, with a ghost that shows the final arrangement before the drop; content adapts to the size of its widget. Widgets can also be moved, resized, removed and added back from buttons, including new optional `YouTube` and `Shortcuts` widgets; the arrangement is saved and `Reset` restores the default.
 - Redesign the automation graph editor: `Add node` opens a searchable, keyboard-driven menu at the cursor that lists built-in nodes (logic, math, text, lists, conversion, variables, time, queues) apart from plugins; nodes show their icon, typed ports and compact fields; the toolbar gains zoom, arrange and connection-style controls next to a graph status line; and the inspector is organized into collapsible cards for details, settings, graph health, subgraphs and the last run.
 - Add node groups to the automation graph: `Ctrl+G`, the toolbar or the canvas menu wraps nodes in a named, coloured area that moves with its contents; drag nodes in or out to change what it holds.
 - Snap dragged connections to the nearest compatible port, preferring the same type, and highlight every port that accepts the connection.

@@ -22,6 +22,7 @@ class YouTubeDashboardCard extends StatelessWidget {
       return DashboardCard(
         iconWidget: const YoutubeBrandIcon(size: 17),
         title: 'YouTube',
+        grow: true,
         child: Row(
           children: [
             Icon(

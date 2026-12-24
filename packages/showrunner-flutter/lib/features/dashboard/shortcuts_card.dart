@@ -13,6 +13,7 @@ class ShortcutsDashboardCard extends StatelessWidget {
   Widget build(BuildContext context) => DashboardCard(
     icon: Icons.near_me_outlined,
     title: 'Shortcuts',
+    grow: true,
     child: Wrap(
       spacing: 8,
       runSpacing: 8,
