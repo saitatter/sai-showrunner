@@ -2,6 +2,7 @@ import 'package:showrunner_flutter/persistence/chat_command_repository.dart';
 import 'dart:convert';
 import 'dart:io';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:showrunner_flutter/domain/chat/preferences.dart';
 import 'package:showrunner_flutter/features/chat/dock_service.dart';
 import 'package:showrunner_flutter/domain/chat/message.dart';
 import 'package:showrunner_flutter/runtime/chat/command_manager.dart';
@@ -329,4 +330,65 @@ void main() {
       expect(runtime.messages, isEmpty);
     },
   );
+
+  test('polling repeats neither an unchanged chat nor its catalog', () async {
+    Future<({int status, String? tag, Map? body})> poll({
+      String? tag,
+      String? catalog,
+    }) async {
+      final request = await client.getUrl(url.resolve('/api/chat'));
+      request.headers.set('x-showrunner-chat', url.fragment);
+      if (tag != null) request.headers.set('if-none-match', tag);
+      if (catalog != null) request.headers.set('x-showrunner-catalog', catalog);
+      final response = await request.close();
+      final text = await utf8.decoder.bind(response).join();
+      return (
+        status: response.statusCode,
+        tag: response.headers.value('etag'),
+        body: text.isEmpty ? null : jsonDecode(text) as Map,
+      );
+    }
+
+    void say(String id) => runtime.ingest(
+      ChatMessage(
+        platform: ChatPlatform.twitch,
+        id: id,
+        channelId: 'channel',
+        userId: 'viewer',
+        userName: 'Viewer',
+        text: id,
+        receivedAt: DateTime.utc(2026),
+      ),
+    );
+
+    final first = await poll();
+    final catalog = first.body!['catalog'] as String;
+    expect(first.body!['emotes'], isNotEmpty);
+    expect((await poll(tag: first.tag, catalog: catalog)).status, 304);
+
+    say('two');
+    final next = await poll(tag: first.tag, catalog: catalog);
+    expect(next.status, 200);
+    expect(next.body!['messages'], hasLength(2));
+    expect(next.body!['catalog'], catalog);
+    expect(next.body!.keys, isNot(contains('emotes')));
+    expect(next.body!.keys, isNot(contains('completions')));
+
+    // A dock without the catalog, or with an old one, gets it again.
+    expect((await poll()).body!['completions'], isNotEmpty);
+    await runtime.savePreferences(
+      ChatPreferences.fromJson({
+        ...runtime.preferences.toJson(),
+        'animatedEmotes': !runtime.preferences.animatedEmotes,
+      }),
+    );
+    final changed = await poll(tag: next.tag, catalog: catalog);
+    expect(changed.body!['catalog'], isNot(catalog));
+    expect(changed.body!['emotes'], isNotEmpty);
+
+    // Answers of an earlier listener never pass as current.
+    await dock.stop();
+    url = await dock.start();
+    expect((await poll(tag: changed.tag)).status, 200);
+  });
 }

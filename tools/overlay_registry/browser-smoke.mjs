@@ -168,6 +168,7 @@ try {
   }
   if (await evaluate('Boolean(window.chatXss) || document.querySelector("article b") !== null')) throw new Error('Chat dock interpreted a message or user name as HTML.');
   if (!(await evaluate(`[...document.querySelectorAll('.role-badge')].some(badge => badge.textContent === '\\u{1F48E}')`))) throw new Error('Role badge without an image lost its symbol.');
+  await evaluate(`document.querySelectorAll('article').forEach(row => { row.dataset.kept = 'yes' })`);
   await evaluate(`document.querySelector('#filter').value='twitch'; document.querySelector('#filter').dispatchEvent(new Event('change'))`);
   if (!(await evaluate('document.querySelectorAll("article").length === 1 && document.querySelector("article").textContent.includes("Twitch Viewer")'))) throw new Error('Chat dock platform filter failed.');
   await evaluate(`document.querySelector('#platform').value='youtube'; document.querySelector('#message').value='Browser dock message'; document.querySelector('#composer').requestSubmit()`);
@@ -191,6 +192,7 @@ try {
   dockMessages.push({identity:'twitch:channel:late',quickActions:[{id:'pinMessage',label:'Pin message'}],platform:'twitch',viewerId:'late',viewerName:'Late',message:'Incoming during pause',isOwner:false,deleted:false});
   await pause(1100);
   if (await evaluate(`document.querySelector('#messages').textContent.includes('Incoming during pause')`)) throw new Error('Paused dock rendered new arrivals.');
+  if (!(await evaluate(`document.querySelector('article').dataset.kept === 'yes'`))) throw new Error('Chat dock rebuilt a message that did not change.');
   await evaluate(`document.querySelector('#message').value='/resume'; document.querySelector('#composer').requestSubmit()`);
   await pause(50);
   if (!(await evaluate(`document.querySelector('#messages').textContent.includes('Incoming during pause')`))) throw new Error('Resumed dock did not show arrivals.');

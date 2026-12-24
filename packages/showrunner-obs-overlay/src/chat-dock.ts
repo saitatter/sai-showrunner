@@ -91,7 +91,6 @@ const form = element<HTMLFormElement>("composer")
 const token = location.hash.slice(1)
 let messages: Message[] = []
 let emotes: Emote[] = []
-let signature = ""
 let completions: Record<string, Completion[]> = {}
 let candidates: Completion[] = []
 let selectedCompletion = 0
@@ -99,16 +98,113 @@ let pausedIdentities: Set<string> | undefined
 let userIdentity: string | undefined
 const userKey = (message: Message) => `${message.platform}:${(message as Message & { viewerId?: string }).viewerId ?? ""}`
 
-async function request(path: string, body?: unknown) {
-  const response = await fetch(path, { method: body ? "POST" : "GET", headers: { "x-showrunner-chat": token, "Content-Type": "application/json" }, body: body ? JSON.stringify(body) : undefined })
-  if (!response.ok) throw new Error(response.status === 401 ? "Re-copy the OBS dock URL from ShowRunner Chat." : "Chat operation failed. Check the connection and permissions in ShowRunner.")
+function requestError(response: Response) {
+  return new Error(response.status === 401 ? "Re-copy the OBS dock URL from ShowRunner Chat." : "Chat operation failed. Check the connection and permissions in ShowRunner.")
+}
+async function request(path: string, body: unknown) {
+  const response = await fetch(path, { method: "POST", headers: { "x-showrunner-chat": token, "Content-Type": "application/json" }, body: JSON.stringify(body) })
+  if (!response.ok) throw requestError(response)
   return response.json()
 }
-function render() {
-  const atBottom = history.scrollHeight - history.scrollTop - history.clientHeight < 50
-  history.replaceChildren()
+function eventRow(event: FeedEvent, configured: ConfiguredAction[]) {
+  const row = document.createElement("article"), title = document.createElement("strong"), text = document.createElement("p")
+  title.textContent = `${event.platform} - ${event.eventType} - ${event.viewerName}`; text.textContent = event.message
+  row.append(title, text)
+  for (const action of configured.filter(a => a.platforms.includes(event.platform))) {
+    const button = document.createElement("button"); button.type = "button"; button.textContent = action.label; button.dataset.color = action.color
+    button.addEventListener("click", async () => { button.disabled = true
+      try { await request("/api/configured-action", {id:action.id, platform:event.platform, eventId:event.eventId}); status.textContent = "Action queued." }
+      catch (error) { status.textContent = String(error) } finally { button.disabled = false }
+    }); row.append(button)
+  }
+  return row
+}
+function messageRow(message: Message, configured: ConfiguredAction[]) {
+  const row = document.createElement("article")
+  row.classList.toggle("highlighted", message.highlighted === true)
+  const title = document.createElement("strong")
+  title.textContent = `${preferences.timestamps && message.time ? new Date(message.time).toLocaleTimeString() + " " : ""}${preferences.platformIcons ? message.platform + " - " : ""}${message.viewerName}`
+  const avatar = publicProfileImage(message.profile?.avatarUrl, "chat-avatar", `Avatar for ${message.viewerName}`)
+  if (avatar) title.prepend(avatar)
+  if (preferences.roleBadges) appendProfileBadges(title, message.profile)
+  const text = document.createElement("p")
+  if (message.deleted) text.textContent = "Message deleted"
+  else if (message.parts) {
+    for (const part of message.parts) {
+      let url: URL | undefined
+      try { if (part.imageUrl) url = new URL(part.imageUrl) } catch { /* text fallback */ }
+      if (url && url.protocol === "https:" && !url.username && !url.password && (!url.port || url.port === "443") &&
+          ["static-cdn.jtvnw.net", "cdn.betterttv.net", "cdn.frankerfacez.com", "cdn.7tv.app", "cdn.7tv.io"].includes(url.hostname)) {
+        const image = document.createElement("img"); image.src = url.href; image.alt = part.text; image.title = part.text
+        image.referrerPolicy = "no-referrer"; image.className = "emote"
+        image.addEventListener("error", () => image.replaceWith(document.createTextNode(part.text)), {once:true})
+        text.append(image)
+      } else text.append(document.createTextNode(part.text))
+    }
+  } else text.textContent = message.message
+  const actions = document.createElement("select")
+  actions.setAttribute("aria-label", "Message actions")
+  for (const [value, label] of [["", "Actions"], ["reply", "Reply"], ["copy", "Copy message"], ["user", "Show messages from user"], ["profile", "User profile"], ...message.quickActions.map(a => [a.id, a.label])]) {
+    const option = document.createElement("option"); option.value = value; option.textContent = label; actions.append(option)
+  }
+  for (const action of configured.filter(a => a.platforms.includes(message.platform) && !message.deleted)) {
+    const option = document.createElement("option"); option.value = `configured:${action.id}`; option.textContent = `${action.scope}: ${action.label}`; actions.append(option)
+  }
+  actions.addEventListener("change", async () => {
+    const action = actions.value; actions.value = ""
+    if (action.startsWith("configured:")) {
+      actions.disabled = true
+      try { await request("/api/configured-action", {id:action.slice("configured:".length), platform:message.platform, identity:message.identity}); status.textContent = "Action queued." }
+      catch (error) { status.textContent = String(error) } finally { actions.disabled = false }
+      return
+    }
+    if (action === "reply") { platform.value = message.platform; updateAccounts(); input.value = `@${message.viewerName} `; input.focus(); return }
+    if (action === "profile") { await showUserProfile(message); return }
+    if (action === "user") { userIdentity = userKey(message); render(); return }
+    if (action === "copy") {
+      try { await navigator.clipboard.writeText(message.message); status.textContent = "Message copied." }
+      catch { status.textContent = "Clipboard unavailable. Select and copy the message text." }
+      return
+    }
+    if (!action || !confirm(`${actions.querySelector(`option[value="${action}"]`)?.textContent}: ${message.viewerName}?`)) return
+    const reason = action === "warnUser" ? prompt("Warning reason (up to 500 characters)") : undefined
+    if (action === "warnUser" && (!reason?.trim() || reason.length > 500)) return
+    try { await request("/api/action", { identity: message.identity, action, ...(reason ? {reason:reason.trim()} : {}) }); status.textContent = "Action sent." } catch (error) { status.textContent = String(error) }
+  })
+  row.append(title, actions, text)
+  return row
+}
+type Row = { id: string; key: string; build: () => HTMLElement }
+let rows = new Map<string, { key: string; row: HTMLElement }>()
+// Rows whose content did not change keep their element, so a busy chat neither
+// rebuilds the whole history nor closes a menu that is open in one of them.
+function showRows(wanted: Row[]) {
+  const next = new Map<string, { key: string; row: HTMLElement }>()
+  const order: HTMLElement[] = []
+  for (const {id, key, build} of wanted) {
+    let unique = id
+    for (let copy = 2; next.has(unique); copy++) unique = `${id} ${copy}`
+    const known = rows.get(unique)
+    const entry = known?.key === key ? known : { key, row: build() }
+    next.set(unique, entry); order.push(entry.row)
+  }
+  const kept = new Set<Element>(order)
+  for (const child of [...history.children]) if (!kept.has(child)) child.remove()
+  let position = history.firstElementChild
+  for (const row of order) {
+    if (row === position) position = position.nextElementSibling
+    else history.insertBefore(row, position)
+  }
+  rows = next
+}
+let shownGlobals = ""
+function renderGlobalActions() {
+  const actions = configuredActions.filter(a => a.scope === "global" && a.platforms.includes(platform.value))
+  const key = JSON.stringify([platform.value, actions])
+  if (key === shownGlobals) return
+  shownGlobals = key
   const globals = element("global-actions"); globals.replaceChildren()
-  for (const action of configuredActions.filter(a => a.scope === "global" && a.platforms.includes(platform.value))) {
+  for (const action of actions) {
     const button = document.createElement("button"); button.type = "button"; button.textContent = action.label
     button.dataset.color = action.color; button.title = `Run ${action.label}`
     button.addEventListener("click", async () => { button.disabled = true
@@ -116,83 +212,25 @@ function render() {
       catch (error) { status.textContent = String(error) } finally { button.disabled = false }
     }); globals.append(button)
   }
+}
+function render() {
+  const atBottom = history.scrollHeight - history.scrollTop - history.clientHeight < 50
+  renderGlobalActions()
   history.style.fontSize = `${preferences.fontSize}px`
   history.style.fontFamily = preferences.font === "system" ? "system-ui, sans-serif" : preferences.font
   history.classList.toggle("alternating", preferences.alternatingRows)
   if (element<HTMLSelectElement>("view").value === "events") {
     const visible = events.filter(e => (!filter.value || e.platform === filter.value) && (!pausedEventIds || pausedEventIds.has(e.eventId)) && (!userIdentity || `${e.platform}:${e.viewerId}` === userIdentity))
     if (preferences.newestFirst) visible.reverse()
-    for (const event of visible) {
-      const row = document.createElement("article"), title = document.createElement("strong"), text = document.createElement("p")
-      title.textContent = `${event.platform} - ${event.eventType} - ${event.viewerName}`; text.textContent = event.message
-      row.append(title, text)
-      for (const action of configuredActions.filter(a => a.scope === "event" && a.platforms.includes(event.platform))) {
-        const button = document.createElement("button"); button.type = "button"; button.textContent = action.label; button.dataset.color = action.color
-        button.addEventListener("click", async () => { button.disabled = true
-          try { await request("/api/configured-action", {id:action.id, platform:event.platform, eventId:event.eventId}); status.textContent = "Action queued." }
-          catch (error) { status.textContent = String(error) } finally { button.disabled = false }
-        }); row.append(button)
-      }
-      history.append(row)
-    }
+    const actions = configuredActions.filter(a => a.scope === "event")
+    showRows(visible.map(event => ({ id: `event ${event.eventId}`, key: JSON.stringify([event, actions]), build: () => eventRow(event, actions) })))
     return
   }
   const visible = messages.filter(m => (!filter.value || m.platform === filter.value) && (!pausedIdentities || pausedIdentities.has(m.identity)) && (!userIdentity || userKey(m) === userIdentity))
   if (preferences.newestFirst) visible.reverse()
-  for (const message of visible) {
-    const row = document.createElement("article")
-    row.classList.toggle("highlighted", message.highlighted === true)
-    const title = document.createElement("strong")
-    title.textContent = `${preferences.timestamps && message.time ? new Date(message.time).toLocaleTimeString() + " " : ""}${preferences.platformIcons ? message.platform + " - " : ""}${message.viewerName}`
-    const avatar = publicProfileImage(message.profile?.avatarUrl, "chat-avatar", `Avatar for ${message.viewerName}`)
-    if (avatar) title.prepend(avatar)
-    if (preferences.roleBadges) appendProfileBadges(title, message.profile)
-    const text = document.createElement("p")
-    if (message.deleted) text.textContent = "Message deleted"
-    else if (message.parts) {
-      for (const part of message.parts) {
-        let url: URL | undefined
-        try { if (part.imageUrl) url = new URL(part.imageUrl) } catch { /* text fallback */ }
-        if (url && url.protocol === "https:" && !url.username && !url.password && (!url.port || url.port === "443") &&
-            ["static-cdn.jtvnw.net", "cdn.betterttv.net", "cdn.frankerfacez.com", "cdn.7tv.app", "cdn.7tv.io"].includes(url.hostname)) {
-          const image = document.createElement("img"); image.src = url.href; image.alt = part.text; image.title = part.text
-          image.referrerPolicy = "no-referrer"; image.className = "emote"
-          image.addEventListener("error", () => image.replaceWith(document.createTextNode(part.text)), {once:true})
-          text.append(image)
-        } else text.append(document.createTextNode(part.text))
-      }
-    } else text.textContent = message.message
-    const actions = document.createElement("select")
-    actions.setAttribute("aria-label", "Message actions")
-    for (const [value, label] of [["", "Actions"], ["reply", "Reply"], ["copy", "Copy message"], ["user", "Show messages from user"], ["profile", "User profile"], ...message.quickActions.map(a => [a.id, a.label])]) {
-      const option = document.createElement("option"); option.value = value; option.textContent = label; actions.append(option)
-    }
-    for (const action of configuredActions.filter(a => ["message", "user"].includes(a.scope) && a.platforms.includes(message.platform) && !message.deleted)) {
-      const option = document.createElement("option"); option.value = `configured:${action.id}`; option.textContent = `${action.scope}: ${action.label}`; actions.append(option)
-    }
-    actions.addEventListener("change", async () => {
-      const action = actions.value; actions.value = ""
-      if (action.startsWith("configured:")) {
-        actions.disabled = true
-        try { await request("/api/configured-action", {id:action.slice("configured:".length), platform:message.platform, identity:message.identity}); status.textContent = "Action queued." }
-        catch (error) { status.textContent = String(error) } finally { actions.disabled = false }
-        return
-      }
-      if (action === "reply") { platform.value = message.platform; updateAccounts(); input.value = `@${message.viewerName} `; input.focus(); return }
-      if (action === "profile") { await showUserProfile(message); return }
-      if (action === "user") { userIdentity = userKey(message); render(); return }
-      if (action === "copy") {
-        try { await navigator.clipboard.writeText(message.message); status.textContent = "Message copied." }
-        catch { status.textContent = "Clipboard unavailable. Select and copy the message text." }
-        return
-      }
-      if (!action || !confirm(`${actions.querySelector(`option[value="${action}"]`)?.textContent}: ${message.viewerName}?`)) return
-      const reason = action === "warnUser" ? prompt("Warning reason (up to 500 characters)") : undefined
-      if (action === "warnUser" && (!reason?.trim() || reason.length > 500)) return
-      try { await request("/api/action", { identity: message.identity, action, ...(reason ? {reason:reason.trim()} : {}) }); status.textContent = "Action sent." } catch (error) { status.textContent = String(error) }
-    })
-    row.append(title, actions, text); history.append(row)
-  }
+  const actions = configuredActions.filter(a => ["message", "user"].includes(a.scope))
+  const shown = [preferences.timestamps, preferences.platformIcons, preferences.roleBadges, actions]
+  showRows(visible.map(message => ({ id: `message ${message.identity}`, key: JSON.stringify([message, shown]), build: () => messageRow(message, actions) })))
   if (atBottom && !preferences.newestFirst) history.scrollTop = history.scrollHeight
 }
 element("view").addEventListener("change", render)
@@ -239,7 +277,7 @@ form.addEventListener("submit", async event => {
   const sentText = input.value
   try {
     switch (sentText.trim()) {
-      case "/clear": await request("/api/clear", {}); messages = []; signature = ""; render(); status.textContent = "Local history cleared."; break
+      case "/clear": await request("/api/clear", {}); messages = []; render(); status.textContent = "Local history cleared."; break
       case "/pause": pausedIdentities = new Set(messages.map(m => m.identity)); pausedEventIds = new Set(events.map(e => e.eventId)); render(); status.textContent = "View paused. Use /resume to show incoming messages."; break
       case "/resume": pausedIdentities = undefined; pausedEventIds = undefined; render(); status.textContent = "View resumed."; break
       default: {
@@ -267,18 +305,35 @@ form.addEventListener("submit", async event => {
   catch (error) { status.textContent = String(error) }
   finally { button.disabled = false }
 })
+let chatTag = "", catalog = ""
+/** Reads the chat, or nothing when it is the same as in the previous answer. */
+async function readChat() {
+  const response = await fetch("/api/chat", { cache: "no-store", headers: { "x-showrunner-chat": token,
+    ...(chatTag ? {"If-None-Match": chatTag} : {}), ...(catalog ? {"x-showrunner-catalog": catalog} : {}) } })
+  if (response.status === 304) return
+  if (!response.ok) throw requestError(response)
+  return { tag: response.headers.get("ETag") ?? "", snapshot: await response.json() }
+}
 async function poll() {
   try {
-    const snapshot = await request("/api/chat") as { messages: Message[]; emotes: Emote[]; actions?: ConfiguredAction[]; events?: FeedEvent[]; preferences?: Preferences & Record<string, unknown>; completions?: Record<string, Completion[]> }
-    const next = JSON.stringify([snapshot.messages, snapshot.preferences, snapshot.events, snapshot.actions])
-    events = snapshot.events ?? []; configuredActions = snapshot.actions ?? []
-    if (snapshot.preferences) { preferences = snapshot.preferences; storedPreferences = snapshot.preferences }
-    emotes = snapshot.emotes
-    completions = snapshot.completions ?? {}
-    if (next !== signature) { signature = next; messages = snapshot.messages; render() }
+    const answer = await readChat()
+    if (answer) {
+      show(answer.snapshot)
+      chatTag = answer.tag
+    }
     if (status.textContent?.startsWith("Error:")) status.textContent = "Connected."
   } catch (error) { status.textContent = String(error) }
   setTimeout(poll, 1000)
+}
+function show(snapshot: { messages: Message[]; emotes?: Emote[]; actions?: ConfiguredAction[]; events?: FeedEvent[]; preferences?: Preferences & Record<string, unknown>; completions?: Record<string, Completion[]>; catalog?: string }) {
+  events = snapshot.events ?? []; configuredActions = snapshot.actions ?? []
+  if (snapshot.preferences) { preferences = snapshot.preferences; storedPreferences = snapshot.preferences }
+  // The catalog is left out while the one already loaded is current.
+  if (snapshot.emotes) emotes = snapshot.emotes
+  if (snapshot.completions) completions = snapshot.completions
+  catalog = String(snapshot.catalog ?? "")
+  messages = snapshot.messages
+  render()
 }
 element("preferences-toggle").addEventListener("click", () => {
   const panel = element("preferences"); panel.hidden = !panel.hidden
