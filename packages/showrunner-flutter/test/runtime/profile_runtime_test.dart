@@ -332,6 +332,120 @@ void main() {
       expect(calls, ['auto', 'auto', 'condition']);
     },
   );
+
+  group('triggers that change the state they watch', () {
+    late void Function() onProbe;
+    late int runs;
+    AutomationDocument watcher(String id, {String action = 'probe'}) =>
+        eventFixture(
+          id: id,
+          plugin: 'ShowRunner',
+          trigger: 'autoRun',
+          nodes: [actionFixture('x-$id', plugin: 'probe', action: action)],
+          next: 'x-$id',
+        );
+    setUp(() {
+      runs = 0;
+      onProbe = () => registry.updateDynamicState('probe', 'count', runs);
+      ActionSpec<RuntimeMap, Object?> probe(String id) =>
+          ActionSpec<RuntimeMap, Object?>(
+            pluginId: const PluginId('probe'),
+            actionId: ActionId(id),
+            invoke: (_, _) async {
+              if (++runs < 50) onProbe();
+              return null;
+            },
+          );
+      registry.register(
+        DartPluginManifest(
+          id: const PluginId('probe'),
+          name: 'Probe',
+          actions: [probe('probe'), probe('other')],
+        ),
+      );
+    });
+
+    test('run once for each change from outside', () async {
+      final profile = profileFixture(events: [watcher('self')]);
+      await runtime.activate('p', profile);
+      addTearDown(runtime.watch('p', profile).dispose);
+      await flushEvents();
+      expect(runs, 1); // The start of the profile.
+      registry.updateState('test', 'enabled', true);
+      await flushEvents();
+      expect(runs, 2);
+    });
+
+    test('do not keep each other running', () async {
+      final profile = profileFixture(events: [watcher('one'), watcher('two')]);
+      await runtime.activate('p', profile);
+      addTearDown(runtime.watch('p', profile).dispose);
+      await flushEvents();
+      // Each start reaches the other trigger once and ends there.
+      expect(runs, 4);
+      registry.updateState('test', 'enabled', true);
+      await flushEvents();
+      expect(runs, 8);
+    });
+
+    test('stop after one run in a queue too', () async {
+      await runtime.dispose();
+      final queues = DartAutomationQueueManager(
+        defaultQueue: DartActionQueue(),
+        execute: (document, context, item) =>
+            CompiledExecutionEngine().executeWithRegistry(
+              automation: document,
+              context: context,
+              registry: registry,
+              entryNodeId: item.source['entryNodeId'] as String?,
+            ),
+      );
+      addTearDown(queues.dispose);
+      runtime = DartProfileRuntime(registry: registry, queueManager: queues);
+      final document = watcher('queued');
+      final profile = profileFixture(
+        events: [
+          AutomationDocument(
+            graph: document.graph,
+            settings: {...document.settings, 'queue': 'default'},
+            subgraphs: document.subgraphs,
+            metadata: document.metadata,
+          ),
+        ],
+      );
+      await runtime.activate('p', profile);
+      addTearDown(runtime.watch('p', profile).dispose);
+      await flushEvents();
+      await flushEvents();
+      expect(queues.defaultQueue.history, hasLength(1));
+      expect(runs, 1);
+    });
+
+    test('react to what a connection opened by the run reports', () async {
+      final reports = StreamController<void>.broadcast(sync: true);
+      addTearDown(reports.close);
+      var listening = false;
+      onProbe = () {
+        if (listening) return;
+        listening = true;
+        addTearDown(
+          reports.stream
+              .listen(
+                (_) => registry.updateDynamicState('probe', 'scene', runs),
+              )
+              .cancel,
+        );
+      };
+      final profile = profileFixture(events: [watcher('connect')]);
+      await runtime.activate('p', profile);
+      addTearDown(runtime.watch('p', profile).dispose);
+      await flushEvents();
+      expect(runs, 1);
+      reports.add(null);
+      await flushEvents();
+      expect(runs, 2);
+    });
+  });
 }
 
 Profile profileFixture({
