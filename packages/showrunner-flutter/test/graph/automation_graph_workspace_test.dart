@@ -254,4 +254,31 @@ void main() {
       await tester.pumpWidget(const SizedBox.shrink());
     },
   );
+
+  testWidgets('only automations outside profiles explain their triggers', (
+    tester,
+  ) async {
+    await tester.binding.setSurfaceSize(const Size(1200, 800));
+    addTearDown(() => tester.binding.setSurfaceSize(null));
+    Future<void> show({required bool listens}) => tester.pumpWidget(
+      MaterialApp(
+        home: Scaffold(
+          body: AutomationGraphWorkspace(
+            editor: editor,
+            listensForTriggers: listens,
+          ),
+        ),
+      ),
+    );
+    final notice = find.textContaining('Triggers only work inside a profile');
+    await show(listens: false);
+    expect(find.text('Add a trigger'), findsNothing);
+    expect(notice, findsNothing);
+    editor.addNode('trigger:twitch/chat', GraphPoint.zero);
+    await tester.pump();
+    expect(notice, findsOneWidget);
+    await show(listens: true);
+    expect(notice, findsNothing);
+    await tester.pumpWidget(const SizedBox.shrink());
+  });
 }

@@ -122,6 +122,7 @@ class AutomationResourceWorkspace extends StatelessWidget {
         child: AutomationGraphWorkspace(
           key: canvasKey,
           editor: editor,
+          listensForTriggers: false,
           execution: execution,
           resourceOptionsLoader: resourceOptionsLoader,
           onRunNode: onRunNode,

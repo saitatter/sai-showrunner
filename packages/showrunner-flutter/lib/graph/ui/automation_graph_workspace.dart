@@ -2,8 +2,10 @@ import 'dart:async';
 import 'package:material_ui/material_ui.dart';
 import '../../components/data_inputs/resource_schema.dart';
 import '../../design_system/controls/controls.dart';
+import '../../design_system/tokens/tokens.dart';
 import '../controller/automation_clipboard.dart';
 import '../controller/automation_editor_controller.dart';
+import '../definitions/graph_types.dart';
 import '../domain/automation_document.dart';
 import '../editor/graph_toolbar.dart';
 import '../editor/graph_workspace.dart';
@@ -22,8 +24,13 @@ class AutomationGraphWorkspace extends StatefulWidget {
     this.execution,
     this.resourceOptionsLoader,
     this.onRunNode,
+    this.listensForTriggers = true,
   });
   final AutomationEditorController editor;
+
+  /// Whether the triggers in this graph start it. Only profiles listen for
+  /// events; other automations are started by something else.
+  final bool listensForTriggers;
   final Future<void> Function(AutomationDocument document)? onRun;
   final ExecutionVisualAdapter? execution;
   final ResourceOptionsLoader? resourceOptionsLoader;
@@ -116,18 +123,33 @@ class AutomationGraphWorkspaceState extends State<AutomationGraphWorkspace> {
           label: const Text('Run'),
         ),
       ],
-      banner: switch (widget.execution) {
-        final execution? => AutomationExecutionBar(execution: execution),
-        null => null,
-      },
-      emptyHint: GraphEmptyHint(
-        message:
-            'Choose what starts it, or right-click the canvas to add any node.',
-        action: 'Add a trigger',
-        icon: Icons.bolt,
-        onPressed: () =>
-            _workspace.currentState?.addNode(filter: automationTriggerFilter),
+      banner: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          if (!widget.listensForTriggers && _hasTrigger) const _TriggerNotice(),
+          if (widget.execution case final execution?)
+            AutomationExecutionBar(execution: execution),
+        ],
       ),
+      emptyHint: widget.listensForTriggers
+          ? GraphEmptyHint(
+              message:
+                  'Choose what starts it, or right-click the canvas to add any '
+                  'node.',
+              action: 'Add a trigger',
+              icon: Icons.bolt,
+              onPressed: () => _workspace.currentState?.addNode(
+                filter: automationTriggerFilter,
+              ),
+            )
+          : GraphEmptyHint(
+              message:
+                  'Add the steps to run. To start them from an event, call this '
+                  'automation from a profile.',
+              action: 'Add a node',
+              icon: Icons.add,
+              onPressed: () => _workspace.currentState?.addNode(),
+            ),
       nodeAction: (node) =>
           widget.onRunNode != null &&
               AutomationNodeGroup.of(node.node.type) ==
@@ -144,6 +166,12 @@ class AutomationGraphWorkspaceState extends State<AutomationGraphWorkspace> {
       ),
     );
   }
+
+  bool get _hasTrigger =>
+      editor.graph.document.spaces[mainAutomationSpace]?.nodes.values.any(
+        (node) => automationNodeKind(node.type) == 'trigger',
+      ) ??
+      false;
 
   Widget _spaces() => GraphToolGroup([
     Padding(
@@ -187,6 +215,35 @@ class AutomationGraphWorkspaceState extends State<AutomationGraphWorkspace> {
       onPressed: () => editor.createSubgraph(),
     ),
   ]);
+}
+
+class _TriggerNotice extends StatelessWidget {
+  const _TriggerNotice();
+
+  @override
+  Widget build(BuildContext context) => const DecoratedBox(
+    decoration: BoxDecoration(
+      color: ShowRunnerColors.panel,
+      border: Border(bottom: BorderSide(color: ShowRunnerColors.panelBorder)),
+    ),
+    child: Padding(
+      padding: EdgeInsets.symmetric(horizontal: 12, vertical: 7),
+      child: Row(
+        children: [
+          Icon(Icons.info_outline, size: 16, color: ShowRunnerColors.textMuted),
+          SizedBox(width: 8),
+          Expanded(
+            child: Text(
+              'Triggers only work inside a profile. This automation starts '
+              'with Run or when something calls it, such as a Run Automation '
+              'node in a profile.',
+              style: TextStyle(color: ShowRunnerColors.textMuted, fontSize: 12),
+            ),
+          ),
+        ],
+      ),
+    ),
+  );
 }
 
 class _RunButton extends StatelessWidget {
