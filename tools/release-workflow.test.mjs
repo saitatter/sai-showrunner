@@ -201,7 +201,8 @@ describe("Native desktop package publication", () => {
     const packages = release.jobs['package-desktop']
     expect(packages.environment).toBe('release')
     expect(packages.strategy.matrix.include.map(row => row.target).sort()).toEqual(['linux-x64', 'macos-arm64', 'macos-x64'])
-    expect(proof.jobs.packages.strategy.matrix).toEqual(packages.strategy.matrix)
+    // PRs and pushes prove Linux only; macOS is packaged and proven for each release.
+    expect(proof.jobs.packages.strategy.matrix.include).toEqual(packages.strategy.matrix.include.filter(row => row.target === 'linux-x64'))
     expect(packages.steps.find(step => step.uses === './.github/actions/package-desktop').with['require-client']).toBe('true')
     expect(JSON.stringify(proof)).not.toContain('secrets.')
     const action = parse(await readFile(resolve(repositoryRoot, '.github/actions/package-desktop/action.yml'), 'utf8'))

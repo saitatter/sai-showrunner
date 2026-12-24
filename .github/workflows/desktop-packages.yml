@@ -25,15 +25,11 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
+        # The Release workflow also packages macOS. Hosted macOS runners are too
+        # rarely available to check every PR and push there.
         include:
           - runner: ubuntu-24.04
             target: linux-x64
-            arch: x64
-          - runner: macos-15
-            target: macos-arm64
-            arch: arm64
-          - runner: macos-15
-            target: macos-x64
             arch: x64
     runs-on: ${{ matrix.runner }}
     timeout-minutes: 45
