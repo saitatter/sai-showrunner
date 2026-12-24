@@ -13,7 +13,7 @@ import 'package:showrunner_flutter/plugins/obs/transport.dart';
 import 'package:showrunner_flutter/plugins/obs/connection_router.dart';
 import 'package:showrunner_flutter/plugins/obs/catalog_runtime.dart';
 import 'package:showrunner_flutter/plugins/obs/overlay_source_service.dart';
-import 'package:showrunner_flutter/services/showrunner_data_service.dart';
+import 'package:showrunner_flutter/services/data_service.dart';
 import 'package:showrunner_flutter/services/plugin_event_hub.dart';
 import 'package:showrunner_flutter/schema/resource.dart';
 import 'package:showrunner_flutter/plugins/registry/plugin_registry.dart';

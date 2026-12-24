@@ -10,7 +10,7 @@ import 'package:showrunner_flutter/runtime/expression.dart';
 import 'package:showrunner_flutter/graph/runtime/graph_execution_engine.dart';
 import '../support/graph_fixtures.dart';
 import 'package:showrunner_flutter/schema/resource.dart';
-import 'package:showrunner_flutter/services/showrunner_data_service.dart';
+import 'package:showrunner_flutter/services/data_service.dart';
 
 Object? _resolve(Object? value) {
   if (value is String && value.startsWith('env:')) {

@@ -2,7 +2,7 @@ import 'dart:async';
 import 'dart:io';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:showrunner_flutter/app/showrunner_tray.dart';
+import 'package:showrunner_flutter/app/tray.dart';
 import 'package:showrunner_flutter/design_system/tokens/colors.dart';
 import 'package:tray_manager/tray_manager.dart';
 

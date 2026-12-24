@@ -1,5 +1,5 @@
 import 'dart:async';
-import '../../services/showrunner_data_service.dart';
+import '../../services/data_service.dart';
 import '../../services/plugin_event_hub.dart';
 import '../runtime/provider_operation_policy.dart';
 import '../runtime/provider_event.dart';

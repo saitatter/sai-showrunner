@@ -1,6 +1,6 @@
 import '../../schema/json.dart';
 import '../../services/oauth_token.dart';
-import '../../services/showrunner_data_service.dart';
+import '../../services/data_service.dart';
 import '../runtime/provider_operation_policy.dart';
 
 typedef OAuthGrantPersistence =

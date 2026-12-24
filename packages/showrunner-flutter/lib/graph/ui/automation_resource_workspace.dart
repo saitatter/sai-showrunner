@@ -4,7 +4,7 @@ import '../../app/startup_health.dart';
 import '../../components/data_inputs/resource_schema.dart';
 import '../controller/automation_document_sessions.dart';
 import '../controller/automation_editor_controller.dart';
-import '../execution/showrunner_execution_visual_adapter.dart';
+import '../execution/execution_visual_adapter.dart';
 import 'automation_graph_workspace.dart';
 
 class AutomationResourceWorkspace extends StatelessWidget {

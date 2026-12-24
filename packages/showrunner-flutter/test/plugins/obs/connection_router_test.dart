@@ -7,7 +7,7 @@ import 'package:showrunner_flutter/plugins/obs/bootstrap.dart';
 import 'package:showrunner_flutter/plugins/registry/plugin_registry.dart';
 import 'package:showrunner_flutter/plugins/obs/connection_router.dart';
 import 'package:showrunner_flutter/schema/resource.dart';
-import 'package:showrunner_flutter/services/showrunner_data_service.dart';
+import 'package:showrunner_flutter/services/data_service.dart';
 
 void main() {
   test(

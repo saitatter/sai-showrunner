@@ -2,7 +2,7 @@ import 'dart:io';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:showrunner_flutter/app/application_controller.dart';
 import 'package:showrunner_flutter/app/workspace_registry.dart';
-import 'package:showrunner_flutter/services/showrunner_data_service.dart';
+import 'package:showrunner_flutter/services/data_service.dart';
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();

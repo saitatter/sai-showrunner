@@ -4,7 +4,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../resources/options.dart';
 import '../../schema/resource.dart';
-import '../../services/showrunner_data_service.dart';
+import '../../services/data_service.dart';
 import '../../plugins/remote/satellite.dart';
 import '../../design_system/controls/controls.dart';
 

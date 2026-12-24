@@ -4,7 +4,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:showrunner_flutter/features/resources/workspace.dart';
 import 'package:showrunner_flutter/features/resources/editor_registry.dart';
-import 'package:showrunner_flutter/services/showrunner_data_service.dart';
+import 'package:showrunner_flutter/services/data_service.dart';
 
 void main() {
   testWidgets('a resource dialog cannot create in a replacement project', (

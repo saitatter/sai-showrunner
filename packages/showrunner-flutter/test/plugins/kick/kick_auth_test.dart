@@ -7,7 +7,7 @@ import 'package:showrunner_flutter/persistence/secret_settings_store.dart';
 import 'package:showrunner_flutter/plugins/kick/api_client.dart';
 import 'package:showrunner_flutter/plugins/kick/auth_service.dart';
 import 'package:showrunner_flutter/services/oauth_token.dart';
-import 'package:showrunner_flutter/services/showrunner_data_service.dart';
+import 'package:showrunner_flutter/services/data_service.dart';
 
 void main() {
   late Directory root;

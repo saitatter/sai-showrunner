@@ -1,5 +1,5 @@
 import 'package:sai_nodes_core/sai_nodes_core.dart';
-import '../definitions/showrunner_graph_types.dart';
+import '../definitions/graph_types.dart';
 import 'automation_document.dart';
 
 AutomationDocument createEventAutomation({

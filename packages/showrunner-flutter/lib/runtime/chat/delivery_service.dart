@@ -3,7 +3,7 @@ import 'dart:async';
 import 'package:showrunner_flutter/plugins/registry/plugin_registry.dart';
 import 'package:showrunner_flutter/plugins/twitch/account_runtime.dart';
 import 'package:showrunner_flutter/plugins/kick/contracts.dart';
-import 'package:showrunner_flutter/services/showrunner_data_service.dart';
+import 'package:showrunner_flutter/services/data_service.dart';
 import 'package:showrunner_flutter/domain/chat/message.dart';
 import 'package:showrunner_flutter/domain/chat/delivery.dart';
 

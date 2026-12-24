@@ -20,7 +20,7 @@ import 'package:showrunner_flutter/features/chat/dock_protocol.dart';
 import 'package:showrunner_flutter/plugins/youtube/actions.dart';
 import 'package:showrunner_flutter/plugins/kick/actions.dart' as kick;
 import 'package:showrunner_flutter/services/plugin_event_hub.dart';
-import 'package:showrunner_flutter/services/showrunner_data_service.dart';
+import 'package:showrunner_flutter/services/data_service.dart';
 import 'package:showrunner_flutter/schema/data_input.dart';
 
 void main() {

@@ -1,7 +1,7 @@
 import 'package:showrunner_flutter/runtime/graph_invocation.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:integration_test/integration_test.dart';
-import 'package:showrunner_flutter/app/bootstrap/showrunner_services.dart';
+import 'package:showrunner_flutter/app/bootstrap/services.dart';
 import 'package:showrunner_flutter/plugins/registry/plugin_registry.dart';
 import 'package:showrunner_flutter/plugins/showrunner/manifest.dart';
 import 'package:showrunner_flutter/runtime/action_queue.dart';
@@ -11,10 +11,10 @@ import 'package:showrunner_flutter/runtime/expression.dart';
 import 'package:showrunner_flutter/graph/runtime/graph_execution_engine.dart';
 import 'package:showrunner_flutter/runtime/profile_runtime.dart';
 
-import 'package:showrunner_flutter/services/showrunner_data_service.dart';
+import 'package:showrunner_flutter/services/data_service.dart';
 
 import '../support/integration_fixtures.dart';
-import '../support/showrunner_test_app.dart';
+import '../support/test_app.dart';
 
 void main() {
   IntegrationTestWidgetsFlutterBinding.ensureInitialized();

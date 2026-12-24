@@ -4,7 +4,7 @@ import '../../design_system/tokens/tokens.dart';
 import '../../features/plugins/plugin_icon_tile.dart';
 import '../../plugins/registry/plugin_registry.dart';
 import '../controller/automation_editor_controller.dart';
-import '../definitions/showrunner_node_catalog.dart';
+import '../definitions/node_catalog.dart';
 import '../domain/automation_document.dart';
 import '../editor/graph_editor_adapter.dart';
 import '../editor/graph_node_choice.dart';

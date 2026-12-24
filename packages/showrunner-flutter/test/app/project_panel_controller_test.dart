@@ -3,7 +3,7 @@ import 'dart:io';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:showrunner_flutter/app/project_panel.dart';
 import 'package:showrunner_flutter/services/project_catalog_service.dart';
-import 'package:showrunner_flutter/services/showrunner_data_service.dart';
+import 'package:showrunner_flutter/services/data_service.dart';
 import 'package:showrunner_flutter/schema/identifiers.dart';
 import 'package:showrunner_flutter/schema/resource.dart';
 

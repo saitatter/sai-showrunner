@@ -2,7 +2,7 @@ import 'dart:async';
 import 'dart:io';
 import '../../persistence/viewer_data_repository.dart';
 import '../../services/plugin_event_hub.dart';
-import '../../services/showrunner_data_service.dart';
+import '../../services/data_service.dart';
 import '../http/manifest.dart';
 import '../registry/plugin_registry.dart';
 import '../sound/output.dart';

@@ -1,8 +1,8 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:sai_nodes_core/sai_nodes_core.dart';
 import 'package:showrunner_flutter/graph/controller/automation_editor_controller.dart';
-import 'package:showrunner_flutter/graph/definitions/showrunner_graph_types.dart';
-import 'package:showrunner_flutter/graph/definitions/showrunner_node_catalog.dart';
+import 'package:showrunner_flutter/graph/definitions/graph_types.dart';
+import 'package:showrunner_flutter/graph/definitions/node_catalog.dart';
 import 'package:showrunner_flutter/graph/domain/automation_document.dart';
 import 'package:showrunner_flutter/plugins/registry/default_plugin_registrar.dart';
 import 'package:showrunner_flutter/plugins/registry/plugin_registry.dart';

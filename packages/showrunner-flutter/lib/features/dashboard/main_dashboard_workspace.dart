@@ -13,7 +13,7 @@ import '../../plugins/runtime/provider_event_workers.dart';
 import '../../runtime/action_queue.dart';
 import '../../runtime/automation_queue_manager.dart';
 import '../../schema/queue.dart';
-import '../../services/showrunner_data_service.dart';
+import '../../services/data_service.dart';
 import '../plugins/plugin_icon_tile.dart';
 import '../settings/interface_preferences.dart';
 import 'dashboard_grid.dart';

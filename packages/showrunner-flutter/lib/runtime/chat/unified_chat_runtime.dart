@@ -14,7 +14,7 @@ import 'package:showrunner_flutter/plugins/twitch/account_runtime.dart';
 import 'package:showrunner_flutter/plugins/twitch/chat_profiles.dart';
 import 'package:showrunner_flutter/plugins/overlays/chat_projection.dart';
 import 'package:showrunner_flutter/services/plugin_event_hub.dart';
-import 'package:showrunner_flutter/services/showrunner_data_service.dart';
+import 'package:showrunner_flutter/services/data_service.dart';
 import 'package:showrunner_flutter/services/http_provider_transports.dart';
 import 'package:showrunner_flutter/domain/chat/message.dart';
 import 'package:showrunner_flutter/domain/chat/delivery.dart';

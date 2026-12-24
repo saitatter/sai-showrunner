@@ -1,7 +1,7 @@
 import 'dart:io';
 
 import '../../schema/resource.dart';
-import '../../services/showrunner_data_service.dart';
+import '../../services/data_service.dart';
 import 'connection_router.dart';
 import '../overlays/access.dart';
 

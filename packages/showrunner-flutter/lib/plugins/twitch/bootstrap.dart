@@ -3,7 +3,7 @@ import 'dart:async';
 import '../../runtime/expression.dart';
 import '../../services/http_provider_transports.dart';
 import '../../services/plugin_event_hub.dart';
-import '../../services/showrunner_data_service.dart';
+import '../../services/data_service.dart';
 import 'oauth_session.dart';
 import '../registry/plugin_registry.dart';
 import '../stream_plans/manifest.dart';

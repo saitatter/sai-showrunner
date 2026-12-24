@@ -3,7 +3,7 @@ import 'snapshot.dart';
 import '../graph/domain/automation_document.dart';
 import 'dart:async';
 
-import '../domain/errors/showrunner_error.dart';
+import '../domain/errors/error.dart';
 import '../schema/queue.dart';
 import 'action_queue.dart';
 import 'expression.dart';

@@ -12,7 +12,7 @@ import '../app/startup_health.dart';
 import 'workspace_registry.dart';
 import '../graph/controller/automation_editor_controller.dart';
 import '../graph/ui/automation_graph_workspace.dart';
-import '../graph/execution/showrunner_execution_visual_adapter.dart';
+import '../graph/execution/execution_visual_adapter.dart';
 import '../features/profile/workspace.dart';
 import '../features/settings/interface_preferences.dart';
 import '../plugins/runtime/provider_event_workers.dart';
@@ -25,7 +25,7 @@ import '../runtime/action_queue.dart';
 import '../runtime/automation_queue_manager.dart';
 import '../schema/resource.dart';
 import '../runtime/profile_runtime.dart';
-import '../services/showrunner_data_service.dart';
+import '../services/data_service.dart';
 import '../services/update_check_service.dart';
 import '../services/update_install_service.dart';
 

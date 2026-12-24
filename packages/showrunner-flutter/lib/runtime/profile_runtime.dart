@@ -4,7 +4,7 @@ export 'profile_session.dart';
 import 'automation_invocation_service.dart';
 import 'graph_invocation.dart';
 import '../graph/domain/automation_document.dart';
-import '../graph/definitions/showrunner_graph_types.dart';
+import '../graph/definitions/graph_types.dart';
 import 'dart:async';
 
 import '../plugins/registry/plugin_registry.dart';

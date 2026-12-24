@@ -4,7 +4,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:showrunner_flutter/plugins/moderation/moderation.dart';
 import 'package:showrunner_flutter/plugins/moderation/runtime.dart';
 import 'package:showrunner_flutter/runtime/expression.dart';
-import 'package:showrunner_flutter/services/showrunner_data_service.dart';
+import 'package:showrunner_flutter/services/data_service.dart';
 
 void main() {
   test('decodes moderation actions into typed configurations', () async {

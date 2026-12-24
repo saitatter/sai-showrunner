@@ -6,7 +6,7 @@ import '../../../design_system/brand_icons.dart';
 import '../../../design_system/dashboard_card.dart';
 import '../../../design_system/workspace_notice.dart';
 import '../../../schema/resource.dart';
-import '../../../services/showrunner_data_service.dart';
+import '../../../services/data_service.dart';
 import '../../registry/plugin_dashboard_contract.dart';
 import '../../registry/plugin_registry.dart';
 import '../../runtime/provider_event_workers.dart';

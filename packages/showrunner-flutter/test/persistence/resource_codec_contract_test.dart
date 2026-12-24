@@ -13,7 +13,7 @@ import 'package:showrunner_flutter/schema/identifiers.dart';
 import 'package:showrunner_flutter/schema/queue.dart';
 import 'package:showrunner_flutter/schema/resource.dart';
 import 'package:showrunner_flutter/schema/stream_plan.dart';
-import 'package:showrunner_flutter/services/showrunner_data_service.dart';
+import 'package:showrunner_flutter/services/data_service.dart';
 
 void main() {
   late Directory root;

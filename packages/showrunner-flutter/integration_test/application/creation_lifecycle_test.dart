@@ -7,12 +7,12 @@ import 'package:showrunner_flutter/features/profile/workspace.dart';
 import 'package:showrunner_flutter/features/profile/trigger_editor_card.dart';
 import 'package:showrunner_flutter/graph/ui/inline_automation_graph.dart';
 import 'package:showrunner_flutter/graph/domain/automation_document.dart';
-import 'package:showrunner_flutter/graph/definitions/showrunner_graph_types.dart';
+import 'package:showrunner_flutter/graph/definitions/graph_types.dart';
 import 'package:showrunner_flutter/persistence/automation_repository.dart';
 import 'package:showrunner_flutter/persistence/profile_repository.dart';
-import 'package:showrunner_flutter/services/showrunner_data_service.dart';
+import 'package:showrunner_flutter/services/data_service.dart';
 
-import '../support/showrunner_test_app.dart';
+import '../support/test_app.dart';
 
 void main() {
   IntegrationTestWidgetsFlutterBinding.ensureInitialized();

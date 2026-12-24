@@ -14,7 +14,7 @@ import '../../plugins/variables/runtime.dart';
 import '../../schema/stream_plan.dart';
 import 'editor_registry.dart';
 import '../../schema/resource.dart';
-import '../../services/showrunner_data_service.dart';
+import '../../services/data_service.dart';
 import 'media_picker.dart';
 import 'options.dart';
 import 'new_resource_dialog.dart';

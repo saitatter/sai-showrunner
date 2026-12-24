@@ -3,7 +3,7 @@ import 'dart:io';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:showrunner_flutter/app/commands/app_command.dart';
-import 'package:showrunner_flutter/app/showrunner_shell.dart';
+import 'package:showrunner_flutter/app/shell.dart';
 import 'package:showrunner_flutter/app/startup_health.dart';
 import 'package:showrunner_flutter/app/workspace_context.dart';
 import 'package:showrunner_flutter/app/workspace_document_manager.dart';
@@ -16,7 +16,7 @@ import 'package:showrunner_flutter/plugins/runtime/provider_event_workers.dart';
 import 'package:showrunner_flutter/runtime/action_queue.dart';
 import 'package:showrunner_flutter/runtime/profile_runtime.dart';
 import 'package:showrunner_flutter/services/plugin_event_hub.dart';
-import 'package:showrunner_flutter/services/showrunner_data_service.dart';
+import 'package:showrunner_flutter/services/data_service.dart';
 
 void main() {
   testWidgets(

@@ -14,7 +14,7 @@ import 'package:showrunner_flutter/plugins/twitch/ui/plugin_ui.dart';
 import 'package:showrunner_flutter/runtime/action_queue.dart';
 import 'package:showrunner_flutter/schema/resource.dart';
 import 'package:showrunner_flutter/services/plugin_event_hub.dart';
-import 'package:showrunner_flutter/services/showrunner_data_service.dart';
+import 'package:showrunner_flutter/services/data_service.dart';
 
 DartPluginRegistry _dashboardRegistry(
   DartStreamPlanRuntime streamPlans, {

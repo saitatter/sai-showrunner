@@ -1,5 +1,5 @@
 import 'package:sai_nodes_core/sai_nodes_core.dart';
-import '../../graph/definitions/showrunner_graph_types.dart';
+import '../../graph/definitions/graph_types.dart';
 import '../../graph/domain/automation_document.dart';
 
 import '../../persistence/automation_repository.dart';

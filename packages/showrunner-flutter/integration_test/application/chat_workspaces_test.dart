@@ -11,8 +11,8 @@ import 'package:showrunner_flutter/features/chat/commands_workspace.dart';
 import 'package:showrunner_flutter/features/chat/command_editor_dialog.dart';
 import 'package:showrunner_flutter/graph/domain/automation_factories.dart';
 import 'package:showrunner_flutter/persistence/automation_repository.dart';
-import 'package:showrunner_flutter/services/showrunner_data_service.dart';
-import '../support/showrunner_test_app.dart';
+import 'package:showrunner_flutter/services/data_service.dart';
+import '../support/test_app.dart';
 
 void main() {
   IntegrationTestWidgetsFlutterBinding.ensureInitialized();

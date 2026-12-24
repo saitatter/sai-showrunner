@@ -1,6 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:showrunner_flutter/graph/definitions/showrunner_graph_types.dart';
-import 'package:showrunner_flutter/graph/definitions/showrunner_node_catalog.dart';
+import 'package:showrunner_flutter/graph/definitions/graph_types.dart';
+import 'package:showrunner_flutter/graph/definitions/node_catalog.dart';
 import 'package:showrunner_flutter/plugins/registry/plugin_bootstrap.dart';
 import 'package:showrunner_flutter/services/plugin_event_hub.dart';
 

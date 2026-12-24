@@ -4,7 +4,7 @@ import 'dart:convert';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:showrunner_flutter/runtime/action_queue.dart';
 import 'package:showrunner_flutter/runtime/cancellation.dart';
-import 'package:showrunner_flutter/domain/errors/showrunner_error.dart';
+import 'package:showrunner_flutter/domain/errors/error.dart';
 import 'package:showrunner_flutter/schema/identifiers.dart';
 
 void main() {

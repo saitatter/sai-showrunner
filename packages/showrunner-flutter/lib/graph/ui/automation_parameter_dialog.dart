@@ -1,7 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:sai_nodes_core/sai_nodes_core.dart';
 import '../domain/automation_document.dart';
-import '../definitions/showrunner_graph_types.dart';
+import '../definitions/graph_types.dart';
 import '../editor/graph_value_input.dart';
 import '../../design_system/controls/controls.dart';
 

@@ -7,7 +7,7 @@ import 'package:showrunner_flutter/plugins/registry/plugin_oauth.dart';
 import 'package:showrunner_flutter/plugins/registry/plugin_registry.dart';
 import 'package:showrunner_flutter/plugins/runtime/provider_operation_policy.dart';
 import 'package:showrunner_flutter/plugins/youtube/bootstrap.dart';
-import 'package:showrunner_flutter/services/showrunner_data_service.dart';
+import 'package:showrunner_flutter/services/data_service.dart';
 import '../../support/provider_http_fixture.dart';
 
 void main() {

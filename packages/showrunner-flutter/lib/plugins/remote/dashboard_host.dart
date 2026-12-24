@@ -8,7 +8,7 @@ import 'package:flutter/foundation.dart';
 import '../../schema/json.dart';
 import '../../schema/resource.dart';
 import '../../services/plugin_event_hub.dart';
-import '../../services/showrunner_data_service.dart';
+import '../../services/data_service.dart';
 import '../registry/plugin_registry.dart';
 import 'satellite.dart';
 import 'control_session.dart';

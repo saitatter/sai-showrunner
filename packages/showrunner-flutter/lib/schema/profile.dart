@@ -1,7 +1,7 @@
 import '../domain/errors/unsupported_document_exception.dart';
 import '../graph/domain/automation_document.dart';
 import 'json.dart';
-import '../graph/definitions/showrunner_graph_types.dart';
+import '../graph/definitions/graph_types.dart';
 
 final class ShowRunnerProfile {
   const ShowRunnerProfile({

@@ -7,7 +7,7 @@ import '../controller/automation_editor_controller.dart';
 import '../domain/automation_document.dart';
 import '../editor/graph_toolbar.dart';
 import '../editor/graph_workspace.dart';
-import '../execution/showrunner_execution_visual_adapter.dart';
+import '../execution/execution_visual_adapter.dart';
 import 'automation_execution_bar.dart';
 import 'automation_graph_adapter.dart';
 import 'automation_graph_inspector.dart';

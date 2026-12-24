@@ -1,5 +1,5 @@
 import 'dart:convert';
-import '../../domain/errors/showrunner_error.dart';
+import '../../domain/errors/error.dart';
 
 /// Only trusted runtime code may opt result fields into text/value capture.
 /// Credentials and private/resource containers remain denied even with opt-in.

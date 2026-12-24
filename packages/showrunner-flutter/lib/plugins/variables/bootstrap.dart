@@ -1,7 +1,7 @@
 import 'package:showrunner_flutter/plugins/registry/plugin_ui_registry.dart';
 import '../../persistence/viewer_data_repository.dart';
 import '../../services/plugin_event_hub.dart';
-import '../../services/showrunner_data_service.dart';
+import '../../services/data_service.dart';
 import '../registry/plugin_registry.dart';
 import 'manifest.dart';
 import 'runtime.dart';

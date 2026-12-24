@@ -1,10 +1,10 @@
 import 'package:sai_nodes_core/sai_nodes_core.dart';
 import 'package:showrunner_flutter/graph/domain/automation_document.dart';
-import 'package:showrunner_flutter/graph/definitions/showrunner_graph_types.dart';
+import 'package:showrunner_flutter/graph/definitions/graph_types.dart';
 
 export 'package:sai_nodes_core/sai_nodes_core.dart';
 export 'package:showrunner_flutter/graph/domain/automation_document.dart';
-export 'package:showrunner_flutter/graph/definitions/showrunner_graph_types.dart';
+export 'package:showrunner_flutter/graph/definitions/graph_types.dart';
 
 AutomationDocument automationFixture({
   String? id,

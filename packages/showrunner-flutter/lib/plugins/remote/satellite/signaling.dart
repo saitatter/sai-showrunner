@@ -2,7 +2,7 @@ import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 import 'package:flutter/foundation.dart';
-import '../../../services/showrunner_data_service.dart';
+import '../../../services/data_service.dart';
 import '../../../services/http_provider_transports.dart';
 import '../../twitch/account_runtime.dart';
 import '../../spellcast/cloud_pubsub.dart';

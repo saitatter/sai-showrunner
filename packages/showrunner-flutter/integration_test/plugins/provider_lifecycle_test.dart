@@ -3,7 +3,7 @@ import 'dart:convert';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:integration_test/integration_test.dart';
-import 'package:showrunner_flutter/domain/errors/showrunner_error.dart';
+import 'package:showrunner_flutter/domain/errors/error.dart';
 import 'package:showrunner_flutter/plugins/registry/plugin_registry.dart';
 import 'package:showrunner_flutter/plugins/registry/plugin_lifecycle.dart';
 import 'package:showrunner_flutter/plugins/runtime/provider_worker_status.dart';

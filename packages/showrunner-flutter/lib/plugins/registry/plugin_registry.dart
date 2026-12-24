@@ -1,6 +1,6 @@
 import 'package:flutter/foundation.dart';
 
-import '../../domain/errors/showrunner_error.dart';
+import '../../domain/errors/error.dart';
 import '../../runtime/expression.dart';
 import '../../services/structured_logger.dart';
 import 'plugin_contract.dart';

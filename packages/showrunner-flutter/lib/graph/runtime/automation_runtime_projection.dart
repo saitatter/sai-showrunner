@@ -1,7 +1,7 @@
 import 'package:sai_nodes_core/sai_nodes_core.dart' as core;
 import '../../schema/json.dart';
 import '../domain/automation_document.dart';
-import '../definitions/showrunner_graph_types.dart';
+import '../definitions/graph_types.dart';
 
 export '../../schema/json.dart';
 

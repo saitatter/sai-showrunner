@@ -10,9 +10,9 @@ import 'package:showrunner_flutter/features/resources/workspace.dart';
 import 'package:showrunner_flutter/design_system/brand_icons.dart';
 import 'package:showrunner_flutter/persistence/resource_repository.dart';
 import 'package:showrunner_flutter/schema/resource.dart';
-import 'package:showrunner_flutter/services/showrunner_data_service.dart';
+import 'package:showrunner_flutter/services/data_service.dart';
 
-import '../support/showrunner_test_app.dart';
+import '../support/test_app.dart';
 
 void main() {
   IntegrationTestWidgetsFlutterBinding.ensureInitialized();

@@ -1,5 +1,5 @@
 import '../../services/plugin_event_hub.dart';
-import '../../services/showrunner_data_service.dart';
+import '../../services/data_service.dart';
 import '../registry/plugin_registry.dart';
 import 'actions.dart';
 import 'api_client.dart';

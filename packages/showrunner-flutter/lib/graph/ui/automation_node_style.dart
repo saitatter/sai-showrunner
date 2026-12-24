@@ -1,7 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import '../../features/plugins/plugin_icon_tile.dart';
-import '../definitions/showrunner_graph_types.dart';
-import '../definitions/showrunner_node_catalog.dart';
+import '../definitions/graph_types.dart';
+import '../definitions/node_catalog.dart';
 import '../editor/graph_node_choice.dart';
 
 enum AutomationNodeGroup implements GraphNodeKind {

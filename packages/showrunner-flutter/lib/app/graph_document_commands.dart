@@ -1,4 +1,4 @@
-part of 'showrunner_page.dart';
+part of 'page.dart';
 
 extension _GraphDocumentCommands on _ShowRunnerPageState {
   Future<void> _copyGraph({bool cut = false}) async {

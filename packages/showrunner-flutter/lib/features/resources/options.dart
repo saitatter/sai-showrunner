@@ -1,5 +1,5 @@
 import '../../plugins/sound/windows_audio.dart';
-import '../../services/showrunner_data_service.dart';
+import '../../services/data_service.dart';
 import '../../plugins/registry/builtin_resource_specs.dart';
 import '../../schema/identifiers.dart';
 

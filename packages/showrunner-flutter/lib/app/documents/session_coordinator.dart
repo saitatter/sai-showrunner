@@ -12,7 +12,7 @@ import '../../plugins/stream_plans/manifest.dart';
 import '../../plugins/dashboards/cloud_sync.dart';
 import '../../schema/resource.dart';
 import '../../schema/stream_plan.dart';
-import '../../services/showrunner_data_service.dart';
+import '../../services/data_service.dart';
 import '../navigation/workspace_navigation_controller.dart';
 import '../resource_document_manager.dart';
 import '../workspace_registry.dart';

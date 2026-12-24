@@ -5,7 +5,7 @@ import 'dart:io';
 
 import '../../schema/json.dart';
 import '../../services/oauth_token.dart';
-import '../../services/showrunner_data_service.dart';
+import '../../services/data_service.dart';
 
 const youtubeOAuthScopes = <String>[
   'https://www.googleapis.com/auth/youtube.readonly',

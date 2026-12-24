@@ -11,7 +11,7 @@ import '../kick/event_worker.dart';
 import 'provider_event.dart';
 import '../twitch/event_worker.dart';
 import '../youtube/event_worker.dart';
-import '../../services/showrunner_data_service.dart';
+import '../../services/data_service.dart';
 import 'provider_worker_status.dart';
 
 export '../twitch/event_worker.dart';

@@ -2,8 +2,8 @@ import 'package:sai_nodes_core/sai_nodes_core.dart';
 import '../../plugins/registry/plugin_registry.dart';
 import '../../schema/data_input.dart';
 import '../domain/automation_document.dart';
-import 'showrunner_graph_types.dart';
-import 'showrunner_node_catalog.dart';
+import 'graph_types.dart';
+import 'node_catalog.dart';
 
 ResolvedPort flowPort(String id, GraphPortDirection direction, String label) =>
     ResolvedPort(

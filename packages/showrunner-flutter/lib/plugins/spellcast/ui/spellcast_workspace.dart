@@ -8,7 +8,7 @@ import '../../../schema/json.dart';
 import '../../../schema/resource.dart';
 import '../../../plugins/runtime/provider_event_workers.dart';
 import '../../../services/plugin_event_hub.dart';
-import '../../../services/showrunner_data_service.dart';
+import '../../../services/data_service.dart';
 import '../cloud_pubsub.dart';
 import '../runtime.dart';
 import '../../../design_system/controls/controls.dart';

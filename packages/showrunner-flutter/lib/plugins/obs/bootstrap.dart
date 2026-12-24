@@ -1,7 +1,7 @@
 import 'dart:async';
 import '../../runtime/expression.dart';
 import '../../services/plugin_event_hub.dart';
-import '../../services/showrunner_data_service.dart';
+import '../../services/data_service.dart';
 import '../advss/manifest.dart';
 import '../aitum/manifest.dart';
 import '../registry/plugin_registry.dart';

@@ -6,7 +6,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../app/feedback.dart';
 import '../../plugins/registry/plugin_registry.dart';
 import '../../schema/data_input.dart';
-import '../../services/showrunner_data_service.dart';
+import '../../services/data_service.dart';
 import 'metadata.dart';
 import 'usage.dart';
 

@@ -2,7 +2,7 @@ import 'dart:io';
 
 import '../../services/http_provider_transports.dart';
 import '../../services/oauth_token.dart';
-import '../../services/showrunner_data_service.dart';
+import '../../services/data_service.dart';
 import '../runtime/provider_operation_policy.dart';
 import 'api_client.dart';
 import 'contracts.dart';

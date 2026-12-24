@@ -9,7 +9,7 @@ import '../../plugins/registry/plugin_registry.dart';
 import '../controller/automation_editor_controller.dart';
 import 'automation_graph_workspace.dart';
 import 'graph_execution_trace_scope.dart';
-import '../execution/showrunner_execution_visual_adapter.dart';
+import '../execution/execution_visual_adapter.dart';
 import '../../runtime/execution_trace.dart';
 import '../runtime/graph_execution_engine.dart';
 import '../domain/automation_document.dart';

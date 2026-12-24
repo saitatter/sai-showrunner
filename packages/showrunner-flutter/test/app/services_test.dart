@@ -7,8 +7,8 @@ import 'package:showrunner_flutter/schema/resource.dart';
 
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:showrunner_flutter/app/bootstrap/showrunner_services.dart';
-import 'package:showrunner_flutter/services/showrunner_data_service.dart';
+import 'package:showrunner_flutter/app/bootstrap/services.dart';
+import 'package:showrunner_flutter/services/data_service.dart';
 import 'package:showrunner_flutter/domain/chat/command.dart';
 import 'package:showrunner_flutter/domain/chat/message.dart';
 import 'package:showrunner_flutter/persistence/automation_repository.dart';

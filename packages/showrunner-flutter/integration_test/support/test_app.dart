@@ -5,7 +5,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:showrunner_flutter/app/application_controller.dart';
 import 'package:showrunner_flutter/app/foundations.dart';
 import 'package:showrunner_flutter/main.dart';
-import 'package:showrunner_flutter/services/showrunner_data_service.dart';
+import 'package:showrunner_flutter/services/data_service.dart';
 import 'package:showrunner_flutter/services/update_check_service.dart';
 
 Future<Directory> createShowRunnerFixtureDirectory({

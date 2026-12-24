@@ -3,7 +3,7 @@ import 'dart:io';
 
 import '../../services/provider_http_policy.dart';
 import '../../schema/resource.dart';
-import '../../services/showrunner_data_service.dart';
+import '../../services/data_service.dart';
 import '../twitch/account_runtime.dart';
 
 /// Synchronizes the share registration used by the dashboard satellite.
