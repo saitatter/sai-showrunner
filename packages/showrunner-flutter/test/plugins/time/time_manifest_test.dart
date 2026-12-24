@@ -73,4 +73,52 @@ void main() {
     expect((toggle as Map)['timerRunning'], isTrue);
     expect(running['endTime'], isA<num>());
   });
+
+  test('stopping keeps the time left and toggling changes the state', () async {
+    final root = await Directory.systemTemp.createTemp('showrunner-timers-');
+    addTearDown(() => root.delete(recursive: true));
+    final directory = Directory('${root.path}/variables');
+    await ResourceRepository(directory).save(
+      const ResourceData(
+        id: 'round',
+        config: {
+          'name': 'round',
+          'type': 'Timer',
+          'defaultValue': {'remainingTime': 60},
+          'persistent': true,
+        },
+        state: {
+          'value': {'remainingTime': 60},
+        },
+      ),
+    );
+    final runtime = DartVariableRuntime(directory: directory);
+    for (final registry in [
+      DartPluginRegistry()
+        ..register(createTimePlugin(variableRuntime: runtime)),
+      DartPluginRegistry()..register(createTimePlugin()),
+    ]) {
+      addTearDown(registry.close);
+      Future<Object?> set(Object on) async =>
+          ((await registry.invokeAction('time', 'toggleTimer', {
+                'timer': 'round',
+                'on': on,
+              }))!
+              as Map)['timerRunning'];
+      await registry.invokeAction('time', 'setTimer', {
+        'timer': 'round',
+        'duration': 60,
+      });
+      expect(await set('toggle'), isTrue);
+      expect(await set('toggle'), isFalse);
+      expect(await set('true'), isTrue);
+      expect(await set('false'), isFalse);
+      final added = await registry.invokeAction('time', 'offsetTimer', {
+        'timer': 'round',
+        'duration': 1,
+      });
+      expect((added! as Map)['duration'], closeTo(61, 2));
+    }
+    expect((runtime.valueOf('round') as Map)['remainingTime'], closeTo(61, 2));
+  });
 }
