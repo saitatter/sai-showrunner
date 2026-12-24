@@ -439,13 +439,9 @@ Future<Object?> _toggleTimer(
     if (definition == null) return {'timerRunning': false};
     final value = _timerValue(definition.currentValue) ?? _TimerValue();
     final on = config.mode == TimeToggleMode.toggle
-        ? value.running
+        ? !value.running
         : config.mode == TimeToggleMode.enabled;
-    if (on) {
-      value.endAt = DateTime.now().add(value.remaining);
-    } else {
-      value.endAt = null;
-    }
+    value.setRunning(on);
     await variableRuntime.setValue(definition.id, value.toJson());
     _setTimerContext(context, definition.id, value.toJson());
     return {'timerRunning': on};
@@ -454,11 +450,7 @@ Future<Object?> _toggleTimer(
   final on = config.mode == TimeToggleMode.toggle
       ? !current.running
       : config.mode == TimeToggleMode.enabled;
-  if (on) {
-    current.endAt = DateTime.now().add(current.remaining);
-  } else {
-    current.endAt = null;
-  }
+  current.setRunning(on);
   current.generation++;
   _timerChanges.notify();
   return {'timerRunning': on};
@@ -559,6 +551,13 @@ final class _TimerValue {
   set remaining(Duration value) => _pausedRemaining = value;
 
   Duration _pausedRemaining = Duration.zero;
+
+  /// Starts or stops the timer with the time that is left.
+  void setRunning(bool running) {
+    final left = remaining;
+    endAt = running ? DateTime.now().add(left) : null;
+    remaining = left;
+  }
 
   String? get signature => endAt?.millisecondsSinceEpoch.toString();
 
