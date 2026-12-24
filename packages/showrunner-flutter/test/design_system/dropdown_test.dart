@@ -128,4 +128,29 @@ void main() {
       findsNWidgets(3),
     );
   });
+
+  testWidgets('a field shortens entries wider than its panel', (tester) async {
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Scaffold(
+          body: Center(
+            child: SizedBox(
+              width: 220,
+              child: SrDropdownField<String>(
+                initialValue: 'application/x-www-form-urlencoded',
+                items: const [
+                  DropdownMenuItem(
+                    value: 'application/x-www-form-urlencoded',
+                    child: Text('application/x-www-form-urlencoded'),
+                  ),
+                ],
+                onChanged: (_) {},
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+    expect(tester.takeException(), isNull);
+  });
 }
