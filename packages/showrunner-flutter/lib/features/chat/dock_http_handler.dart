@@ -12,14 +12,65 @@ final class ChatDockHttpHandler {
     required this.root,
     required this.port,
     required this.token,
-  });
+  }) {
+    runtime.addListener(_chatChanged);
+    runtime.commands.addListener(_chatChanged);
+  }
   final UnifiedChatRuntime runtime;
   final Directory root;
   final int port;
   final String token;
   bool _closed = false;
+
+  /// Tells answers of this listener apart from those before a restart.
+  final String _session = DateTime.now().microsecondsSinceEpoch.toRadixString(
+    36,
+  );
+  int _revision = 0;
+  void _chatChanged() => _revision++;
+
   void close() {
+    if (_closed) return;
     _closed = true;
+    runtime.removeListener(_chatChanged);
+    runtime.commands.removeListener(_chatChanged);
+  }
+
+  (Object, Object, Object, bool)? _catalogSource;
+  int _catalogRevision = 0;
+
+  /// Changes with anything that feeds the composer suggestions.
+  String get _catalog {
+    final source = (
+      runtime.emotes,
+      runtime.commands.commands,
+      runtime.configuredActions,
+      runtime.preferences.animatedEmotes,
+    );
+    if (source != _catalogSource) {
+      _catalogSource = source;
+      _catalogRevision++;
+    }
+    return '$_session-$_catalogRevision';
+  }
+
+  /// The dock asks once a second. An unchanged chat gets an empty answer and a
+  /// dock that knows the catalog of emotes and commands gets only the chat.
+  Future<void> _respondWithChat(HttpRequest request) async {
+    final tag = '"$_session-$_revision"';
+    request.response.headers.set(HttpHeaders.etagHeader, tag);
+    if (request.headers.value(HttpHeaders.ifNoneMatchHeader) == tag) {
+      return _respond(request, HttpStatus.notModified);
+    }
+    final catalog = _catalog;
+    return _respond(request, HttpStatus.ok, {
+      ...chatDockSnapshot(
+        runtime,
+        includeCatalog:
+            request.headers.value('x-showrunner-catalog') != catalog,
+      ),
+      'catalog': catalog,
+    });
   }
 
   Future<void> handle(HttpRequest request) async {
@@ -46,11 +97,7 @@ final class ChatDockHttpHandler {
           return await _respond(request, HttpStatus.unauthorized);
         }
         if (path == '/api/chat' && request.method == 'GET') {
-          return await _respond(
-            request,
-            HttpStatus.ok,
-            chatDockSnapshot(runtime),
-          );
+          return await _respondWithChat(request);
         }
         if (request.method != 'POST') {
           return await _respond(request, HttpStatus.methodNotAllowed);

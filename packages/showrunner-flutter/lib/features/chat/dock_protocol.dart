@@ -223,7 +223,11 @@ final class ChatDockPreferences extends ChatDockRequest {
 }
 
 /// Public chat projection; provider source payloads stay inside the runtime.
-Map<String, dynamic> chatDockSnapshot(UnifiedChatRuntime runtime) => {
+/// The catalog of completions and emotes is large and rarely changes.
+Map<String, dynamic> chatDockSnapshot(
+  UnifiedChatRuntime runtime, {
+  bool includeCatalog = true,
+}) => {
   'preferences': runtime.preferences.toJson(),
   'events': runtime.events.map((e) => e.context).toList(),
   'actions': [
@@ -266,14 +270,16 @@ Map<String, dynamic> chatDockSnapshot(UnifiedChatRuntime runtime) => {
         },
       )
       .toList(),
-  'completions': {
-    for (final platform in ChatPlatform.values)
-      platform.name: runtime
-          .composerCompletions(platform)
-          .map((s) => s.toJson())
-          .toList(),
+  if (includeCatalog) ...{
+    'completions': {
+      for (final platform in ChatPlatform.values)
+        platform.name: runtime
+            .composerCompletions(platform)
+            .map((s) => s.toJson())
+            .toList(),
+    },
+    'emotes': runtime.emotes
+        .map((e) => e.toJson(animate: runtime.preferences.animatedEmotes))
+        .toList(),
   },
-  'emotes': runtime.emotes
-      .map((e) => e.toJson(animate: runtime.preferences.animatedEmotes))
-      .toList(),
 };
