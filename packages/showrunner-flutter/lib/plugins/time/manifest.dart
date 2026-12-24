@@ -365,14 +365,15 @@ Stream<TimeTimerEvent> _timerEvents(
   final offset = _duration(config.offset);
   Timer? deadline;
   String? firedGeneration;
-  var cancelled = false;
+  var cancelled = false, listening = false;
+  _TimerValue? current() => variableRuntime == null
+      ? _timers[timerName]
+      : _timerValue(variableRuntime.valueOf(timerName));
   void evaluate() {
-    if (cancelled) return;
+    if (cancelled || !listening) return;
     deadline?.cancel();
     deadline = null;
-    final timer = variableRuntime == null
-        ? _timers[timerName]
-        : _timerValue(variableRuntime.valueOf(timerName));
+    final timer = current();
     final signature = timer?.signature;
     if (timer == null || signature == null || signature == firedGeneration) {
       return;
@@ -394,14 +395,24 @@ Stream<TimeTimerEvent> _timerEvents(
     );
   }
 
+  void start() {
+    listening = true;
+    // A timer that ended earlier is not news to a profile that starts now.
+    final timer = current();
+    if (timer != null && timer.remaining <= offset) {
+      firedGeneration = timer.signature;
+    }
+    evaluate();
+  }
+
   final changes = variableRuntime ?? _timerChanges;
   changes.addListener(evaluate);
   if (variableRuntime == null) {
-    evaluate();
+    start();
   } else {
     unawaited(
       variableRuntime.ensureLoaded().then<void>(
-        (_) => evaluate(),
+        (_) => start(),
         onError: (Object error, StackTrace stack) {
           if (!cancelled) events.addError(error, stack);
         },

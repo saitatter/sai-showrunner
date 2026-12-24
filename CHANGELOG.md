@@ -66,6 +66,7 @@
 - Stop a profile deleted from the sidebar, which kept running until the next restart, and run its `On Deactivate` automation. Changes made to a profile from the sidebar apply at once.
 - Read resource, automation and profile lists faster by loading several files at once.
 - Forget the value of a deleted variable, which templates and triggers kept seeing, and change variables without rereading all of them.
+- Stop `Timer Elapsed` from firing for timers that ended before the profile started, for example at every app start.
 
 ### Refactors
 - Use the standalone `material_ui` package, because Flutter 3.50 deprecates the bundled Material library.
