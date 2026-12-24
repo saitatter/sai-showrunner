@@ -78,9 +78,10 @@ final class UnifiedChatRuntime extends ChangeNotifier
   final int historyLimit;
   final Future<void> Function(ConfiguredChatAction, Map<String, dynamic>)?
   executeAction;
-  List<ConfiguredChatAction> _configuredActions = [];
-  List<ConfiguredChatAction> get configuredActions =>
-      List.unmodifiable(_configuredActions);
+  List<ConfiguredChatAction> _configuredActions = const [];
+
+  /// Read-only; every change replaces the list.
+  List<ConfiguredChatAction> get configuredActions => _configuredActions;
   bool _actionsValid = true;
   final _events = <ChatFeedEvent>[];
   final _seenEvents = <String>{};
@@ -95,7 +96,7 @@ final class UnifiedChatRuntime extends ChangeNotifier
         actions.map((a) => a.id).toSet().length != actions.length) {
       throw const FormatException('Too many chat actions or duplicate IDs.');
     }
-    final snapshot = List<ConfiguredChatAction>.of(actions);
+    final snapshot = List<ConfiguredChatAction>.unmodifiable(actions);
     await dataService.savePluginSettings('chat-actions', {
       'version': 1,
       'actions': snapshot.map((a) => a.toJson()).toList(),
@@ -224,12 +225,15 @@ final class UnifiedChatRuntime extends ChangeNotifier
   final _pending = <String>{};
   Future<void> _filterTail = Future.value();
   Future<void> get filtersSettled => _filterTail;
-  final List<ChatEmote> emotes = [
-    const ChatEmote(':smile:', '😀'),
-    const ChatEmote(':heart:', '❤️'),
-    const ChatEmote(':wave:', '👋'),
-    const ChatEmote(':party:', '🎉'),
-  ];
+  ChatEmoteIndex _emotes = ChatEmoteIndex(const [
+    ChatEmote(':smile:', '😀'),
+    ChatEmote(':heart:', '❤️'),
+    ChatEmote(':wave:', '👋'),
+    ChatEmote(':party:', '🎉'),
+  ]);
+
+  /// Read-only; loading a catalog replaces the list.
+  List<ChatEmote> get emotes => _emotes.catalog;
   List<ChatMessage> get messages => List.unmodifiable(
     _messages.where(
       (message) =>
@@ -337,7 +341,7 @@ final class UnifiedChatRuntime extends ChangeNotifier
   }
 
   List<ChatTextPart> messageParts(ChatMessage message) =>
-      chatMessageParts(message, emotes);
+      chatMessageParts(message, _emotes);
 
   Future<void> loadTwitchEmotes() => loadEmotes(ChatPlatform.twitch);
   Future<void> loadEmotes(ChatPlatform platform) async {
@@ -373,8 +377,10 @@ final class UnifiedChatRuntime extends ChangeNotifier
           : null,
     );
     if (_closed) return;
-    emotes.removeWhere((e) => e.platform == platform);
-    emotes.addAll(loaded);
+    _emotes = ChatEmoteIndex([
+      ...emotes.where((e) => e.platform != platform),
+      ...loaded,
+    ]);
     notifyListeners();
   }
 
@@ -442,7 +448,7 @@ final class UnifiedChatRuntime extends ChangeNotifier
             actions.map((a) => a.id).toSet().length != actions.length) {
           throw const FormatException('Invalid chat action list.');
         }
-        _configuredActions = actions;
+        _configuredActions = List.unmodifiable(actions);
       }
     } catch (failure) {
       _actionsValid = false;

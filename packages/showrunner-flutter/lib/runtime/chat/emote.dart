@@ -58,20 +58,44 @@ final class ChatTextPart {
   };
 }
 
+/// Loaded emotes by name for each channel. Catalogs hold thousands of emotes and
+/// every visible message needs a lookup, so the names are indexed once.
+final class ChatEmoteIndex {
+  ChatEmoteIndex(Iterable<ChatEmote> catalog)
+    : catalog = List.unmodifiable(catalog);
+  final List<ChatEmote> catalog;
+  final _channels = <(ChatPlatform, String), Map<String, ChatEmote>>{};
+
+  Map<String, ChatEmote> namesFor(ChatMessage message) {
+    final key = (message.platform, message.channelId);
+    // Shared chats and new broadcasts add channels; only recent ones matter.
+    if (!_channels.containsKey(key) && _channels.length >= 16) {
+      _channels.remove(_channels.keys.first);
+    }
+    return _channels.putIfAbsent(key, () {
+      final names = <String, ChatEmote>{};
+      for (final emote in catalog) {
+        if (emote.supports(message.platform) &&
+            (emote.channelId.isEmpty || emote.channelId == message.channelId)) {
+          names.putIfAbsent(emote.name, () => emote);
+        }
+      }
+      return names;
+    });
+  }
+}
+
+final _words = RegExp(r'\s+|[^\s]+');
+final _emoteId = RegExp(r'^[a-zA-Z0-9_-]{1,128}$');
+
 List<ChatTextPart> chatMessageParts(
   ChatMessage message,
-  Iterable<ChatEmote> catalog,
+  ChatEmoteIndex emotes,
 ) {
   if (message.deleted) return const [ChatTextPart('Message deleted')];
-  final names = <String, ChatEmote>{};
-  for (final emote in catalog) {
-    if (emote.supports(message.platform) &&
-        (emote.channelId.isEmpty || emote.channelId == message.channelId)) {
-      names.putIfAbsent(emote.name, () => emote);
-    }
-  }
+  final names = emotes.namesFor(message);
   List<ChatTextPart> plain(String text) => [
-    for (final token in RegExp(r'\s+|[^\s]+').allMatches(text))
+    for (final token in _words.allMatches(text))
       ChatTextPart(token[0]!, names[token[0]]),
   ];
   final raw = message.source['message'];
@@ -91,7 +115,7 @@ List<ChatTextPart> chatMessageParts(
         final id = emote is Map ? emote['id'] : null;
         if (fragment['type'] == 'emote' &&
             id is String &&
-            RegExp(r'^[a-zA-Z0-9_-]{1,128}$').hasMatch(id)) {
+            _emoteId.hasMatch(id)) {
           final text = fragment['text'] as String;
           final animated =
               emote['format'] is List &&

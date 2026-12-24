@@ -464,154 +464,158 @@ class _ChatWorkspaceState extends State<ChatWorkspace> {
             ),
             ListenableBuilder(
               listenable: Listenable.merge([runtime, runtime.commands]),
-              builder: (context, _) => Column(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Wrap(
-                    spacing: 8,
-                    crossAxisAlignment: WrapCrossAlignment.center,
-                    children: [
-                      const Text('Send to:'),
-                      for (final platform in ChatPlatform.values)
-                        FilterChip(
-                          label: Text(platform.name),
-                          selected: _destinations.contains(platform),
-                          onSelected: _busy
-                              ? null
-                              : (selected) => setState(() {
-                                  _delivery = null;
-                                  if (selected) {
-                                    _destinations.add(platform);
-                                    _destination = platform;
-                                  } else {
-                                    _destinations.remove(platform);
-                                    if (_destinations.isNotEmpty) {
-                                      _destination = _destinations.first;
-                                    }
-                                  }
-                                }),
-                        ),
-                      for (final platform in [
-                        ChatPlatform.twitch,
-                        ChatPlatform.kick,
-                      ])
-                        if (_destinations.contains(platform))
-                          SrDropdown<ChatSendAccount>(
-                            value: platform == ChatPlatform.twitch
-                                ? _twitchAccount
-                                : _kickAccount,
-                            hint: Text('${platform.name} account'),
-                            onChanged: _busy
-                                ? null
-                                : (value) {
-                                    if (value != null) {
-                                      setState(() {
-                                        if (platform == ChatPlatform.twitch) {
-                                          _twitchAccount = value;
-                                        } else {
-                                          _kickAccount = value;
-                                        }
-                                      });
-                                    }
-                                  },
-                            items: [
-                              DropdownMenuItem(
-                                value: ChatSendAccount.broadcaster,
-                                child: Text(
-                                  platform == ChatPlatform.twitch
-                                      ? 'Twitch: broadcaster'
-                                      : 'Kick: user',
-                                ),
-                              ),
-                              DropdownMenuItem(
-                                value: ChatSendAccount.bot,
-                                child: Text(
-                                  platform == ChatPlatform.twitch
-                                      ? 'Twitch: bot'
-                                      : 'Kick: app bot',
-                                ),
-                              ),
-                            ],
-                          ),
-                      if (_delivery case final result?)
-                        for (final entry in result.delivered.entries)
-                          Chip(
-                            avatar: Icon(
-                              entry.value
-                                  ? Icons.check_circle_outline
-                                  : Icons.error_outline,
-                            ),
-                            label: Text(
-                              '${entry.key.name}: ${entry.value ? 'sent' : 'failed — retry selected'}',
-                            ),
-                          ),
-                    ],
-                  ),
-                  if (_suggestions.isNotEmpty)
+              builder: (context, _) {
+                // Matching thousands of emotes once per build is enough.
+                final suggestions = _suggestions;
+                return Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
                     Wrap(
-                      spacing: 6,
+                      spacing: 8,
+                      crossAxisAlignment: WrapCrossAlignment.center,
                       children: [
-                        for (final (index, suggestion) in _suggestions.indexed)
-                          InputChip(
-                            selected:
-                                index ==
-                                _selectedSuggestion % _suggestions.length,
-                            label: Text(suggestion.label),
-                            onPressed: () => _insertSuggestion(suggestion),
+                        const Text('Send to:'),
+                        for (final platform in ChatPlatform.values)
+                          FilterChip(
+                            label: Text(platform.name),
+                            selected: _destinations.contains(platform),
+                            onSelected: _busy
+                                ? null
+                                : (selected) => setState(() {
+                                    _delivery = null;
+                                    if (selected) {
+                                      _destinations.add(platform);
+                                      _destination = platform;
+                                    } else {
+                                      _destinations.remove(platform);
+                                      if (_destinations.isNotEmpty) {
+                                        _destination = _destinations.first;
+                                      }
+                                    }
+                                  }),
                           ),
+                        for (final platform in [
+                          ChatPlatform.twitch,
+                          ChatPlatform.kick,
+                        ])
+                          if (_destinations.contains(platform))
+                            SrDropdown<ChatSendAccount>(
+                              value: platform == ChatPlatform.twitch
+                                  ? _twitchAccount
+                                  : _kickAccount,
+                              hint: Text('${platform.name} account'),
+                              onChanged: _busy
+                                  ? null
+                                  : (value) {
+                                      if (value != null) {
+                                        setState(() {
+                                          if (platform == ChatPlatform.twitch) {
+                                            _twitchAccount = value;
+                                          } else {
+                                            _kickAccount = value;
+                                          }
+                                        });
+                                      }
+                                    },
+                              items: [
+                                DropdownMenuItem(
+                                  value: ChatSendAccount.broadcaster,
+                                  child: Text(
+                                    platform == ChatPlatform.twitch
+                                        ? 'Twitch: broadcaster'
+                                        : 'Kick: user',
+                                  ),
+                                ),
+                                DropdownMenuItem(
+                                  value: ChatSendAccount.bot,
+                                  child: Text(
+                                    platform == ChatPlatform.twitch
+                                        ? 'Twitch: bot'
+                                        : 'Kick: app bot',
+                                  ),
+                                ),
+                              ],
+                            ),
+                        if (_delivery case final result?)
+                          for (final entry in result.delivered.entries)
+                            Chip(
+                              avatar: Icon(
+                                entry.value
+                                    ? Icons.check_circle_outline
+                                    : Icons.error_outline,
+                              ),
+                              label: Text(
+                                '${entry.key.name}: ${entry.value ? 'sent' : 'failed — retry selected'}',
+                              ),
+                            ),
                       ],
                     ),
-                  Row(
-                    children: [
-                      Expanded(
-                        child: CallbackShortcuts(
-                          bindings: {
-                            if (_suggestions.isNotEmpty) ...{
-                              const SingleActivator(
-                                LogicalKeyboardKey.tab,
-                              ): () {
-                                final suggestions = _suggestions;
-                                if (suggestions.isNotEmpty) {
-                                  _insertSuggestion(
-                                    suggestions[_selectedSuggestion %
-                                        suggestions.length],
-                                  );
-                                }
-                              },
-                              const SingleActivator(
-                                LogicalKeyboardKey.arrowDown,
-                              ): () =>
-                                  _stepSuggestion(1),
-                              const SingleActivator(
-                                LogicalKeyboardKey.arrowUp,
-                              ): () =>
-                                  _stepSuggestion(-1),
-                            },
-                          },
-                          child: TextField(
-                            controller: _message,
-                            focusNode: _composerFocus,
-                            enabled: !_busy,
-                            decoration: const InputDecoration(
-                              labelText: 'Message',
-                              hintText: 'Send to the selected destinations',
+                    if (suggestions.isNotEmpty)
+                      Wrap(
+                        spacing: 6,
+                        children: [
+                          for (final (index, suggestion) in suggestions.indexed)
+                            InputChip(
+                              selected:
+                                  index ==
+                                  _selectedSuggestion % suggestions.length,
+                              label: Text(suggestion.label),
+                              onPressed: () => _insertSuggestion(suggestion),
                             ),
-                            onSubmitted: (_) => _completeOrSend(),
-                            onChanged: (_) =>
-                                setState(() => _selectedSuggestion = 0),
+                        ],
+                      ),
+                    Row(
+                      children: [
+                        Expanded(
+                          child: CallbackShortcuts(
+                            bindings: {
+                              if (suggestions.isNotEmpty) ...{
+                                const SingleActivator(
+                                  LogicalKeyboardKey.tab,
+                                ): () {
+                                  final suggestions = _suggestions;
+                                  if (suggestions.isNotEmpty) {
+                                    _insertSuggestion(
+                                      suggestions[_selectedSuggestion %
+                                          suggestions.length],
+                                    );
+                                  }
+                                },
+                                const SingleActivator(
+                                  LogicalKeyboardKey.arrowDown,
+                                ): () =>
+                                    _stepSuggestion(1),
+                                const SingleActivator(
+                                  LogicalKeyboardKey.arrowUp,
+                                ): () =>
+                                    _stepSuggestion(-1),
+                              },
+                            },
+                            child: TextField(
+                              controller: _message,
+                              focusNode: _composerFocus,
+                              enabled: !_busy,
+                              decoration: const InputDecoration(
+                                labelText: 'Message',
+                                hintText: 'Send to the selected destinations',
+                              ),
+                              onSubmitted: (_) => _completeOrSend(),
+                              onChanged: (_) =>
+                                  setState(() => _selectedSuggestion = 0),
+                            ),
                           ),
                         ),
-                      ),
-                      const SizedBox(width: 12),
-                      IconButton(
-                        tooltip: 'Send message',
-                        onPressed: _busy ? null : _send,
-                        icon: const Icon(Icons.send),
-                      ),
-                    ],
-                  ),
-                ],
-              ),
+                        const SizedBox(width: 12),
+                        IconButton(
+                          tooltip: 'Send message',
+                          onPressed: _busy ? null : _send,
+                          icon: const Icon(Icons.send),
+                        ),
+                      ],
+                    ),
+                  ],
+                );
+              },
             ),
           ],
         ),

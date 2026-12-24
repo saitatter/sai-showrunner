@@ -134,7 +134,7 @@ final class ChatCommandManager extends ChangeNotifier {
         notifyListeners();
       });
   final DateTime Function() now;
-  List<ChatCommand> _commands = [];
+  List<ChatCommand> _commands = const [];
   Map<String, CommandCounters> _counters = {};
   final _globalReady = <String, DateTime>{};
   final _userReady = <String, DateTime>{};
@@ -142,7 +142,9 @@ final class ChatCommandManager extends ChangeNotifier {
   bool _loaded = false, _closed = false;
   Object? error;
   String? lastDecision;
-  List<ChatCommand> get commands => List.unmodifiable(_commands);
+
+  /// Read-only; every change replaces the list.
+  List<ChatCommand> get commands => _commands;
   bool get loaded => _loaded;
   CommandCounters countersFor(String id) => _counters[id] ?? CommandCounters();
 
@@ -151,7 +153,7 @@ final class ChatCommandManager extends ChangeNotifier {
       final commands = await repository.load();
       _validate(commands);
       final counters = await repository.loadCounters();
-      _commands = commands;
+      _commands = List.unmodifiable(commands);
       _counters = _persistedCounters(counters);
       _loaded = true;
       error = null;
@@ -203,7 +205,7 @@ final class ChatCommandManager extends ChangeNotifier {
     }
     _validate(next);
     await repository.save(next);
-    _commands = next;
+    _commands = List.unmodifiable(next);
     _emit(index < 0 ? 'added' : 'updated', command);
     notifyListeners();
   });
@@ -213,7 +215,7 @@ final class ChatCommandManager extends ChangeNotifier {
     final command = commandById(id);
     final next = _commands.where((c) => c.id != id).toList();
     await repository.save(next);
-    _commands = next;
+    _commands = List.unmodifiable(next);
     _emit('deleted', command);
     // Historical counters are intentionally retained when a definition is deleted.
     notifyListeners();
@@ -237,7 +239,7 @@ final class ChatCommandManager extends ChangeNotifier {
     final next = [..._commands];
     next.insert(target, next.removeAt(index));
     await repository.save(next);
-    _commands = next;
+    _commands = List.unmodifiable(next);
     notifyListeners();
   });
 
