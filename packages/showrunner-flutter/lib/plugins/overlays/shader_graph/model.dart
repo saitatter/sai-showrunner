@@ -63,9 +63,11 @@ final class ShaderDocument {
   );
 }
 
+String shaderDefinitionIdOf(String type) =>
+    type.startsWith('shader.') ? type.substring(7) : type;
+
 extension ShaderNodeSemantics on GraphNode {
-  String get shaderDefinitionId =>
-      type.startsWith('shader.') ? type.substring(7) : type;
+  String get shaderDefinitionId => shaderDefinitionIdOf(type);
   GraphJson get shaderValues => data['values'] is Map
       ? Map<String, Object?>.from(data['values'] as Map)
       : const {};

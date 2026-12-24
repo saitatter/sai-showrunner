@@ -2,8 +2,8 @@ import 'package:material_ui/material_ui.dart';
 import '../../design_system/tokens/tokens.dart';
 
 /// Collapsible inspector section.
-class AutomationInspectorCard extends StatefulWidget {
-  const AutomationInspectorCard({
+class GraphInspectorCard extends StatefulWidget {
+  const GraphInspectorCard({
     super.key,
     required this.title,
     required this.icon,
@@ -18,11 +18,10 @@ class AutomationInspectorCard extends StatefulWidget {
   final List<Widget> children;
 
   @override
-  State<AutomationInspectorCard> createState() =>
-      _AutomationInspectorCardState();
+  State<GraphInspectorCard> createState() => _GraphInspectorCardState();
 }
 
-class _AutomationInspectorCardState extends State<AutomationInspectorCard> {
+class _GraphInspectorCardState extends State<GraphInspectorCard> {
   bool _expanded = true;
 
   @override
@@ -102,8 +101,8 @@ class _AutomationInspectorCardState extends State<AutomationInspectorCard> {
 }
 
 /// Label above value, for facts that cannot be edited.
-class AutomationInspectorFact extends StatelessWidget {
-  const AutomationInspectorFact(this.label, this.value, {super.key});
+class GraphInspectorFact extends StatelessWidget {
+  const GraphInspectorFact(this.label, this.value, {super.key});
   final String label;
   final String value;
 
@@ -127,8 +126,8 @@ class AutomationInspectorFact extends StatelessWidget {
   );
 }
 
-class AutomationInspectorButton extends StatelessWidget {
-  const AutomationInspectorButton({
+class GraphInspectorButton extends StatelessWidget {
+  const GraphInspectorButton({
     super.key,
     required this.label,
     required this.onPressed,

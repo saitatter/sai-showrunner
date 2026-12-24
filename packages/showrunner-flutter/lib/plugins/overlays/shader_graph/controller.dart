@@ -1,14 +1,18 @@
 import 'package:sai_nodes_core/sai_nodes_core.dart';
 
+import '../../../graph/controller/graph_fields.dart';
 import 'compiler.dart';
 import 'model.dart';
 import 'shader_node_definitions.dart';
 
-int shaderCategoryColor(String category) => switch (category) {
-  'Input' || 'Inputs' => 0xff60a5fa,
-  'Output' || 'Outputs' => 0xfff472b6,
+int shaderCategoryColor(String? category) => switch (category) {
+  'Input' => 0xff60a5fa,
+  'Output' => 0xfff472b6,
   'Color' => 0xffc084fc,
   'Math' => 0xfffbbf24,
+  'Vector' => 0xff4dd0e1,
+  'Terrain' => 0xffa3d65c,
+  'Lighting' => 0xffffa36b,
   _ => 0xff34d399,
 };
 
@@ -135,17 +139,8 @@ final class ShaderEditorController {
     UpdateDocumentMetadataCommand(document.withOutput(id).graph.metadata),
     label: 'Select shader output',
   );
-  void updateField(String nodeId, ResolvedField field, Object? value) {
-    final node = document.space.nodes[nodeId]!;
-    graph.execute(
-      UpdateNodeDataCommand(shaderSpaceId, nodeId, {
-        ...node.data,
-        'values': {...node.shaderValues, field.id: value},
-      }),
-      label: 'Edit ${field.label}',
-      coalesceKey: (nodeId, field.id),
-    );
-  }
+  void updateField(String nodeId, ResolvedField field, Object? value) =>
+      graph.updateNodeField(nodeId, field, value);
 
   void dispose() => graph.dispose();
 }

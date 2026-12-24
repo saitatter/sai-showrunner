@@ -1,99 +1,90 @@
 import 'package:material_ui/material_ui.dart';
-import 'package:sai_nodes_core/sai_nodes_core.dart';
-import '../../../graph/ui/graph_value_input.dart';
-import 'controller.dart';
-import 'model.dart';
-import 'shader_node_definitions.dart';
 import '../../../design_system/controls/controls.dart';
+import '../../../graph/editor/graph_inspector.dart';
+import '../../../graph/editor/graph_inspector_card.dart';
+import '../../../graph/editor/graph_workspace_commands.dart';
+import 'model.dart';
+import 'shader_graph_adapter.dart';
 
+/// What the shared inspector shows for shaders.
 class ShaderGraphInspector extends StatelessWidget {
   const ShaderGraphInspector({
     super.key,
-    required this.editor,
+    required this.adapter,
+    required this.workspace,
+    required this.onClose,
     required this.onValidityChanged,
   });
-  final ShaderEditorController editor;
+  final ShaderGraphAdapter adapter;
+  final GraphWorkspaceCommands workspace;
+  final VoidCallback onClose;
   final void Function(String nodeId, String fieldId, bool valid)
   onValidityChanged;
+
+  static const _outputDefinition = 'fragment_output';
+
   @override
-  Widget build(BuildContext context) {
-    final document = editor.document;
-    final node = editor.graph.selection.nodes.singleOrNull;
-    final selected = document.space.nodes[node];
-    final fields =
-        editor.graph.resolution.structures[shaderSpaceId]?[node]?.fields ??
-        <ResolvedField>[];
-    return ListView(
-      padding: const EdgeInsets.all(12),
+  Widget build(BuildContext context) => GraphInspector(
+    adapter: adapter,
+    workspace: workspace,
+    onClose: onClose,
+    documentLabel: 'Shader',
+    documentCards: [_outputCard()],
+    nodeCards: (space, node) => [
+      GraphNodeDetailsCard(
+        adapter: adapter,
+        space: space,
+        node: node,
+        facts: [('Category', adapter.nodeOrigin(node.type))],
+        actions: [
+          if (node.shaderDefinitionId == _outputDefinition)
+            GraphInspectorButton(
+              label: 'Use as shader output',
+              icon: Icons.flag_outlined,
+              onPressed: adapter.editor.document.outputNodeId == node.id
+                  ? null
+                  : () => adapter.editor.setOutput(node.id),
+            ),
+        ],
+      ),
+      GraphNodeSettingsCard(
+        adapter: adapter,
+        space: space,
+        node: node,
+        onValidityChanged: (field, valid) =>
+            onValidityChanged(node.id, field.id, valid),
+      ),
+    ],
+  );
+
+  Widget _outputCard() {
+    final document = adapter.editor.document;
+    final outputs = [
+      for (final node in document.nodes)
+        if (node.shaderDefinitionId == _outputDefinition) node,
+    ];
+    return GraphInspectorCard(
+      title: 'Output',
+      icon: Icons.output,
       children: [
-        const Text('Output', style: TextStyle(fontWeight: FontWeight.bold)),
         SrDropdown<String>(
           isExpanded: true,
-          value:
-              document.space.nodes[document.outputNodeId]?.shaderDefinitionId ==
-                  'fragment_output'
+          value: outputs.any((node) => node.id == document.outputNodeId)
               ? document.outputNodeId
               : null,
           hint: const Text('Select fragment output'),
           items: [
-            for (final output in document.nodes.where(
-              (node) => node.shaderDefinitionId == 'fragment_output',
-            ))
+            for (final node in outputs)
               DropdownMenuItem(
-                value: output.id,
+                value: node.id,
                 child: Text(
-                  document.space.nodePresentations[output.id]?.title ??
-                      output.id,
+                  adapter.nodeTitle(document.space, node),
+                  overflow: TextOverflow.ellipsis,
                 ),
               ),
           ],
-          onChanged: editor.setOutput,
+          onChanged: adapter.editor.setOutput,
         ),
-        Text('Nodes: ${document.nodes.length}'),
-        Text('Connections: ${document.connections.length}'),
-        if (selected != null) ...[
-          const Divider(),
-          Text(
-            shaderNodeDefinitionById[selected.shaderDefinitionId]?.name ??
-                selected.type,
-          ),
-          SelectableText(selected.id),
-          for (final field in fields)
-            GraphValueInput(
-              key: ValueKey('${selected.id}/${field.id}'),
-              field: field,
-              value: selected.shaderValues.containsKey(field.id)
-                  ? selected.shaderValues[field.id]
-                  : field.metadata['defaultValue'],
-              onChanged: (value) =>
-                  editor.updateField(selected.id, field, value),
-              onValidityChanged: (valid) =>
-                  onValidityChanged(selected.id, field.id, valid),
-            ),
-        ],
-        const Divider(),
-        const Text('Frames', style: TextStyle(fontWeight: FontWeight.bold)),
-        for (final frame in document.space.frames.values)
-          ListTile(
-            dense: true,
-            title: Text(frame.title),
-            subtitle: Text('${frame.memberNodeIds.length} nodes'),
-            onTap: () =>
-                editor.graph.select(GraphSelection(frames: {frame.id})),
-            trailing: IconButton(
-              tooltip: 'Delete frame',
-              icon: const Icon(Icons.delete_outline),
-              onPressed: () => editor.graph.execute(
-                RemoveFrameCommand(shaderSpaceId, frame.id),
-                label: 'Delete frame',
-              ),
-            ),
-          ),
-        for (final issue in editor.graph.resolution.diagnostics)
-          Text(
-            issue.message,
-            style: TextStyle(color: Theme.of(context).colorScheme.error),
-          ),
       ],
     );
   }

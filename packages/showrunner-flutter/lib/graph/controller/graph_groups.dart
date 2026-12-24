@@ -1,5 +1,4 @@
 import 'package:sai_nodes_core/sai_nodes_core.dart';
-import 'automation_editor_controller.dart';
 
 /// Space kept between a group's border and its nodes; the title bar needs 28.
 const groupPadding = 36.0;
@@ -22,24 +21,24 @@ int groupColor(GraphFrame group) => switch (group.metadata['color']) {
 
 /// Groups are canvas frames: a named, coloured area that owns whatever lies
 /// inside it, so moving a node in or out is all it takes to change membership.
-extension AutomationGroups on AutomationEditorController {
+extension GraphGroups on GraphController {
   /// Wraps the selected nodes, or adds an empty group at [emptyAt].
   String createGroup(
     Map<String, GraphRect> nodeBounds, {
     required GraphPoint emptyAt,
   }) {
-    final members = [for (final id in graph.selection.nodes) ?nodeBounds[id]];
+    final members = [for (final id in selection.nodes) ?nodeBounds[id]];
     final id = newGraphId();
-    graph.execute(
+    execute(
       CreateFrameCommand(
-        graph.activeSpaceId!,
+        activeSpaceId!,
         GraphFrame(
           id: id,
           title: 'Group',
           bounds: members.isEmpty
               ? GraphRect(emptyAt.x, emptyAt.y, 420, 260)
               : members.reduce((a, b) => a.union(b)).inflate(groupPadding),
-          memberNodeIds: members.isEmpty ? const {} : graph.selection.nodes,
+          memberNodeIds: members.isEmpty ? const {} : selection.nodes,
           metadata: {
             'membership': 'contains',
             'padding': groupPadding,
@@ -49,7 +48,7 @@ extension AutomationGroups on AutomationEditorController {
       ),
       label: 'Create group',
     );
-    graph.select(GraphSelection(frames: {id}));
+    select(GraphSelection(frames: {id}));
     return id;
   }
 
@@ -59,10 +58,10 @@ extension AutomationGroups on AutomationEditorController {
     GraphFrame Function(GraphFrame group) update, {
     String label = 'Edit group',
   }) {
-    final group = graph.activeSpace?.frames[id];
+    final group = activeSpace?.frames[id];
     if (group == null) return;
-    graph.execute(
-      UpdateFrameCommand(graph.activeSpaceId!, update(group)),
+    execute(
+      UpdateFrameCommand(activeSpaceId!, update(group)),
       label: label,
       coalesceKey: (id, label),
     );
@@ -74,8 +73,8 @@ extension AutomationGroups on AutomationEditorController {
     label: 'Change group color',
   );
 
-  void removeGroup(String id, {bool withNodes = false}) => graph.execute(
-    RemoveFrameCommand(graph.activeSpaceId!, id, removeMembers: withNodes),
+  void removeGroup(String id, {bool withNodes = false}) => execute(
+    RemoveFrameCommand(activeSpaceId!, id, removeMembers: withNodes),
     label: withNodes ? 'Delete group and nodes' : 'Ungroup',
   );
 }

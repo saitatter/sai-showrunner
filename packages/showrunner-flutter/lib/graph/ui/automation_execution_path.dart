@@ -2,7 +2,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../design_system/tokens/tokens.dart';
 import '../../runtime/execution_trace.dart';
 import '../execution/showrunner_execution_visual_adapter.dart';
-import 'automation_inspector_card.dart';
+import '../editor/graph_inspector_card.dart';
 
 /// Steps of the run shown on the canvas, in the order they started. Listens to
 /// traces itself so running a graph does not rebuild the authoring fields.
@@ -65,7 +65,7 @@ class _AutomationExecutionPathState extends State<AutomationExecutionPath> {
         final time = a.$2.startedAt!.compareTo(b.$2.startedAt!);
         return time != 0 ? time : a.$1.compareTo(b.$1);
       });
-    return AutomationInspectorCard(
+    return GraphInspectorCard(
       title: 'Execution Path',
       icon: Icons.route_outlined,
       trailing: run.info.status.name,

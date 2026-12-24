@@ -6,7 +6,7 @@ import 'package:sai_nodes_core/sai_nodes_core.dart';
 import 'package:showrunner_flutter/graph/controller/automation_editor_controller.dart';
 import 'package:showrunner_flutter/graph/domain/automation_document.dart';
 import 'package:showrunner_flutter/graph/ui/automation_graph_workspace.dart';
-import 'package:showrunner_flutter/graph/ui/graph_value_input.dart';
+import 'package:showrunner_flutter/graph/editor/graph_value_input.dart';
 import 'package:showrunner_flutter/plugins/registry/plugin_registry.dart';
 
 void main() {

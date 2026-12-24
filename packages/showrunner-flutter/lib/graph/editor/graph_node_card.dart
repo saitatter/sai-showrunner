@@ -1,29 +1,31 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:sai_nodes/sai_nodes.dart' show GraphNodeViewModel;
 import 'package:sai_nodes_core/sai_nodes_core.dart';
-import '../controller/automation_editor_controller.dart';
-import 'automation_node_field.dart';
-import 'automation_node_labels.dart';
-import 'automation_node_style.dart';
+import '../controller/graph_fields.dart';
+import 'graph_editor_adapter.dart';
+import 'graph_editor_style.dart';
+import 'graph_node_field.dart';
 
 const _metrics = NodeGeometryEngine();
 
 /// Canvas card for one node. Rows follow [NodeGeometryEngine], which also
 /// places the ports, so heights must not change independently of it.
-class ShowrunnerNodeCard extends StatelessWidget {
-  const ShowrunnerNodeCard({
+class GraphNodeCard extends StatelessWidget {
+  const GraphNodeCard({
     super.key,
     required this.node,
-    required this.editor,
-    this.onRun,
+    required this.adapter,
+    this.action,
   });
   final GraphNodeViewModel node;
-  final AutomationEditorController editor;
-  final VoidCallback? onRun;
+  final GraphEditorAdapter adapter;
+
+  /// Control at the end of the header, such as a run button.
+  final Widget? action;
 
   @override
   Widget build(BuildContext context) {
-    const theme = automationGraphTheme;
+    const theme = graphEditorTheme;
     final accent = node.unresolved ? theme.error : Color(node.style.color);
     final ports = node.structure?.ports ?? const <ResolvedPort>[];
     final inputs = [
@@ -68,14 +70,14 @@ class ShowrunnerNodeCard extends StatelessWidget {
                         children: [
                           Expanded(
                             child: row < inputs.length
-                                ? ShowrunnerPortLabel(inputs[row])
+                                ? _portLabel(inputs[row])
                                 : const SizedBox.shrink(),
                           ),
                           if (row < inputs.length && row < outputs.length)
                             const SizedBox(width: 8),
                           Expanded(
                             child: row < outputs.length
-                                ? ShowrunnerPortLabel(outputs[row])
+                                ? _portLabel(outputs[row])
                                 : const SizedBox.shrink(),
                           ),
                         ],
@@ -89,12 +91,12 @@ class ShowrunnerNodeCard extends StatelessWidget {
                       height: _metrics.fieldHeight,
                       child: Padding(
                         padding: const EdgeInsets.symmetric(horizontal: 12),
-                        child: AutomationNodeField(
+                        child: GraphNodeField(
                           key: ValueKey('${node.node.id}/${field.id}'),
                           field: field,
-                          value: _value(field),
+                          value: graphFieldValue(node.node, field),
                           onChanged: (value) =>
-                              editor.updateField(node.node.id, field, value),
+                              adapter.updateField(node.node.id, field, value),
                         ),
                       ),
                     ),
@@ -118,7 +120,7 @@ class ShowrunnerNodeCard extends StatelessWidget {
     final type = node.node.type;
     return Row(
       children: [
-        automationNodeIcon(type, color: accent, size: 24),
+        adapter.nodeIcon(type, color: accent),
         const SizedBox(width: 8),
         Expanded(
           child: Column(
@@ -137,7 +139,7 @@ class ShowrunnerNodeCard extends StatelessWidget {
                 ),
               ),
               Text(
-                editor.nodeOrigin(type),
+                adapter.nodeOrigin(type),
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
                 style: TextStyle(
@@ -149,55 +151,35 @@ class ShowrunnerNodeCard extends StatelessWidget {
             ],
           ),
         ),
-        if (onRun != null)
-          Tooltip(
-            message: 'Run from this node',
-            child: InkResponse(
-              onTap: onRun,
-              radius: 14,
-              mouseCursor: SystemMouseCursors.click,
-              child: const Padding(
-                padding: EdgeInsets.all(3),
-                child: Icon(
-                  Icons.play_circle_fill,
-                  size: 20,
-                  color: Color(0xff69c878),
-                ),
-              ),
-            ),
-          ),
+        ?action,
       ],
     );
   }
 
-  Object? _value(ResolvedField field) {
-    Object? value = node.node.data;
-    for (final key in field.dataPath) {
-      value = value is Map ? value[key] : null;
-    }
-    return value;
-  }
+  Widget _portLabel(ResolvedPort port) =>
+      GraphPortLabel(port, color: adapter.portColor(port));
 }
 
 /// Connected ports are filled, so loose inputs stand out at a glance.
-class ShowrunnerPortDot extends StatelessWidget {
-  const ShowrunnerPortDot({
+class GraphPortDot extends StatelessWidget {
+  const GraphPortDot({
     super.key,
     required this.port,
+    required this.color,
     required this.connected,
   });
   final ResolvedPort port;
+  final Color color;
   final bool connected;
 
   @override
   Widget build(BuildContext context) {
-    final color = automationPortColor(port);
     return Padding(
       padding: EdgeInsets.all(port.kind == GraphPortKind.control ? 0 : 1.5),
       child: DecoratedBox(
         decoration: BoxDecoration(
           shape: BoxShape.circle,
-          color: connected ? color : automationGraphTheme.background,
+          color: connected ? color : graphEditorTheme.background,
           border: Border.all(color: color, width: 2),
         ),
       ),
@@ -205,15 +187,15 @@ class ShowrunnerPortDot extends StatelessWidget {
   }
 }
 
-class ShowrunnerPortLabel extends StatelessWidget {
-  const ShowrunnerPortLabel(this.port, {super.key});
+class GraphPortLabel extends StatelessWidget {
+  const GraphPortLabel(this.port, {super.key, required this.color});
   final ResolvedPort port;
+  final Color color;
 
   @override
   Widget build(BuildContext context) {
     final output = port.direction == GraphPortDirection.output;
     final control = port.kind == GraphPortKind.control;
-    final color = automationPortColor(port);
     final children = [
       Flexible(
         child: Text(

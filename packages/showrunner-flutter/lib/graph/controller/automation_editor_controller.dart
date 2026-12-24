@@ -5,6 +5,7 @@ import '../../plugins/registry/plugin_registry.dart';
 import '../definitions/showrunner_graph_types.dart';
 import '../definitions/showrunner_node_definition_provider.dart';
 import '../domain/automation_document.dart';
+import 'graph_fields.dart';
 
 /// Host operations share the canvas controller's document and history. This
 /// class stores no second node collection, selection, or persistence model.
@@ -81,28 +82,8 @@ final class AutomationEditorController {
   void updateMetadata(GraphJson metadata) =>
       _metadata(document.withMetadata(metadata), 'Edit automation details');
 
-  void updateField(String nodeId, ResolvedField field, Object? value) {
-    final sid = graph.activeSpaceId!;
-    final node = graph.activeSpace!.nodes[nodeId]!;
-    GraphJson replace(GraphJson source, int depth) {
-      final key = field.dataPath[depth];
-      if (depth == field.dataPath.length - 1) return {...source, key: value};
-      final child = source[key];
-      return {
-        ...source,
-        key: replace(
-          child is Map ? Map<String, Object?>.from(child) : {},
-          depth + 1,
-        ),
-      };
-    }
-
-    graph.execute(
-      UpdateNodeDataCommand(sid, nodeId, replace(node.data, 0)),
-      label: 'Edit ${field.label}',
-      coalesceKey: (sid, nodeId, field.id),
-    );
-  }
+  void updateField(String nodeId, ResolvedField field, Object? value) =>
+      graph.updateNodeField(nodeId, field, value);
 
   String createSubgraph({String name = 'Subgraph'}) {
     final id = newGraphId();

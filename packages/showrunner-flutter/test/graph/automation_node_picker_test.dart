@@ -4,7 +4,8 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:sai_nodes_core/sai_nodes_core.dart';
 import 'package:showrunner_flutter/graph/controller/automation_editor_controller.dart';
 import 'package:showrunner_flutter/graph/domain/automation_document.dart';
-import 'package:showrunner_flutter/graph/ui/automation_node_picker.dart';
+import 'package:showrunner_flutter/graph/editor/graph_node_menu.dart';
+import 'package:showrunner_flutter/graph/ui/automation_graph_adapter.dart';
 import 'package:showrunner_flutter/plugins/registry/default_plugin_registrar.dart';
 import 'package:showrunner_flutter/plugins/registry/plugin_registry.dart';
 
@@ -36,7 +37,10 @@ void main() {
         home: Builder(
           builder: (context) => TextButton(
             onPressed: () async {
-              picked = await showAutomationNodePicker(context, editor: editor);
+              picked = await showGraphNodeMenu(
+                context,
+                adapter: AutomationGraphAdapter(editor),
+              );
               closed = true;
             },
             child: const Text('open'),
