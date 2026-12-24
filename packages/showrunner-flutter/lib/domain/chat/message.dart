@@ -43,7 +43,7 @@ final class ChatMessage {
   final bool isModerator, isSubscriber, isVip, isBroadcaster, isBot, deleted;
   final Map<String, dynamic> source;
 
-  String get identity =>
+  late final String identity =
       '${platform.name}:$channelId:${id.isNotEmpty ? id : 'missing:${receivedAt.microsecondsSinceEpoch}:$userId:${text.hashCode}'}';
   DateTime? get publishedAt {
     final snippet = source['snippet'];

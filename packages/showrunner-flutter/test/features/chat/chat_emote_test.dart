@@ -143,21 +143,27 @@ void main() {
         channelId: 'c',
         imageUrl: 'https://cdn.7tv.app/emote/abc/1x.webp',
       );
-      final parts = chatMessageParts(message, [seven]);
+      final parts = chatMessageParts(message, ChatEmoteIndex([seven]));
       expect(parts.map((p) => p.text).join(), message.text);
       expect(parts.where((p) => p.emote != null), hasLength(2));
       expect(
-        chatMessageParts(message, [
-          const ChatEmote(
-            'SevenProbe',
-            'SevenProbe',
-            platform: ChatPlatform.youtube,
-          ),
-        ]).where((p) => p.emote != null),
+        chatMessageParts(
+          message,
+          ChatEmoteIndex(const [
+            ChatEmote(
+              'SevenProbe',
+              'SevenProbe',
+              platform: ChatPlatform.youtube,
+            ),
+          ]),
+        ).where((p) => p.emote != null),
         hasLength(1),
       );
       expect(
-        chatMessageParts(message.markDeleted(), [seven]).single.text,
+        chatMessageParts(
+          message.markDeleted(),
+          ChatEmoteIndex([seven]),
+        ).single.text,
         'Message deleted',
       );
     },
