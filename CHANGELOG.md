@@ -61,6 +61,7 @@
 - Keep a profile the way `Activate`, `Deactivate` or `Activate or Deactivate Profile` left it until its own activation condition changes, and let a profile deactivate itself.
 - Keep a manually activated profile running when another profile is opened, and open profiles that appeared after the `Profiles` page was loaded.
 - Say in the graph editor that triggers only work inside a profile when an automation outside one contains them.
+- Keep the app responsive while a stream is live: state changes no longer reread every profile, and queued runs share the values they start with instead of copying them.
 
 ### Refactors
 - Use the standalone `material_ui` package, because Flutter 3.50 deprecates the bundled Material library.

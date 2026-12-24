@@ -105,7 +105,12 @@ final class AutomationInvocationService {
         }
         final item = await queue.enqueue(
           document,
-          request.context.evaluate(cancellation: request.cancellation),
+          // The queue keeps this snapshot and copies it when the item runs.
+          EvaluationContext(
+            locals: request.context.locals,
+            contextState: request.context.state,
+            cancellationToken: request.cancellation,
+          ),
           queueId: queueId,
           entryNodeId: request.entryNodeId,
           entrySpaceId: request.entrySpaceId,

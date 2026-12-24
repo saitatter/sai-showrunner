@@ -2,6 +2,7 @@ import 'package:flutter/foundation.dart';
 
 import '../../domain/errors/error.dart';
 import '../../runtime/expression.dart';
+import '../../runtime/snapshot.dart';
 import '../../services/structured_logger.dart';
 import 'plugin_contract.dart';
 import 'plugin_host_context.dart';
@@ -37,6 +38,10 @@ final class DartPluginRegistry extends ChangeNotifier {
   Future<void>? _policyTail;
   int _healthEpoch = 0;
   final Map<PluginId, Map<StateId, Object?>> _stateValues = {};
+
+  /// Read-only views of [_stateValues], rebuilt after a plugin's state changes.
+  final Map<PluginId, Map<String, dynamic>> _stateViews = {};
+  final Map<PluginId, RuntimeMap> _stateSnapshots = {};
   Future<void>? _initializeFuture;
   Future<void>? _startFuture;
   Future<void>? _closeFuture;
@@ -175,6 +180,8 @@ final class DartPluginRegistry extends ChangeNotifier {
     _stateValues
       ..clear()
       ..addAll(nextStates);
+    _stateViews.clear();
+    _stateSnapshots.clear();
     _actions
       ..clear()
       ..addAll(actions);
@@ -220,12 +227,20 @@ final class DartPluginRegistry extends ChangeNotifier {
 
   DartPluginModule? module(PluginId pluginId) => _modules[pluginId];
 
+  /// The same instance is returned until one of the plugin's states changes.
   Map<String, dynamic> stateValues(String pluginId) {
-    final states = _stateValues[PluginId(pluginId)];
+    final id = PluginId(pluginId);
+    final states = _stateValues[id];
     if (states == null) return const {};
-    return Map.unmodifiable({
+    return _stateViews[id] ??= Map.unmodifiable({
       for (final entry in states.entries) entry.key.value: entry.value,
     });
+  }
+
+  void _stateChanged(PluginId id) {
+    _stateViews.remove(id);
+    _stateSnapshots.remove(id);
+    notifyListeners();
   }
 
   /// Returns plugin states in the shape consumed by expression evaluation.
@@ -233,8 +248,14 @@ final class DartPluginRegistry extends ChangeNotifier {
   /// State definitions are owned by the registry, while their current values
   /// are updated by provider runtimes. Keeping this projection here prevents
   /// graph/profile code from reaching into plugin implementation details.
+  ///
+  /// The plugin maps are frozen snapshots shared by every execution that starts
+  /// before the plugin's state changes again.
   Map<String, dynamic> stateContext() => {
-    for (final plugin in plugins) plugin.id.value: stateValues(plugin.id.value),
+    for (final plugin in plugins)
+      plugin.id.value: _stateSnapshots[plugin.id] ??= freezeRuntimeMap(
+        stateValues(plugin.id.value),
+      ),
   };
 
   void updateState(String pluginId, String stateId, Object? value) {
@@ -243,7 +264,7 @@ final class DartPluginRegistry extends ChangeNotifier {
     if (states == null || !states.containsKey(typedStateId)) return;
     if (states[typedStateId] == value) return;
     states[typedStateId] = value;
-    notifyListeners();
+    _stateChanged(PluginId(pluginId));
   }
 
   /// Registers or updates a state exposed by a runtime-defined provider.
@@ -258,12 +279,15 @@ final class DartPluginRegistry extends ChangeNotifier {
       return;
     }
     states[typedStateId] = value;
-    notifyListeners();
+    _stateChanged(PluginId(pluginId));
   }
 
   void removeDynamicState(String pluginId, String stateId) {
     final states = _stateValues[PluginId(pluginId)];
-    if (states?.remove(StateId(stateId)) != null) notifyListeners();
+    final typedStateId = StateId(stateId);
+    if (states == null || !states.containsKey(typedStateId)) return;
+    states.remove(typedStateId);
+    _stateChanged(PluginId(pluginId));
   }
 
   bool isPluginEnabled(String pluginId) =>

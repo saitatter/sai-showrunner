@@ -653,6 +653,43 @@ void main() {
     await expectLater(registry.close, throwsA(isA<StateError>()));
     expect(events, ['stop:second', 'stop:first']);
   });
+
+  test('shares state views until the plugin itself changes', () {
+    final registry = DartPluginRegistry()
+      ..register(
+        const DartPluginManifest(
+          id: PluginId('one'),
+          name: 'One',
+          states: [
+            StateSpec(id: StateId('n'), displayName: 'n', initialValue: 0),
+          ],
+        ),
+      )
+      ..register(const DartPluginManifest(id: PluginId('two'), name: 'Two'));
+    final before = registry.stateValues('one');
+    final context = registry.stateContext()['one'];
+    registry.updateDynamicState('two', 'x', [1]);
+    expect(registry.stateValues('one'), same(before));
+    expect(registry.stateContext()['one'], same(context));
+    registry.updateState('one', 'n', 1);
+    expect(before['n'], 0);
+    expect(context, {'n': 0});
+    expect(registry.stateValues('one')['n'], 1);
+    expect(registry.stateContext()['one'], {'n': 1});
+  });
+
+  test('announces the removal of a state without a value', () {
+    final registry = DartPluginRegistry()
+      ..register(const DartPluginManifest(id: PluginId('one'), name: 'One'))
+      ..updateDynamicState('one', 'empty', null);
+    var notified = 0;
+    registry.addListener(() => notified++);
+    registry
+      ..removeDynamicState('one', 'empty')
+      ..removeDynamicState('one', 'empty');
+    expect(notified, 1);
+    expect(registry.stateValues('one'), isEmpty);
+  });
 }
 
 final class _TestPluginModule implements DartPluginModule {
