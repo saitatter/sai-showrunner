@@ -340,7 +340,7 @@ DartPluginManifest createShowRunnerPlugin({
     ActionSpec<ShowRunnerNumberValueConfig, RuntimeMap>(
       pluginId: PluginId('ShowRunner'),
       actionId: ActionId('convertNumberToString'),
-      displayName: 'Convert Number To String',
+      displayName: 'Convert Number to Text',
       invoke: _convertNumberToString,
       configCodec: showRunnerNumberValueConfigCodec,
       resultSchema: _stringResult,
@@ -353,7 +353,7 @@ DartPluginManifest createShowRunnerPlugin({
     ActionSpec<ShowRunnerBooleanValueConfig, RuntimeMap>(
       pluginId: PluginId('ShowRunner'),
       actionId: ActionId('convertBooleanToString'),
-      displayName: 'Convert Boolean To String',
+      displayName: 'Convert Boolean to Text',
       invoke: _convertBooleanToString,
       configCodec: showRunnerBooleanValueConfigCodec,
       resultSchema: _stringResult,
@@ -366,7 +366,7 @@ DartPluginManifest createShowRunnerPlugin({
     ActionSpec<ShowRunnerStringToNumberConfig, RuntimeMap>(
       pluginId: PluginId('ShowRunner'),
       actionId: ActionId('convertStringToNumber'),
-      displayName: 'Convert String To Number',
+      displayName: 'Convert Text to Number',
       invoke: _convertStringToNumber,
       configCodec: showRunnerStringToNumberConfigCodec,
       resultSchema: _numberConversionResult,
@@ -379,7 +379,7 @@ DartPluginManifest createShowRunnerPlugin({
     ActionSpec<ShowRunnerBooleanValueConfig, RuntimeMap>(
       pluginId: PluginId('ShowRunner'),
       actionId: ActionId('convertBooleanToNumber'),
-      displayName: 'Convert Boolean To Number',
+      displayName: 'Convert Boolean to Number',
       invoke: _convertBooleanToNumber,
       configCodec: showRunnerBooleanValueConfigCodec,
       resultSchema: _numberResult,
@@ -392,7 +392,7 @@ DartPluginManifest createShowRunnerPlugin({
     ActionSpec<ShowRunnerNumberValueConfig, RuntimeMap>(
       pluginId: PluginId('ShowRunner'),
       actionId: ActionId('convertNumberToBoolean'),
-      displayName: 'Convert Number To Boolean',
+      displayName: 'Convert Number to Boolean',
       invoke: _convertNumberToBoolean,
       configCodec: showRunnerNumberValueConfigCodec,
       resultSchema: _booleanResult,
@@ -405,7 +405,7 @@ DartPluginManifest createShowRunnerPlugin({
     ActionSpec<ShowRunnerStringToBooleanConfig, RuntimeMap>(
       pluginId: PluginId('ShowRunner'),
       actionId: ActionId('convertStringToBoolean'),
-      displayName: 'Convert String To Boolean',
+      displayName: 'Convert Text to Boolean',
       invoke: _convertStringToBoolean,
       configCodec: showRunnerStringToBooleanConfigCodec,
       resultSchema: _booleanConversionResult,
@@ -418,7 +418,7 @@ DartPluginManifest createShowRunnerPlugin({
     ActionSpec<ShowRunnerObjectConfig, RuntimeMap>(
       pluginId: PluginId('ShowRunner'),
       actionId: ActionId('convertObjectToJsonString'),
-      displayName: 'Convert Object To JSON String',
+      displayName: 'Convert Object to JSON',
       invoke: _convertObjectToJsonString,
       configCodec: showRunnerObjectConfigCodec,
       resultSchema: _stringResult,
@@ -438,7 +438,7 @@ DartPluginManifest createShowRunnerPlugin({
     ActionSpec<ShowRunnerArrayConfig, RuntimeMap>(
       pluginId: PluginId('ShowRunner'),
       actionId: ActionId('convertArrayToJsonString'),
-      displayName: 'Convert Array To JSON String',
+      displayName: 'Convert List to JSON',
       invoke: _convertArrayToJsonString,
       configCodec: showRunnerArrayConfigCodec,
       resultSchema: _stringResult,
@@ -458,7 +458,7 @@ DartPluginManifest createShowRunnerPlugin({
     ActionSpec<ShowRunnerJsonConfig, RuntimeMap>(
       pluginId: PluginId('ShowRunner'),
       actionId: ActionId('convertJsonStringToObject'),
-      displayName: 'Convert JSON String To Object',
+      displayName: 'Convert JSON to Object',
       invoke: _convertJsonStringToObject,
       configCodec: showRunnerJsonConfigCodec,
       resultSchema: _objectConversionResult,
@@ -471,7 +471,7 @@ DartPluginManifest createShowRunnerPlugin({
     ActionSpec<ShowRunnerJsonConfig, RuntimeMap>(
       pluginId: PluginId('ShowRunner'),
       actionId: ActionId('convertJsonStringToArray'),
-      displayName: 'Convert JSON String To Array',
+      displayName: 'Convert JSON to List',
       invoke: _convertJsonStringToArray,
       configCodec: showRunnerJsonConfigCodec,
       resultSchema: _arrayConversionResult,
@@ -506,7 +506,7 @@ DartPluginManifest createShowRunnerPlugin({
     ActionSpec<ShowRunnerQueueConfig, RuntimeMap>(
       pluginId: PluginId('ShowRunner'),
       actionId: ActionId('cancelQueueItem'),
-      displayName: 'Cancel Queue Item',
+      displayName: 'Skip Current Queue Item',
       configSchema: _queueControlSchema,
       configCodec: showRunnerQueueConfigCodec,
       invoke: (config, context) => _cancelQueueItem(config, queueManager),
@@ -522,7 +522,7 @@ DartPluginManifest createShowRunnerPlugin({
     ActionSpec<ShowRunnerQueueConfig, RuntimeMap>(
       pluginId: PluginId('ShowRunner'),
       actionId: ActionId('skip'),
-      displayName: 'Queue Skip',
+      displayName: 'Skip Current Queue Item',
       configSchema: _queueControlSchema,
       configCodec: showRunnerQueueConfigCodec,
       invoke: (config, context) => _cancelQueueItem(config, queueManager),
@@ -530,7 +530,7 @@ DartPluginManifest createShowRunnerPlugin({
     ActionSpec<ShowRunnerPauseQueueConfig, RuntimeMap>(
       pluginId: PluginId('ShowRunner'),
       actionId: ActionId('pause'),
-      displayName: 'Pause Queue',
+      displayName: 'Pause or Resume Queue',
       configSchema: _pauseQueueSchema,
       configCodec: showRunnerPauseQueueConfigCodec,
       invoke: (config, context) => _pauseQueue(config, queueManager),
@@ -538,7 +538,7 @@ DartPluginManifest createShowRunnerPlugin({
     ActionSpec<ShowRunnerProfileActivationConfig, RuntimeMap>(
       pluginId: PluginId('ShowRunner'),
       actionId: ActionId('profileActivation'),
-      displayName: 'Profile Activation',
+      displayName: 'Activate or Deactivate Profile',
       configSchema: _profileActivationSchema,
       configCodec: showRunnerProfileActivationConfigCodec,
       resultSchema: _profileResultSchema,
@@ -548,7 +548,7 @@ DartPluginManifest createShowRunnerPlugin({
     ActionSpec<ShowRunnerProfileActivationConfig, RuntimeMap>(
       pluginId: PluginId('ShowRunner'),
       actionId: ActionId('toggleProfileActivation'),
-      displayName: 'Toggle Profile Activation',
+      displayName: 'Toggle Profile',
       configSchema: const DartDataInputSchema(
         label: '',
         kind: DartDataInputKind.object,
@@ -582,7 +582,7 @@ DartPluginManifest createShowRunnerPlugin({
     TriggerSpec<ShowRunnerEmptyConfig, ShowRunnerEmptyConfig>(
       pluginId: PluginId('ShowRunner'),
       triggerId: TriggerId('autoRun'),
-      displayName: 'Run On Change',
+      displayName: 'Any State Changed',
       listen: Stream<ShowRunnerEmptyConfig>.empty,
       configSchema: _autoRunSchema,
       configCodec: showRunnerEmptyConfigCodec,
@@ -591,7 +591,7 @@ DartPluginManifest createShowRunnerPlugin({
     TriggerSpec<ShowRunnerConditionConfig, ShowRunnerEmptyConfig>(
       pluginId: PluginId('ShowRunner'),
       triggerId: TriggerId('condition'),
-      displayName: 'Condition',
+      displayName: 'Condition Became True',
       listen: Stream<ShowRunnerEmptyConfig>.empty,
       configSchema: _conditionTriggerSchema,
       configCodec: showRunnerConditionConfigCodec,

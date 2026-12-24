@@ -326,7 +326,7 @@ DartPluginManifest createYouTubePlugin(
     ActionSpec<YouTubeBanUserConfig, RuntimeMap>(
       pluginId: PluginId('youtube'),
       actionId: ActionId('banUser'),
-      displayName: 'Ban User from Chat',
+      displayName: 'Ban Viewer',
       configSchema: _banSchema,
       configCodec: youtubeBanUserConfigCodec,
       invoke: (config, context) {
@@ -350,7 +350,7 @@ DartPluginManifest createYouTubePlugin(
     ActionSpec<YouTubeRemoveBanConfig, RuntimeMap>(
       pluginId: PluginId('youtube'),
       actionId: ActionId('removeBan'),
-      displayName: 'Unban User from Chat',
+      displayName: 'Unban Viewer',
       configSchema: _removeBanSchema,
       configCodec: youtubeRemoveBanConfigCodec,
       invoke: (config, context) => transport.request(
@@ -363,7 +363,7 @@ DartPluginManifest createYouTubePlugin(
     ActionSpec<RuntimeMap, RuntimeMap>(
       pluginId: PluginId('youtube'),
       actionId: ActionId('timeoutUser'),
-      displayName: 'Timeout User in Chat',
+      displayName: 'Time Out Viewer',
       configSchema: _youtubeObject('YouTube timeout user', const [
         DartDataInputSchema(
           label: 'Live chat ID',
@@ -454,7 +454,7 @@ DartPluginManifest createYouTubePlugin(
     ActionSpec<RuntimeMap, RuntimeMap>(
       pluginId: PluginId('youtube'),
       actionId: ActionId('transitionBroadcast'),
-      displayName: 'Transition Broadcast State',
+      displayName: 'Change Broadcast Status',
       configSchema: _youtubeObject('YouTube broadcast transition', const [
         DartDataInputSchema(
           label: 'Broadcast ID',
@@ -493,7 +493,7 @@ DartPluginManifest createYouTubePlugin(
     TriggerSpec<YouTubeEmptyConfig, YouTubeChatMessageEvent>(
       pluginId: PluginId('youtube'),
       triggerId: TriggerId('chatMessage'),
-      displayName: 'Chat Message',
+      displayName: 'Chat Message Received',
       listen: () => _youtubeEventStream(
         eventHub,
         'chatMessage',
@@ -505,7 +505,7 @@ DartPluginManifest createYouTubePlugin(
     TriggerSpec<YouTubeEmptyConfig, YouTubePaidEvent>(
       pluginId: PluginId('youtube'),
       triggerId: TriggerId('superChat'),
-      displayName: 'Super Chat',
+      displayName: 'Super Chat Received',
       listen: () => _youtubeEventStream(
         eventHub,
         'superChat',
@@ -517,7 +517,7 @@ DartPluginManifest createYouTubePlugin(
     TriggerSpec<YouTubeEmptyConfig, YouTubePaidEvent>(
       pluginId: PluginId('youtube'),
       triggerId: TriggerId('superSticker'),
-      displayName: 'Super Sticker',
+      displayName: 'Super Sticker Received',
       listen: () => _youtubeEventStream(
         eventHub,
         'superSticker',
@@ -529,7 +529,7 @@ DartPluginManifest createYouTubePlugin(
     TriggerSpec<YouTubeEmptyConfig, YouTubeMembershipEvent>(
       pluginId: PluginId('youtube'),
       triggerId: TriggerId('membership'),
-      displayName: 'Membership',
+      displayName: 'Membership Received',
       listen: () => _youtubeEventStream(
         eventHub,
         'membership',
@@ -541,7 +541,7 @@ DartPluginManifest createYouTubePlugin(
     TriggerSpec<YouTubeEmptyConfig, RuntimeMap>(
       pluginId: PluginId('youtube'),
       triggerId: TriggerId('messageDeleted'),
-      displayName: 'Message Deleted',
+      displayName: 'Chat Message Deleted',
       listen: () =>
           eventHub?.stream('youtubeMessageDeleted') ?? const Stream.empty(),
       eventSchema: _messageDeletedEventSchema,
@@ -550,7 +550,7 @@ DartPluginManifest createYouTubePlugin(
     TriggerSpec<YouTubeEmptyConfig, RuntimeMap>(
       pluginId: PluginId('youtube'),
       triggerId: TriggerId('userBanned'),
-      displayName: 'User Banned',
+      displayName: 'Viewer Banned',
       listen: () =>
           eventHub?.stream('youtubeUserBanned') ?? const Stream.empty(),
       eventSchema: _userBannedEventSchema,

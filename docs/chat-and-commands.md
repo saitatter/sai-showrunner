@@ -301,7 +301,7 @@ API contracts: [OAuth](https://docs.kick.com/getting-started/generating-tokens-o
 
 ## Twitch lifecycle and moderation nodes
 
-Polls expose Get Polls (IDs or cursor pagination), Terminate Poll and Archive Poll.
+Polls expose Get Polls (IDs or cursor pagination), End Poll and Archive Poll.
 Predictions expose Get Predictions, Lock, Resolve and Cancel. Transition nodes
 require the exact poll/prediction ID; Resolve additionally requires the winning
 outcome ID. Get results keep Helix data and pagination; lifecycle triggers

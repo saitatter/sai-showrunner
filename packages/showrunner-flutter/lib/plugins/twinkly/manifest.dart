@@ -256,7 +256,7 @@ DartPluginManifest createTwinklyPlugin(TwinklyTransport transport) =>
         ActionSpec<TwinklyActionConfig, RuntimeMap>(
           pluginId: PluginId('twinkly'),
           actionId: ActionId('listMovies'),
-          displayName: 'List Movies',
+          displayName: 'List LED Movies',
           configSchema: _deviceSchema,
           configCodec: twinklyActionConfigCodec,
           invoke: (config, context) => transport.request(
@@ -270,7 +270,7 @@ DartPluginManifest createTwinklyPlugin(TwinklyTransport transport) =>
         ActionSpec<TwinklyActionConfig, RuntimeMap>(
           pluginId: PluginId('twinkly'),
           actionId: ActionId('setMovie'),
-          displayName: 'Set Movie',
+          displayName: 'Set LED Movie',
           configSchema: _movieSchema,
           configCodec: twinklyActionConfigCodec,
           invoke: (config, context) => _setMovie(transport, config, context),
@@ -278,7 +278,7 @@ DartPluginManifest createTwinklyPlugin(TwinklyTransport transport) =>
         ActionSpec<TwinklyActionConfig, RuntimeMap>(
           pluginId: PluginId('twinkly'),
           actionId: ActionId('movie'),
-          displayName: 'Twinkly Movie',
+          displayName: 'Set LED Movie',
           configSchema: _movieSchema,
           configCodec: twinklyActionConfigCodec,
           invoke: (config, context) => _setMovie(transport, config, context),

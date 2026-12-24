@@ -82,7 +82,7 @@ DartPluginManifest createRandomPlugin({DartPluginEventHub? eventHub}) =>
         ActionSpec<RandomRangeConfig, RuntimeMap>(
           pluginId: PluginId('random'),
           actionId: ActionId('random'),
-          displayName: 'Random Decision',
+          displayName: 'Generate Random Number',
           invoke: _random,
           configSchema: _randomSchema,
           resultSchema: _randomResult,

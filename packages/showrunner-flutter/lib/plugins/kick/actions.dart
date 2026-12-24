@@ -191,9 +191,9 @@ DartPluginManifest createKickPlugin(
         pluginId: PluginId('kick'),
         actionId: ActionId(action),
         displayName: switch (action) {
-          'banUser' => 'Ban User',
-          'timeoutUser' => 'Timeout User',
-          _ => 'Unban User',
+          'banUser' => 'Ban Viewer',
+          'timeoutUser' => 'Time Out Viewer',
+          _ => 'Unban Viewer',
         },
         configCodec: _Codec(
           (value) => KickModerationConfig.fromRuntime(
@@ -268,15 +268,15 @@ DartPluginManifest createKickPlugin(
   ],
   triggers: [
     for (final entry in const {
-      'chatMessage': ('kickChatMessage', 'Chat Message'),
-      'userBanned': ('kickUserBanned', 'User Banned'),
-      'userTimedOut': ('kickUserTimedOut', 'User Timed Out'),
-      'channelFollowed': ('kickChannelFollowed', 'Channel Followed'),
-      'channelSubscribed': ('kickChannelSubscribed', 'Channel Subscribed'),
-      'channelGiftedSub': ('kickChannelGiftedSub', 'Channel Gifted Sub'),
+      'chatMessage': ('kickChatMessage', 'Chat Message Received'),
+      'userBanned': ('kickUserBanned', 'Viewer Banned'),
+      'userTimedOut': ('kickUserTimedOut', 'Viewer Timed Out'),
+      'channelFollowed': ('kickChannelFollowed', 'Viewer Followed'),
+      'channelSubscribed': ('kickChannelSubscribed', 'Viewer Subscribed'),
+      'channelGiftedSub': ('kickChannelGiftedSub', 'Subscriptions Gifted'),
       'livestreamStatusChanged': (
         'kickLivestreamStatusChanged',
-        'Livestream Status Changed',
+        'Stream Status Changed',
       ),
     }.entries)
       TriggerSpec<KickEmptyConfig, RuntimeMap>(

@@ -186,7 +186,7 @@ DartPluginManifest createChatCommandsPlugin({
         'triggered': 'Command Triggered',
         'cooldown': 'Command On Cooldown',
         'rejected': 'Command Rejected',
-        'failed': 'Command Dispatch Failed',
+        'failed': 'Command Failed',
         'added': 'Command Added',
         'updated': 'Command Updated',
         'deleted': 'Command Deleted',

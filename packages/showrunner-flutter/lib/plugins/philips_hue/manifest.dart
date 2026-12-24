@@ -226,7 +226,7 @@ DartPluginManifest createPhilipsHuePlugin(
     ActionSpec<HueActionConfig, RuntimeMap>(
       pluginId: PluginId('philips-hue'),
       actionId: ActionId('listScenes'),
-      displayName: 'List Scenes',
+      displayName: 'List Hue Scenes',
       configCodec: hueActionConfigCodec,
       invoke: (config, context) =>
           transport.request('GET', '/resource/scene', const {}, null),
@@ -257,7 +257,7 @@ DartPluginManifest createPhilipsHuePlugin(
     ActionSpec<HueActionConfig, RuntimeMap>(
       pluginId: PluginId('philips-hue'),
       actionId: ActionId('recallScene'),
-      displayName: 'Recall Hue Scene',
+      displayName: 'Set Hue Scene',
       configSchema: _sceneSchema,
       configCodec: hueActionConfigCodec,
       invoke: (config, context) => _recallScene(
@@ -268,7 +268,7 @@ DartPluginManifest createPhilipsHuePlugin(
     ActionSpec<HueActionConfig, RuntimeMap>(
       pluginId: PluginId('philips-hue'),
       actionId: ActionId('scene'),
-      displayName: 'Set HUE Scene',
+      displayName: 'Set Hue Scene',
       configSchema: _sceneSchema,
       configCodec: hueActionConfigCodec,
       invoke: (config, context) => _recallScene(

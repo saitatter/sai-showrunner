@@ -28,7 +28,7 @@ List<DartActionContract> _twitchModerationActions(
   ActionSpec<TwitchTimeoutConfig, RuntimeMap>(
     pluginId: PluginId('twitch'),
     actionId: ActionId('timeout'),
-    displayName: 'Timeout Viewer',
+    displayName: 'Time Out Viewer',
     configSchema: _timeoutSchema,
     configCodec: twitchTimeoutConfigCodec,
     invoke: (config, context) =>

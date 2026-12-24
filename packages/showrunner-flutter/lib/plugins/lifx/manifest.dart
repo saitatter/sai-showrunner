@@ -338,7 +338,7 @@ DartPluginManifest createLifxPlugin(
     ActionSpec<LifxLightConfig, RuntimeMap>(
       pluginId: PluginId('lifx'),
       actionId: ActionId('setPower'),
-      displayName: 'Set Power',
+      displayName: 'Turn Light On or Off',
       configSchema: _lightSchema,
       configCodec: lifxLightConfigCodec,
       invoke: (config, context) => _setPower(
@@ -349,7 +349,7 @@ DartPluginManifest createLifxPlugin(
     ActionSpec<LifxLightConfig, RuntimeMap>(
       pluginId: PluginId('lifx'),
       actionId: ActionId('setColor'),
-      displayName: 'Set Color',
+      displayName: 'Set Light Color',
       configSchema: _lightSchema,
       configCodec: lifxLightConfigCodec,
       invoke: (config, context) => _setColor(

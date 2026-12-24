@@ -80,7 +80,7 @@ DartPluginManifest createInputPlugin({InputPlatform? platform}) {
       ActionSpec<InputPressKeyConfig, Object?>(
         pluginId: PluginId('input'),
         actionId: ActionId('pressKey'),
-        displayName: 'Simulate Keyboard',
+        displayName: 'Press Keyboard Key',
         configSchema: _pressKeyConfigSchema,
         invoke: (config, context) => _pressKey(inputPlatform, config, context),
         configCodec: inputPressKeyConfigCodec,
@@ -88,7 +88,7 @@ DartPluginManifest createInputPlugin({InputPlatform? platform}) {
       ActionSpec<InputMouseButtonConfig, Object?>(
         pluginId: PluginId('input'),
         actionId: ActionId('mouseButton'),
-        displayName: 'Simulate Mouse',
+        displayName: 'Click Mouse Button',
         configSchema: _mouseButtonConfigSchema,
         invoke: (config, context) =>
             _mouseButton(inputPlatform, config, context),
@@ -99,7 +99,7 @@ DartPluginManifest createInputPlugin({InputPlatform? platform}) {
       TriggerSpec<InputKeyboardShortcutConfig, InputKeyboardShortcutEvent>(
         pluginId: PluginId('input'),
         triggerId: TriggerId('keyboardShortcut'),
-        displayName: 'Keyboard Shortcut',
+        displayName: 'Keyboard Shortcut Pressed',
         configSchema: _keyboardShortcutConfigSchema,
         listen: () => _listenKeyboardShortcuts(inputPlatform),
         matches: _matchesKeyboardShortcut,

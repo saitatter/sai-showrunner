@@ -378,7 +378,7 @@ DartPluginManifest createOverlaysPlugin({
       ActionSpec<OverlayAlertConfig, Object?>(
         pluginId: PluginId('overlays'),
         actionId: ActionId('alert'),
-        displayName: 'Show Alert',
+        displayName: 'Show Overlay Alert',
         configSchema: _alertSchema,
         configCodec: overlayAlertConfigCodec,
         invoke: (config, context) => _showAlert(
@@ -391,7 +391,7 @@ DartPluginManifest createOverlaysPlugin({
       ActionSpec<OverlayChatMessageConfig, Object?>(
         pluginId: PluginId('overlays'),
         actionId: ActionId('pushChatMessage'),
-        displayName: 'Push Chat Message',
+        displayName: 'Show Overlay Chat Message',
         configSchema: _chatMessageSchema,
         configCodec: overlayChatMessageConfigCodec,
         invoke: (config, context) => _pushChatMessage(hub, config),
@@ -399,7 +399,7 @@ DartPluginManifest createOverlaysPlugin({
       ActionSpec<OverlayPaidAlertConfig, Object?>(
         pluginId: PluginId('overlays'),
         actionId: ActionId('pushPaidAlert'),
-        displayName: 'Push Paid Alert',
+        displayName: 'Show Overlay Paid Alert',
         configSchema: _paidAlertSchema,
         configCodec: overlayPaidAlertConfigCodec,
         invoke: (config, context) => _pushPaidAlert(hub, config),
@@ -431,7 +431,7 @@ DartPluginManifest createOverlaysPlugin({
       ActionSpec<OverlayVisibilityConfig, Object?>(
         pluginId: PluginId('overlays'),
         actionId: ActionId('widgetVisibility'),
-        displayName: 'Widget Visibility',
+        displayName: 'Show or Hide Overlay Widget',
         configSchema: _visibilitySchema,
         configCodec: overlayVisibilityConfigCodec,
         invoke: (config, context) =>

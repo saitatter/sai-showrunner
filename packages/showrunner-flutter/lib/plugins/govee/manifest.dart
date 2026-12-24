@@ -150,7 +150,7 @@ DartPluginManifest createGoveePlugin(GoveeTransport transport) =>
         ActionSpec<GoveeDeviceConfig, RuntimeMap>(
           pluginId: PluginId('govee'),
           actionId: ActionId('setPower'),
-          displayName: 'Set Power',
+          displayName: 'Turn Device On or Off',
           configSchema: _powerSchema,
           configCodec: goveeDeviceConfigCodec,
           invoke: (config, context) => _setPower(transport, config, context),
@@ -158,7 +158,7 @@ DartPluginManifest createGoveePlugin(GoveeTransport transport) =>
         ActionSpec<GoveeDeviceConfig, RuntimeMap>(
           pluginId: PluginId('govee'),
           actionId: ActionId('setColor'),
-          displayName: 'Set Color',
+          displayName: 'Set Device Color',
           configSchema: _colorSchema,
           configCodec: goveeDeviceConfigCodec,
           invoke: (config, context) => _setColor(transport, config, context),
@@ -166,7 +166,7 @@ DartPluginManifest createGoveePlugin(GoveeTransport transport) =>
         ActionSpec<GoveeDeviceConfig, RuntimeMap>(
           pluginId: PluginId('govee'),
           actionId: ActionId('setBrightness'),
-          displayName: 'Set Brightness',
+          displayName: 'Set Device Brightness',
           configSchema: _brightnessSchema,
           configCodec: goveeDeviceConfigCodec,
           invoke: (config, context) =>

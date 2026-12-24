@@ -17,6 +17,7 @@
 - Add `Settings > Backup & sharing`: complete project backups (including connections, groups, viewer data, quotes, variable values and counters) restored safely on the next start with replaced files kept, plus export and import of automations whose commands stay disabled until reviewed.
 
 ### Fixes
+- Name triggers after what happened and actions after what they do (for example Twitch `Chat Message Received` and `Send Chat Message`), replace the internal ids shown for most Twitch triggers, and offer actions that existed twice only once. Existing automations keep working.
 - Show the automation's name instead of its file name when saving, running and in tabs.
 - Make notifications opaque and move them to the bottom centre, where they no longer cover the graph toolbar.
 - Limit the close highlight of automation tabs to the button itself.

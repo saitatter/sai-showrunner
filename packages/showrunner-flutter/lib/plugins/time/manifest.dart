@@ -122,7 +122,7 @@ DartPluginManifest createTimePlugin({DartVariableRuntime? variableRuntime}) =>
         ActionSpec<TimeToggleTimerConfig, Object?>(
           pluginId: PluginId('time'),
           actionId: ActionId('toggleTimer'),
-          displayName: 'Toggle Timer',
+          displayName: 'Start or Stop Timer',
           invoke: (config, context) =>
               _toggleTimer(config, context, variableRuntime),
           configSchema: _toggleTimerSchema,
@@ -140,7 +140,7 @@ DartPluginManifest createTimePlugin({DartVariableRuntime? variableRuntime}) =>
         ActionSpec<TimeTimerConfig, Object?>(
           pluginId: PluginId('time'),
           actionId: ActionId('offsetTimer'),
-          displayName: 'Offset Timer',
+          displayName: 'Add Time to Timer',
           invoke: (config, context) =>
               _offsetTimer(config, context, variableRuntime),
           configSchema: _timerSchema,
@@ -149,7 +149,7 @@ DartPluginManifest createTimePlugin({DartVariableRuntime? variableRuntime}) =>
         ActionSpec<RuntimeMap, RuntimeMap>(
           pluginId: PluginId('time'),
           actionId: ActionId('currentTime'),
-          displayName: 'Current Time',
+          displayName: 'Get Current Time',
           configSchema: const DartDataInputSchema(
             label: 'Current time',
             kind: DartDataInputKind.object,
@@ -162,7 +162,7 @@ DartPluginManifest createTimePlugin({DartVariableRuntime? variableRuntime}) =>
         TriggerSpec<TimeRepeatConfig, TimeRepeatEvent>(
           pluginId: PluginId('time'),
           triggerId: TriggerId('repeat'),
-          displayName: 'Repeat',
+          displayName: 'Repeating Interval',
           configSchema: _repeatSchema,
           listen: () => const Stream<TimeRepeatEvent>.empty(),
           listenForConfig: _repeatEvents,
@@ -172,7 +172,7 @@ DartPluginManifest createTimePlugin({DartVariableRuntime? variableRuntime}) =>
         TriggerSpec<TimeTimerTriggerConfig, TimeTimerEvent>(
           pluginId: PluginId('time'),
           triggerId: TriggerId('timer'),
-          displayName: 'Timer',
+          displayName: 'Timer Elapsed',
           configSchema: _timerTriggerSchema,
           listen: () => const Stream<TimeTimerEvent>.empty(),
           listenForConfig: (config) => _timerEvents(config, variableRuntime),
@@ -182,7 +182,7 @@ DartPluginManifest createTimePlugin({DartVariableRuntime? variableRuntime}) =>
         TriggerSpec<RuntimeMap, RuntimeMap>(
           pluginId: PluginId('time'),
           triggerId: TriggerId('cron'),
-          displayName: 'Cron Schedule',
+          displayName: 'Scheduled Time (Cron)',
           configSchema: const DartDataInputSchema(
             label: 'Cron schedule (5-field)',
             kind: DartDataInputKind.object,

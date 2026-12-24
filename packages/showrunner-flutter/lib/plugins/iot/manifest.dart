@@ -126,7 +126,7 @@ DartPluginManifest createIotPlugin({IotResourceActionResolver? resolver}) =>
         ActionSpec<IotActionConfig, Object?>(
           pluginId: PluginId('iot'),
           actionId: ActionId('toggleLight'),
-          displayName: 'Toggle Light',
+          displayName: 'Turn Light On or Off',
           configSchema: _toggleLightSchema,
           configCodec: iotActionConfigCodec,
           invoke: (config, context) => _toggleLight(resolver, config, context),
@@ -142,7 +142,7 @@ DartPluginManifest createIotPlugin({IotResourceActionResolver? resolver}) =>
         ActionSpec<IotActionConfig, Object?>(
           pluginId: PluginId('iot'),
           actionId: ActionId('plug'),
-          displayName: 'Switch Plug',
+          displayName: 'Turn Plug On or Off',
           configSchema: _plugSchema,
           configCodec: iotActionConfigCodec,
           invoke: (config, context) => _plug(resolver, config, context),

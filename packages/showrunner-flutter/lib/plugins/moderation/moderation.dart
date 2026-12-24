@@ -242,7 +242,7 @@ DartPluginManifest createModerationPlugin(ModerationService service) =>
         ActionSpec<ModerationOverrideConfig, RuntimeMap>(
           pluginId: PluginId('moderation'),
           actionId: ActionId('requestOverride'),
-          displayName: 'Request Moderation Override',
+          displayName: 'Override Moderation Decision',
           configSchema: _overrideSchema,
           configCodec: moderationOverrideConfigCodec,
           invoke: (config, context) => service.requestOverride(

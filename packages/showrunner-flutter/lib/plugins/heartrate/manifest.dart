@@ -124,7 +124,7 @@ DartPluginManifest createHeartRatePlugin(
     ActionSpec<HeartRateEmptyConfig, void>(
       pluginId: PluginId('heartrate'),
       actionId: ActionId('connectPreferredDevice'),
-      displayName: 'Connect Preferred Device',
+      displayName: 'Connect Heart Rate Device',
       configSchema: _emptyObjectSchema,
       configCodec: heartRateEmptyConfigCodec,
       invoke: (config, context) => service.connectPreferredDevice(),
@@ -171,7 +171,7 @@ DartPluginManifest createHeartRatePlugin(
           TriggerSpec<HeartRateEmptyConfig, HeartRateDeviceConnectedEvent>(
             pluginId: PluginId('heartrate'),
             triggerId: TriggerId('deviceConnected'),
-            displayName: 'Device Connected',
+            displayName: 'Heart Rate Device Connected',
             listen: () => _mapEvents(
               service.eventHub!,
               HeartRateEventIds.deviceConnected,
@@ -183,7 +183,7 @@ DartPluginManifest createHeartRatePlugin(
           TriggerSpec<HeartRateEmptyConfig, HeartRateDeviceDisconnectedEvent>(
             pluginId: PluginId('heartrate'),
             triggerId: TriggerId('deviceDisconnected'),
-            displayName: 'Device Disconnected',
+            displayName: 'Heart Rate Device Disconnected',
             listen: () => _mapEvents(
               service.eventHub!,
               HeartRateEventIds.deviceDisconnected,
@@ -195,7 +195,7 @@ DartPluginManifest createHeartRatePlugin(
           TriggerSpec<HeartRateEmptyConfig, HeartRateZoneChangedEvent>(
             pluginId: PluginId('heartrate'),
             triggerId: TriggerId('zoneChanged'),
-            displayName: 'Zone Changed',
+            displayName: 'Heart Rate Zone Changed',
             listen: () => _mapEvents(
               service.eventHub!,
               HeartRateEventIds.zoneChanged,
@@ -207,7 +207,7 @@ DartPluginManifest createHeartRatePlugin(
           TriggerSpec<HeartRateThresholdConfig, HeartRateThresholdEvent>(
             pluginId: PluginId('heartrate'),
             triggerId: TriggerId('above'),
-            displayName: 'Heart Rate Above',
+            displayName: 'Heart Rate Rose Above',
             configSchema: _thresholdSchema,
             listen: _emptyThresholdTrigger,
             listenForConfig: (config) =>
@@ -219,7 +219,7 @@ DartPluginManifest createHeartRatePlugin(
           TriggerSpec<HeartRateThresholdConfig, HeartRateThresholdEvent>(
             pluginId: PluginId('heartrate'),
             triggerId: TriggerId('below'),
-            displayName: 'Heart Rate Below',
+            displayName: 'Heart Rate Dropped Below',
             configSchema: _thresholdSchema,
             listen: _emptyThresholdTrigger,
             listenForConfig: (config) =>

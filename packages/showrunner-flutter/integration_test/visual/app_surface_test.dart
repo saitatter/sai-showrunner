@@ -95,7 +95,7 @@ void main() {
     expect(find.text('Graph healthy'), findsOneWidget);
     expect(find.textContaining('2 nodes'), findsOneWidget);
     expect(find.text('Add node'), findsOneWidget);
-    expect(find.text('Super Chat'), findsOneWidget);
+    expect(find.text('Super Chat Received'), findsOneWidget);
     expect(find.text('Add to Queue'), findsAtLeastNWidgets(1));
     expect(find.text('str'), findsAtLeastNWidgets(1));
     expect(find.text('string'), findsNothing);

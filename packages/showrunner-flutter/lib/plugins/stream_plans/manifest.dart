@@ -632,7 +632,7 @@ DartPluginManifest createStreamPlansPlugin({
       ActionSpec<StreamPlanNavigationConfig, RuntimeMap>(
         pluginId: PluginId('stream-plans'),
         actionId: ActionId('nextSegment'),
-        displayName: 'Next Segment',
+        displayName: 'Go to Next Segment',
         configSchema: _segmentSchema,
         configCodec: streamPlanNavigationConfigCodec,
         invoke: (config, context) => _nextSegment(
@@ -645,7 +645,7 @@ DartPluginManifest createStreamPlansPlugin({
       ActionSpec<StreamPlanNavigationConfig, RuntimeMap>(
         pluginId: PluginId('stream-plans'),
         actionId: ActionId('prevSegment'),
-        displayName: 'Previous Segment',
+        displayName: 'Go to Previous Segment',
         configSchema: _segmentSchema,
         configCodec: streamPlanNavigationConfigCodec,
         invoke: (config, context) => _previousSegment(

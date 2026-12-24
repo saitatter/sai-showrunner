@@ -46,7 +46,7 @@ DartPluginManifest createAdvssPlugin(
     ActionSpec<AdvssMessageConfig, RuntimeMap>(
       pluginId: PluginId('advss'),
       actionId: ActionId('AdvSSMessage'),
-      displayName: 'Advanced Scene Switcher Message',
+      displayName: 'Send Advanced Scene Switcher Message',
       configSchema: _messageSchema,
       configCodec: advssMessageConfigCodec,
       invoke: (config, context) => transport.call('CallVendorRequest', {
@@ -62,7 +62,7 @@ DartPluginManifest createAdvssPlugin(
           TriggerSpec<AdvssEventConfig, AdvssEvent>(
             pluginId: PluginId('advss'),
             triggerId: TriggerId('advssEvent'),
-            displayName: 'Advanced Scene Switcher Event',
+            displayName: 'Advanced Scene Switcher Event Received',
             configSchema: _eventSchema,
             listen: () => eventHub
                 .stream('obsVendorEvent')

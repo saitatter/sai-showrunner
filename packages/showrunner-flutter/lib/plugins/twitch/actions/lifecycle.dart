@@ -65,7 +65,7 @@ List<DartActionContract> _twitchLifecycleActions(TwitchTransport transport) => [
   for (final operation in const [
     (
       id: 'terminatePoll',
-      label: 'Terminate Poll',
+      label: 'End Poll',
       path: 'polls',
       status: 'TERMINATED',
     ),

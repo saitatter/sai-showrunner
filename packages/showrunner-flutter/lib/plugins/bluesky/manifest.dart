@@ -165,7 +165,7 @@ DartPluginManifest createBlueskyPlugin(
     ActionSpec<BlueskyPostConfig, RuntimeMap>(
       pluginId: PluginId('bluesky'),
       actionId: ActionId('post'),
-      displayName: 'BlueSky Post',
+      displayName: 'Publish Bluesky Post',
       configSchema: _postSchema,
       configCodec: blueskyPostConfigCodec,
       invoke: (config, context) => _post(

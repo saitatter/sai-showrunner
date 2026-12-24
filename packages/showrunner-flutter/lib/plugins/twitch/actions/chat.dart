@@ -4,7 +4,7 @@ List<DartActionContract> _twitchChatActions(TwitchTransport transport) => [
   ActionSpec<TwitchChatConfig, RuntimeMap>(
     pluginId: PluginId('twitch'),
     actionId: ActionId('chat'),
-    displayName: 'Chat Message',
+    displayName: 'Send Chat Message',
     configSchema: _chatSchema,
     configCodec: twitchChatConfigCodec,
     invoke: (config, context) async {
@@ -35,7 +35,7 @@ List<DartActionContract> _twitchChatActions(TwitchTransport transport) => [
   ActionSpec<TwitchAnnouncementConfig, RuntimeMap>(
     pluginId: PluginId('twitch'),
     actionId: ActionId('annoucement'),
-    displayName: 'Make Announcement',
+    displayName: 'Send Announcement',
     configSchema: _announcementSchema,
     configCodec: twitchAnnouncementConfigCodec,
     invoke: (config, context) => transport.request(
@@ -55,7 +55,7 @@ List<DartActionContract> _twitchChatActions(TwitchTransport transport) => [
   ActionSpec<TwitchAnnouncementConfig, RuntimeMap>(
     pluginId: PluginId('twitch'),
     actionId: ActionId('announcement'),
-    displayName: 'Make Announcement',
+    displayName: 'Send Announcement',
     configSchema: _announcementSchema,
     configCodec: twitchAnnouncementConfigCodec,
     invoke: (config, context) => transport.request(
@@ -75,7 +75,7 @@ List<DartActionContract> _twitchChatActions(TwitchTransport transport) => [
   ActionSpec<TwitchShoutoutConfig, RuntimeMap>(
     pluginId: PluginId('twitch'),
     actionId: ActionId('shoutout'),
-    displayName: 'Shoutout',
+    displayName: 'Send Shoutout',
     configSchema: _shoutoutSchema,
     configCodec: twitchShoutoutConfigCodec,
     invoke: (config, context) =>

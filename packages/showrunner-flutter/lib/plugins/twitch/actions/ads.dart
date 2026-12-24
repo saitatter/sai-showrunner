@@ -22,7 +22,7 @@ List<DartActionContract> _twitchAdActions(TwitchTransport transport) => [
   ActionSpec<TwitchAdConfig, RuntimeMap>(
     pluginId: PluginId('twitch'),
     actionId: ActionId('runAd'),
-    displayName: 'Run Ad',
+    displayName: 'Start Ad Break',
     configSchema: _adSchema,
     configCodec: twitchAdConfigCodec,
     invoke: (config, context) =>
@@ -38,7 +38,7 @@ List<DartActionContract> _twitchAdActions(TwitchTransport transport) => [
   ActionSpec<TwitchBroadcasterConfig, RuntimeMap>(
     pluginId: PluginId('twitch'),
     actionId: ActionId('snoozeAds'),
-    displayName: 'Snooze Ads',
+    displayName: 'Snooze Next Ad Break',
     configSchema: _twitchObject('Twitch ad schedule', [_broadcaster]),
     configCodec: twitchBroadcasterConfigCodec,
     invoke: (config, context) =>
