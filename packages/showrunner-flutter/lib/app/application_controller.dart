@@ -49,6 +49,8 @@ final class ApplicationController {
       dataService: dataService,
       onVariableChanged: (id, value) =>
           owner?._registry?.updateDynamicState('variables', id, value),
+      onVariableRemoved: (id) =>
+          owner?._registry?.removeDynamicState('variables', id),
       smokeMode: smokeMode,
     );
     final documents = DocumentSessionCoordinator(

@@ -8,6 +8,7 @@ import '../../persistence/resource_repository.dart';
 import '../../schema/resource.dart';
 
 typedef DartVariableChanged = void Function(String id, dynamic value);
+typedef DartVariableRemoved = void Function(String id);
 
 final class DartVariableDefinition {
   DartVariableDefinition({
@@ -17,6 +18,7 @@ final class DartVariableDefinition {
     required this.currentValue,
     required this.persistent,
     this.name,
+    this.modifiedAt,
   });
 
   final String id;
@@ -25,6 +27,9 @@ final class DartVariableDefinition {
   dynamic defaultValue;
   dynamic currentValue;
   bool persistent;
+
+  /// When the resource file this was read from was last written.
+  final DateTime? modifiedAt;
 }
 
 /// Runtime-backed variables shared by all graph executions.
@@ -37,6 +42,7 @@ final class DartVariableRuntime extends ChangeNotifier {
     ResourceRepository? repository,
     this.valueStore,
     this.onChanged,
+    this.onRemoved,
   }) : _repository = repository ?? ResourceRepository(directory);
 
   final ResourceRepository _repository;
@@ -44,6 +50,7 @@ final class DartVariableRuntime extends ChangeNotifier {
 
   final Directory directory;
   final DartVariableChanged? onChanged;
+  final DartVariableRemoved? onRemoved;
   final Map<String, DartVariableDefinition> _definitions = {};
   bool _loaded = false;
   Future<void>? _loading;
@@ -53,6 +60,7 @@ final class DartVariableRuntime extends ChangeNotifier {
 
   /// Last accepted write per variable, and writes not yet persisted.
   final _writes = <String, int>{};
+  final _removed = <String>{};
   final _unpersisted = <String, int>{};
   final _variableTails = <String, Future<void>>{};
   bool _disposed = false;
@@ -96,6 +104,20 @@ final class DartVariableRuntime extends ChangeNotifier {
 
   /// Reloads definitions after an editor or another process changes a file.
   Future<void> reload() => _track(_load);
+
+  /// Finds a variable, rereading the files only when it is unknown or its own
+  /// file changed since it was read. Automations call this for every action, so
+  /// it must not cost a read of every variable.
+  Future<DartVariableDefinition?> resolve(String id) => _track(() async {
+    await _ensureLoaded();
+    final known = _find(id);
+    if (known != null &&
+        await _repository.modifiedAt(known.id) == known.modifiedAt) {
+      return known;
+    }
+    await _load();
+    return _find(id);
+  });
 
   Future<T> _track<T>(Future<T> Function() operation) {
     if (_disposed || _closing != null) {
@@ -216,6 +238,8 @@ final class DartVariableRuntime extends ChangeNotifier {
     final storedValues = valueStore == null
         ? const <String, Object?>{}
         : await valueStore!.getAll(namespace: 'values');
+    // Taken before the files are read: a write in between is noticed later.
+    final modified = await _repository.modificationTimes();
     final next = <String, DartVariableDefinition>{};
     for (final resource in await _repository.list()) {
       if (resource.id == 'variables' && resource.config['type'] == null) {
@@ -225,19 +249,24 @@ final class DartVariableRuntime extends ChangeNotifier {
         resource,
         _definitions[resource.id],
         storedValues,
+        modified[resource.id],
       );
       if (definition != null) next[definition.id] = definition;
     }
-    // A value accepted while reading is newer than the bytes just read.
+    // A value accepted while reading is newer than the bytes just read. An equal
+    // value keeps its instance, so unchanged lists and objects stay unchanged.
     for (final definition in next.values) {
       final current = _definitions[definition.id];
-      if (current?.type == definition.type &&
-          (unpersisted.contains(definition.id) ||
-              (_writes[definition.id] ?? 0) > startedAt)) {
-        definition.currentValue = current!.currentValue;
+      if (current == null || current.type != definition.type) continue;
+      if (unpersisted.contains(definition.id) ||
+          (_writes[definition.id] ?? 0) > startedAt ||
+          _equalValues(current.currentValue, definition.currentValue)) {
+        definition.currentValue = current.currentValue;
       }
     }
 
+    final removed = _definitions.keys.where((id) => !next.containsKey(id));
+    _removed.addAll(removed);
     _definitions
       ..clear()
       ..addAll(next);
@@ -247,6 +276,7 @@ final class DartVariableRuntime extends ChangeNotifier {
     ResourceData resource,
     DartVariableDefinition? previous,
     Map<String, Object?> storedValues,
+    DateTime? modifiedAt,
   ) {
     final type = resource.config['type']?.toString().trim();
     if (type == null || type.isEmpty) return null;
@@ -269,6 +299,7 @@ final class DartVariableRuntime extends ChangeNotifier {
       defaultValue: defaultValue,
       currentValue: currentValue,
       persistent: persistent,
+      modifiedAt: modifiedAt,
     );
   }
 
@@ -317,6 +348,11 @@ final class DartVariableRuntime extends ChangeNotifier {
 
   void _publishAll() {
     if (_disposed) return;
+    final removed = _removed.difference(_definitions.keys.toSet());
+    _removed.clear();
+    for (final id in removed) {
+      onRemoved?.call(id);
+    }
     for (final definition in _definitions.values) {
       _publish(definition, notify: false);
     }
@@ -329,6 +365,18 @@ final class DartVariableRuntime extends ChangeNotifier {
     if (notify) notifyListeners();
   }
 }
+
+bool _equalValues(Object? left, Object? right) => left is Map && right is Map
+    ? left.length == right.length &&
+          left.entries.every(
+            (entry) =>
+                right.containsKey(entry.key) &&
+                _equalValues(entry.value, right[entry.key]),
+          )
+    : left is List && right is List
+    ? left.length == right.length &&
+          left.indexed.every((entry) => _equalValues(entry.$2, right[entry.$1]))
+    : left == right;
 
 dynamic _normalizeValue(String type, dynamic value) {
   if (value is String) {

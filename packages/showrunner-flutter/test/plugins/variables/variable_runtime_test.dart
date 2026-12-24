@@ -1,3 +1,4 @@
+import 'dart:convert';
 import 'dart:io';
 import 'dart:async';
 
@@ -234,4 +235,91 @@ void main() {
     );
     expect(result.nodeResults['get']?['value'], 7);
   });
+
+  group('reading variables again', () {
+    late Directory root;
+    late _CountingRepository repository;
+    late DartPluginRegistry registry;
+    late DartVariableRuntime runtime;
+    setUp(() async {
+      root = await Directory.systemTemp.createTemp('variable-reads-');
+      repository = _CountingRepository(root);
+      for (final id in ['one', 'two', 'three']) {
+        await repository.save(
+          ResourceData(
+            id: id,
+            config: {
+              'type': 'json',
+              'defaultValue': {
+                'list': [1, 2],
+              },
+            },
+          ),
+        );
+      }
+      registry = DartPluginRegistry()..register(createVariablesPlugin());
+      runtime = DartVariableRuntime(
+        directory: root,
+        repository: repository,
+        onChanged: (id, value) =>
+            registry.updateDynamicState('variables', id, value),
+        onRemoved: (id) => registry.removeDynamicState('variables', id),
+      );
+      await runtime.load();
+      repository.reads = 0;
+    });
+    tearDown(() async {
+      await runtime.close();
+      await registry.close();
+      await root.delete(recursive: true);
+    });
+
+    test('forgets the state of a deleted variable', () async {
+      await repository.delete('two');
+      await runtime.reload();
+      expect(registry.stateValues('variables').keys, ['one', 'three']);
+    });
+
+    test('announces nothing when nothing changed', () async {
+      var notified = 0;
+      registry.addListener(() => notified++);
+      await runtime.reload();
+      expect(notified, 0);
+    });
+
+    test('resolves a known variable without reading the others', () async {
+      expect((await runtime.resolve('two'))?.id, 'two');
+      expect(repository.reads, 0);
+      expect(await runtime.resolve('missing'), isNull);
+      expect(repository.reads, 1);
+    });
+
+    test('resolves an edit made outside the app', () async {
+      final json = File('${root.path}/two.json');
+      final file = await json.exists() ? json : File('${root.path}/two.yaml');
+      final text = await file.readAsString();
+      await file.writeAsString(
+        text.contains('"list"')
+            ? jsonEncode({
+                ...jsonDecode(text) as Map,
+                'config': {'type': 'number', 'defaultValue': 9},
+              })
+            : 'type: number\ndefaultValue: 9\n',
+      );
+      await file.setLastModified(DateTime.now().add(const Duration(hours: 1)));
+      final variable = await runtime.resolve('two');
+      expect(variable?.type.toLowerCase(), 'number');
+      expect(runtime.valueOf('two'), 9);
+    });
+  });
+}
+
+final class _CountingRepository extends ResourceRepository {
+  _CountingRepository(super.directory);
+  int reads = 0;
+  @override
+  Future<List<ResourceData>> list() {
+    reads++;
+    return super.list();
+  }
 }
