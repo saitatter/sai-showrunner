@@ -20,6 +20,7 @@
 - Name triggers after what happened and actions after what they do (for example Twitch `Chat Message Received` and `Send Chat Message`), replace the internal ids shown for most Twitch triggers, and offer actions that existed twice only once. Existing automations keep working.
 - Show the automation's name instead of its file name when saving, running and in tabs.
 - Make notifications opaque and move them to the bottom centre, where they no longer cover the graph toolbar.
+- Search a graph by node name, integration or setting value, without internal ids in the results, and list past runs by result and time.
 - Limit the close highlight of automation tabs to the button itself.
 - Restyle switches with the app's violet accent and a constant-size thumb.
 - Use a compact switch in the integrations list, and organize the left sidebar into labelled sections with clearer selection, hover and expand states.

@@ -1,4 +1,5 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:sai_nodes_core/sai_nodes_core.dart' show GraphNode;
 import 'model.dart';
 import 'shader_node_definitions.dart';
 
@@ -11,6 +12,23 @@ class ShaderFindDialog extends StatefulWidget {
 
 class _ShaderFindDialogState extends State<ShaderFindDialog> {
   String query = '';
+
+  /// The title given by the author, or the name of what the node does.
+  String _title(GraphNode node) =>
+      switch (widget.document.space.nodePresentations[node.id]?.title) {
+        final title? when title.isNotEmpty => title,
+        _ => _definition(node)?.name ?? 'Unknown node',
+      };
+
+  String _type(GraphNode node) => switch (_definition(node)) {
+    final definition? when definition.name != _title(node) =>
+      '${definition.name} · ${definition.category}',
+    final definition => definition?.category ?? 'Unknown',
+  };
+
+  ShaderNodeDefinition? _definition(GraphNode node) =>
+      shaderNodeDefinitionById[node.shaderDefinitionId];
+
   @override
   Widget build(BuildContext context) => AlertDialog(
     title: const Text('Find in shader graph'),
@@ -28,21 +46,13 @@ class _ShaderFindDialogState extends State<ShaderFindDialog> {
             child: ListView(
               children: [
                 for (final node in widget.document.nodes)
-                  if ('${node.id} ${node.shaderDefinitionId} ${widget.document.space.nodePresentations[node.id]?.title ?? ''}'
-                      .toLowerCase()
-                      .contains(query.toLowerCase()))
+                  if ('${_title(node)} ${_type(node)}'.toLowerCase().contains(
+                    query.toLowerCase(),
+                  ))
                     ListTile(
-                      title: Text(
-                        widget
-                                .document
-                                .space
-                                .nodePresentations[node.id]
-                                ?.title ??
-                            shaderNodeDefinitionById[node.shaderDefinitionId]
-                                ?.name ??
-                            node.type,
-                      ),
-                      subtitle: Text(node.id),
+                      dense: true,
+                      title: Text(_title(node)),
+                      subtitle: Text(_type(node)),
                       onTap: () => Navigator.pop(context, node.id),
                     ),
               ],

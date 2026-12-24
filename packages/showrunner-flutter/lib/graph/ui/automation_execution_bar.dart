@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import '../execution/showrunner_execution_visual_adapter.dart';
 import '../../design_system/controls/controls.dart';
+import '../../runtime/execution_trace.dart';
 
 /// Listens to runtime traces without rebuilding authoring controls.
 class AutomationExecutionBar extends StatefulWidget {
@@ -36,6 +37,27 @@ class _AutomationExecutionBarState extends State<AutomationExecutionBar> {
     super.dispose();
   }
 
+  static String _describe(ExecutionTraceRunInfo run) {
+    final started = run.startedAt.toLocal(), now = DateTime.now();
+    String two(int value) => '$value'.padLeft(2, '0');
+    final sameDay =
+        started.year == now.year &&
+        started.month == now.month &&
+        started.day == now.day;
+    return [
+      switch (run.status) {
+        ExecutionTraceRunStatus.starting => 'Starting',
+        ExecutionTraceRunStatus.running => 'Running',
+        ExecutionTraceRunStatus.completed => 'Completed',
+        ExecutionTraceRunStatus.aborted => 'Stopped',
+        ExecutionTraceRunStatus.error => 'Failed',
+      },
+      if (!sameDay) '${started.year}-${two(started.month)}-${two(started.day)}',
+      '${two(started.hour)}:${two(started.minute)}:${two(started.second)}',
+      if (run.mode == ExecutionTraceMode.test) 'Test run',
+    ].join(' · ');
+  }
+
   @override
   Widget build(BuildContext context) {
     final execution = widget.execution;
@@ -49,21 +71,19 @@ class _AutomationExecutionBarState extends State<AutomationExecutionBar> {
         Expanded(
           child: SrDropdown<String>(
             isExpanded: true,
+            underline: const SizedBox.shrink(),
             value:
                 pinned != null &&
                     runs.any((run) => run.info.executionId == pinned)
                 ? pinned
                 : '',
             items: [
-              const DropdownMenuItem(
-                value: '',
-                child: Text('Live aggregate / latest run'),
-              ),
+              const DropdownMenuItem(value: '', child: Text('Latest run')),
               for (final run in runs)
                 DropdownMenuItem(
                   value: run.info.executionId,
                   child: Text(
-                    '${run.info.mode.name} · ${run.info.status.name} · ${run.info.startedAt.toLocal()}',
+                    _describe(run.info),
                     overflow: TextOverflow.ellipsis,
                   ),
                 ),

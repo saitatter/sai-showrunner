@@ -24,6 +24,8 @@ import '../controller/graph_groups.dart';
 import '../domain/automation_document.dart';
 import '../execution/showrunner_execution_visual_adapter.dart';
 import 'automation_group_frame.dart';
+import 'automation_node_labels.dart';
+import 'automation_node_search.dart';
 import 'automation_node_style.dart';
 import 'showrunner_node_widgets.dart';
 
@@ -106,64 +108,7 @@ class AutomationGraphWorkspaceState extends State<AutomationGraphWorkspace> {
   void fitGraph() => _fit();
   Future<void> _findNode() async {
     final owner = editor;
-    var query = '';
-    final selected = await showDialog<(String, String)>(
-      context: context,
-      builder: (context) => StatefulBuilder(
-        builder: (context, refresh) {
-          final matches = [
-            for (final space in owner.document.graph.spaces.values)
-              for (final node in space.nodes.values)
-                if ('${space.nodePresentations[node.id]?.title ?? ''} ${node.id} ${node.type} ${node.data}'
-                    .toLowerCase()
-                    .contains(query.toLowerCase()))
-                  (space, node),
-          ];
-          return AlertDialog(
-            title: const Text('Find in graph'),
-            content: SizedBox(
-              width: 520,
-              height: 420,
-              child: Column(
-                children: [
-                  TextField(
-                    autofocus: true,
-                    decoration: const InputDecoration(
-                      labelText: 'Search graph nodes',
-                    ),
-                    onChanged: (value) => refresh(() => query = value),
-                  ),
-                  Expanded(
-                    child: ListView(
-                      children: [
-                        for (final (space, node) in matches)
-                          ListTile(
-                            title: Text(
-                              space.nodePresentations[node.id]?.title ??
-                                  node.type,
-                            ),
-                            subtitle: Text('${space.id} · ${node.id}'),
-                            onTap: () =>
-                                Navigator.pop(context, (space.id, node.id)),
-                          ),
-                        if (matches.isEmpty)
-                          const ListTile(title: Text('No matching nodes')),
-                      ],
-                    ),
-                  ),
-                ],
-              ),
-            ),
-            actions: [
-              TextButton(
-                onPressed: () => Navigator.pop(context),
-                child: const Text('Close'),
-              ),
-            ],
-          );
-        },
-      ),
-    );
+    final selected = await showAutomationNodeSearch(context, owner);
     if (!mounted || selected == null || !identical(owner, editor)) return;
     _focusNode(selected.$1, selected.$2);
   }
@@ -542,6 +487,17 @@ class AutomationGraphWorkspaceState extends State<AutomationGraphWorkspace> {
     );
   }
 
+  static String? _issueLocation(
+    AutomationEditorController editor,
+    GraphDiagnostic issue,
+  ) {
+    final space = editor.graph.document.spaces[issue.spaceId];
+    if (space == null) return null;
+    final node = space.nodes[issue.entityId];
+    final name = editor.spaceName(space.id);
+    return node == null ? name : '${editor.nodeTitle(space, node)} · $name';
+  }
+
   void _showDiagnostics() {
     final owner = editor;
     final issues = List.of(owner.graph.resolution.diagnostics);
@@ -558,9 +514,10 @@ class AutomationGraphWorkspaceState extends State<AutomationGraphWorkspace> {
                 for (final issue in issues)
                   ListTile(
                     title: Text(issue.message),
-                    subtitle: Text(
-                      '${issue.spaceId ?? ''} · ${issue.entityId}',
-                    ),
+                    subtitle: switch (_issueLocation(owner, issue)) {
+                      final location? => Text(location),
+                      _ => null,
+                    },
                     onTap: () {
                       final sid = issue.spaceId;
                       if (mounted && identical(owner, editor) && sid != null) {

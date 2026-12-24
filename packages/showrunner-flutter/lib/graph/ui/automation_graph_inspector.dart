@@ -13,6 +13,7 @@ import '../execution/showrunner_execution_visual_adapter.dart';
 import 'automation_execution_path.dart';
 import 'automation_graph_schema_input.dart';
 import 'automation_inspector_card.dart';
+import 'automation_node_labels.dart';
 import 'automation_node_style.dart';
 import 'automation_parameter_dialog.dart';
 import 'graph_value_input.dart';
@@ -62,7 +63,7 @@ class AutomationGraphInspector extends StatelessWidget {
         AutomationNodeGroup.of(node.type) == AutomationNodeGroup.flow
             ? 'Node'
             : AutomationNodeGroup.of(node.type).label,
-        _nodeLabel(space, node),
+        editor.nodeTitle(space, node),
         _nodeCards(space, node),
       ),
       _ when group != null => (
@@ -138,7 +139,7 @@ class AutomationGraphInspector extends StatelessWidget {
                 final node = space?.nodes[step.nodeId];
                 return space == null || node == null
                     ? step.nodeId
-                    : _nodeLabel(space, node);
+                    : editor.nodeTitle(space, node);
               },
               onSelect: (step) => onFocusNode(_spaceOf(step), step.nodeId),
             ),
@@ -151,22 +152,6 @@ class AutomationGraphInspector extends StatelessWidget {
     MainGraphScope() => mainAutomationSpace,
     SubgraphScope(:final id) => 'space:subgraph:$id',
   };
-
-  String _typeLabel(GraphSpace space, GraphNode node) =>
-      editor.definitions.definitions[node.type]?.label(
-        NodeDefinitionContext(
-          document: graph.document,
-          space: space,
-          node: node,
-        ),
-      ) ??
-      node.type;
-
-  String _nodeLabel(GraphSpace space, GraphNode node) =>
-      switch (space.nodePresentations[node.id]?.title) {
-        final title? when title.isNotEmpty => title,
-        _ => _typeLabel(space, node),
-      };
 
   List<Widget> _nodeCards(GraphSpace space, GraphNode node) {
     final structure = graph.resolution.structures[space.id]?[node.id];
@@ -193,7 +178,7 @@ class AutomationGraphInspector extends StatelessWidget {
             ),
           ),
           const SizedBox(height: 12),
-          AutomationInspectorFact('Type', _typeLabel(space, node)),
+          AutomationInspectorFact('Type', editor.nodeTypeName(space, node)),
           AutomationInspectorFact(
             'Source',
             AutomationNodeCategory.of(node.type)?.label ??
@@ -280,7 +265,7 @@ class AutomationGraphInspector extends StatelessWidget {
       final port = graph.resolution.structures[space.id]?[ref.nodeId]?.port(
         ref.portId,
       );
-      return '${node == null ? ref.nodeId : _nodeLabel(space, node)}'
+      return '${node == null ? ref.nodeId : editor.nodeTitle(space, node)}'
           ' · ${port?.label ?? ref.portId}';
     }
 
