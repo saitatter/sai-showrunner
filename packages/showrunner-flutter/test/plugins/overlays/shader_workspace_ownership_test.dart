@@ -3,6 +3,8 @@ import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:sai_nodes/sai_nodes.dart' show NodeEditor;
 import 'package:showrunner_flutter/plugins/overlays/shader_graph/editor.dart';
+import 'package:showrunner_flutter/plugins/overlays/shader_graph/model.dart';
+import 'package:showrunner_flutter/plugins/overlays/shader_graph/shader_node_definitions.dart';
 import 'shader_editor_workflow_test.dart' show open, click, controller;
 
 void main() {
@@ -95,7 +97,11 @@ void main() {
       await tester.pumpAndSettle();
       await tester.enterText(
         find.widgetWithText(TextField, 'Search graph nodes'),
-        id,
+        shaderNodeDefinitionById[graph
+                .activeSpace!
+                .nodes[id]!
+                .shaderDefinitionId]!
+            .name,
       );
       await tester.pump();
       await tester.tap(

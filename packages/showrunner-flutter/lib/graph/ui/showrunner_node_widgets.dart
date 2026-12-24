@@ -2,8 +2,8 @@ import 'package:material_ui/material_ui.dart';
 import 'package:sai_nodes/sai_nodes.dart' show GraphNodeViewModel;
 import 'package:sai_nodes_core/sai_nodes_core.dart';
 import '../controller/automation_editor_controller.dart';
-import '../definitions/showrunner_node_catalog.dart';
 import 'automation_node_field.dart';
+import 'automation_node_labels.dart';
 import 'automation_node_style.dart';
 
 const _metrics = NodeGeometryEngine();
@@ -116,14 +116,6 @@ class ShowrunnerNodeCard extends StatelessWidget {
 
   Widget _header(Color accent) {
     final type = node.node.type;
-    final group = AutomationNodeGroup.of(type);
-    final pluginId = automationNodePlugin(type);
-    final owner =
-        AutomationNodeCategory.of(type)?.label ??
-        (pluginId == null
-            ? null
-            : editor.definitions.plugins.findPlugin(pluginId)?.name ??
-                  pluginId);
     return Row(
       children: [
         automationNodeIcon(type, color: accent, size: 24),
@@ -145,9 +137,7 @@ class ShowrunnerNodeCard extends StatelessWidget {
                 ),
               ),
               Text(
-                owner == null || group == AutomationNodeGroup.flow
-                    ? owner ?? group.label
-                    : '$owner · ${group.label}',
+                editor.nodeOrigin(type),
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
                 style: TextStyle(
