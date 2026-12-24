@@ -88,6 +88,7 @@
 - Rewrite contributor notes for the current project and drop superseded captures and historical test-run logs.
 
 ### CI & Build
+- Check native packages of pull requests on Linux only; macOS packages are built and verified for each release.
 - Refresh the shared-controls golden for the current desktop theme and record the intentional Edit/View menu removal in the product inventory, restoring the required CI gates.
 - Fail the parity gate when the committed parity report is stale.
 - Align the native Windows integration suite with the current setup, command editor and workspace-closing UI.

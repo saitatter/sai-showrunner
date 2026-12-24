@@ -96,7 +96,8 @@ Desktop release packaging now covers:
 | Linux x64, Ubuntu 24.04-compatible desktop | `.deb` | `tar.gz` with `ShowRunner Portable.sh` | Ubuntu 24.04/X11 |
 
 `Desktop packages` runs installer, portable, encrypted-settings restart and
-portable data-directory proofs on isolated PR/push runners. Publishing stays
+portable data-directory proofs for Linux on isolated PR/push runners; macOS runs
+the same proofs only in the Release workflow. Publishing stays
 manual: the Release workflow keeps the release draft until Windows and every
 macOS/Linux package job pass. A failing platform cannot publish an incomplete
 release. Each native platform supplies a SHA-256 manifest. Native packaging uses Python
@@ -105,7 +106,7 @@ can build locally, while installer smoke deliberately requires disposable CI. Ba
 existing release state; historical tags only build targets present in that tag.
 
 macOS builds select the target CPU explicitly (`--arch arm64` or `--arch x64`)
-and verify the resulting Mach-O architecture before packaging. The x64 CI job
+and verify the resulting Mach-O architecture before packaging. The x64 release job
 runs the actual Intel executable through Rosetta, including installed/portable
 workflows and encrypted-settings restart. This validates x64 execution and
 packaging; physical Intel graphics drivers remain an unverified hardware boundary.
