@@ -208,7 +208,12 @@ void main() {
     });
 
     test('error statuses can stop the automation', () async {
-      expect(await send('/missing'), 'missing');
+      expect(await send('/missing'), {
+        'status': 404,
+        'ok': false,
+        'body': 'missing',
+        'data': 'missing',
+      });
       await expectLater(
         send('/missing', fail: true),
         throwsA(isA<HttpException>()),
@@ -320,11 +325,46 @@ void main() {
         'method': 'GET',
       }, EvaluationContext());
 
-      expect(result, {'ok': true});
+      expect(result, {
+        'status': 200,
+        'ok': true,
+        'body': '{"ok":true}',
+        'data': {'ok': true},
+      });
       final uri = await received.future;
       expect(uri.path, '/request');
       expect(uri.queryParametersAll['tag'], ['original', 'extra', 'second']);
       expect(uri.queryParametersAll['empty'], ['']);
     },
   );
+
+  test('HTTP request sends any language, also in the body of a GET', () async {
+    final server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
+    addTearDown(() => server.close(force: true));
+    final received = <(String, String?, String)>[];
+    server.listen((request) async {
+      received.add((
+        request.method,
+        request.headers.contentType?.toString(),
+        await utf8.decodeStream(request),
+      ));
+      await request.response.close();
+    });
+    const body = 'Mulțumesc, șefu! 🎉';
+    for (final (method, type) in [
+      ('POST', 'text/plain'),
+      ('GET', 'application/json'),
+    ]) {
+      await createHttpPlugin().actions.single.invokeFromRuntime({
+        'url': 'http://127.0.0.1:${server.port}/',
+        'method': method,
+        'contentType': type,
+        'body': body,
+      }, EvaluationContext());
+    }
+    expect(received, [
+      ('POST', 'text/plain; charset=utf-8', body),
+      ('GET', 'application/json', body),
+    ]);
+  });
 }

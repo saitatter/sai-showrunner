@@ -190,7 +190,7 @@ void main() {
         registry: registry,
       );
       expect(result.completed, isTrue);
-      expect(result.nodeResults['probe'], {'ok': true, 'answer': 42});
+      expect(result.nodeResults['probe']!['data'], {'ok': true, 'answer': 42});
     },
   );
 
