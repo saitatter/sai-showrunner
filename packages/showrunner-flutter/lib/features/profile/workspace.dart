@@ -124,7 +124,6 @@ class _ProfileWorkspaceState extends State<ProfileWorkspace> {
   bool _loading = true;
   bool _saving = false;
   bool _profileActive = false;
-  bool _ownsProfileActivation = false;
   Object? _error;
   bool _profileDirty = false;
   bool _synchronizing = false;
@@ -152,7 +151,6 @@ class _ProfileWorkspaceState extends State<ProfileWorkspace> {
       _selectedIndex = null;
       _saving = false;
       _profileActive = false;
-      _ownsProfileActivation = false;
       _triggerRegistry = null;
       _triggerRegistryFuture =
           widget.registryFuture ?? Future.value(createDefaultPluginRegistry());
@@ -272,7 +270,11 @@ class _ProfileWorkspaceState extends State<ProfileWorkspace> {
     if (!mounted || !identical(data, widget.dataService)) return;
     if (!await _confirmClose()) return;
     if (!mounted || !identical(data, widget.dataService)) return;
-    final index = _entries.indexWhere((entry) => entry.fileName == fileName);
+    int find() => _entries.indexWhere((entry) => entry.fileName == fileName);
+    // The sidebar can list a file that appeared after this page was loaded.
+    if (find() < 0) await _load();
+    if (!mounted || !identical(data, widget.dataService)) return;
+    final index = find();
     if (index < 0) return;
     setState(() => _selectProfile(index));
   }
@@ -284,10 +286,7 @@ class _ProfileWorkspaceState extends State<ProfileWorkspace> {
     final changed = _selectedFileName != _entries[index].fileName;
     _selectedFileName = _entries[index].fileName;
     _selectedIndex = index;
-    if (changed) {
-      _profileActive = false;
-      _ownsProfileActivation = false;
-    }
+    if (changed) _profileActive = false;
     final entry = _entries[index];
     widget.controller?.setActiveProfileFile(entry.fileName);
     final profile = entry.profile;
@@ -342,9 +341,7 @@ class _ProfileWorkspaceState extends State<ProfileWorkspace> {
 
   Future<bool> _confirmClose() async {
     final owner = _selectionOwner;
-    if (!_profileDirty || _selectedIndex == null) {
-      return _stopCurrentProfile();
-    }
+    if (!_profileDirty || _selectedIndex == null) return true;
     final fileName = _entries[_selectedIndex!].fileName;
     final decision = await showDialog<_ProfileCloseDecision>(
       context: context,
@@ -377,19 +374,15 @@ class _ProfileWorkspaceState extends State<ProfileWorkspace> {
     }
     if (decision == _ProfileCloseDecision.save) {
       await _saveProfile();
-      if (!_isCurrent(owner) || _profileDirty) return false;
-      return _stopCurrentProfile();
+      return _isCurrent(owner) && !_profileDirty;
     }
     _markClean();
-    return _stopCurrentProfile();
+    return true;
   }
 
+  /// A deleted profile must not keep reacting.
   Future<bool> _stopCurrentProfile() async {
-    if (!_ownsProfileActivation || _selectedIndex == null) {
-      _profileActive = false;
-      _ownsProfileActivation = false;
-      return true;
-    }
+    if (_selectedIndex == null) return true;
     final owner = _selectionOwner;
     final providerEvents = widget.providerEvents;
     final entry = _entries[_selectedIndex!];
@@ -408,7 +401,6 @@ class _ProfileWorkspaceState extends State<ProfileWorkspace> {
       providerEvents.updateProfileActivity(entry.fileName, active: false);
       if (!_isCurrent(owner)) return false;
       _profileActive = false;
-      _ownsProfileActivation = false;
       return true;
     } catch (error) {
       if (!_isCurrent(owner)) return false;
@@ -528,7 +520,6 @@ class _ProfileWorkspaceState extends State<ProfileWorkspace> {
         triggers: active ? profile.triggers : const [],
       );
       if (!_isCurrent(owner)) return;
-      _ownsProfileActivation = active;
       setState(() => _profileActive = active);
     } catch (error) {
       if (_isCurrent(owner)) setState(() => _error = error);
@@ -544,7 +535,7 @@ class _ProfileWorkspaceState extends State<ProfileWorkspace> {
     if (_selectedIndex != null &&
         _selectedIndex! < _entries.length &&
         _entries[_selectedIndex!].fileName == fileName &&
-        !await _confirmClose()) {
+        !(await _confirmClose() && await _stopCurrentProfile())) {
       return;
     }
     if (!_isCurrent(owner)) return;
