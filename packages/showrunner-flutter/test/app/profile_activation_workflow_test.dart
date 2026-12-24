@@ -1,3 +1,4 @@
+import 'package:showrunner_flutter/runtime/profile_manager.dart';
 import 'dart:async';
 import 'dart:io';
 
@@ -52,7 +53,45 @@ void main() {
       await failure;
       expect((await repository.load())!.name, 'Editor update');
       expect((await repository.load())!.activationMode, 'manual');
-      expect(runtime.isActive('one'), isFalse);
+      expect(runtime.isActive('one.yaml'), isFalse);
     },
   );
+
+  test('changes the profile known to the lifecycle manager', () async {
+    final root = await Directory.systemTemp.createTemp('profile-activation-');
+    addTearDown(() => root.delete(recursive: true));
+    final data = DataService(root);
+    await data.storage
+        .profile('one.yaml')
+        .save(
+          Profile(
+            name: 'One',
+            activationMode: 'toggle',
+            triggers: const [],
+            activationCondition: const {},
+            activationAutomation: AutomationDocument.empty(),
+            deactivationAutomation: AutomationDocument.empty(),
+          ),
+        );
+    final registry = DartPluginRegistry();
+    final runtime = DartProfileRuntime(registry: registry);
+    final manager = DartProfileLifecycleManager(
+      directory: Directory('${root.path}/profiles'),
+      runtime: runtime,
+    );
+    addTearDown(registry.close);
+    addTearDown(manager.dispose);
+    await manager.start();
+    expect(runtime.isActive('one.yaml'), isTrue);
+
+    final workflow = ProfileActivationWorkflow(data, () async => runtime);
+    expect(
+      await workflow.run('one', 'toggle-active', EvaluationContext()),
+      isFalse,
+    );
+    expect(runtime.isActive('one.yaml'), isFalse);
+    expect(runtime.managedProfileIds, isEmpty);
+    expect(await workflow.run('one', 'true', EvaluationContext()), isTrue);
+    expect(runtime.managedProfileIds, {'one.yaml'});
+  });
 }

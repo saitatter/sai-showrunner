@@ -8,7 +8,6 @@ import 'dart:io';
 import '../persistence/profile_repository.dart';
 import '../schema/json.dart';
 import '../schema/profile.dart';
-import 'expression.dart';
 import 'profile_runtime.dart';
 
 typedef DartProfileActivityChanged =
@@ -88,7 +87,6 @@ final class DartProfileLifecycleManager {
     }
     _managedIds.clear();
     _profiles.clear();
-    _lastBoundProfiles.clear();
     _notifiedActive.clear();
     _notifiedTriggers.clear();
     await release(runtime.dispose);
@@ -149,11 +147,8 @@ final class DartProfileLifecycleManager {
 
   Future<void> _reconcileProfiles() async {
     if (_disposed) return;
-    final context = EvaluationContext(
-      contextState: runtime.registry.stateContext(),
-    );
-    final managedBefore = Set<String>.from(_managedIds);
-    for (final profileId in managedBefore.difference(_profiles.keys.toSet())) {
+    final known = {..._managedIds, ...runtime.managedProfileIds};
+    for (final profileId in known.difference(_profiles.keys.toSet())) {
       await runtime.disposeManagedSession(profileId);
       runtime.forgetProfile(profileId);
       _managedIds.remove(profileId);
@@ -173,48 +168,26 @@ final class DartProfileLifecycleManager {
           if (_managedIds.remove(profileId)) {
             await runtime.disposeManagedSession(profileId);
             if (runtime.isActive(profileId)) {
-              await runtime.deactivate(profileId, profile, context: context);
+              await runtime.deactivate(profileId, profile);
             }
             runtime.forgetProfile(profileId);
-            _lastBoundProfiles.remove(profileId);
             _notifyActivity(profileId, profile, false);
+          } else if (runtime.hasManagedSession(profileId)) {
+            await _rebindIfChanged(profileId, profile);
           }
           continue;
         }
 
         _managedIds.add(profileId);
-        final wasActive = runtime.isActive(profileId);
-        await runtime.reconcile(profileId, profile, context: context);
+        await runtime.reconcile(profileId, profile);
         if (_disposed) return;
+        // Whoever started a change still running also binds its triggers.
+        if (runtime.isChanging(profileId)) continue;
         final isActive = runtime.isActive(profileId);
-        if (isActive && !runtime.hasManagedSession(profileId)) {
-          await runtime.replaceManagedSession(
-            profileId,
-            profile,
-            context: context,
-          );
-        } else if (!isActive && runtime.hasManagedSession(profileId)) {
-          await runtime.disposeManagedSession(profileId);
-        } else if (wasActive &&
-            isActive &&
-            runtime.hasManagedSession(profileId)) {
-          // File refreshes can replace the trigger configuration while a
-          // profile remains active. Rebind subscriptions to the new config.
-          final persisted = jsonEncode(profile.toJson());
-          final previous = _lastBoundProfiles[profileId];
-          if (previous != persisted) {
-            await runtime.replaceManagedSession(
-              profileId,
-              profile,
-              context: context,
-            );
-          }
-          _lastBoundProfiles[profileId] = persisted;
-        }
         if (isActive) {
-          _lastBoundProfiles[profileId] = jsonEncode(profile.toJson());
-        } else {
-          _lastBoundProfiles.remove(profileId);
+          await _rebindIfChanged(profileId, profile);
+        } else if (runtime.hasManagedSession(profileId)) {
+          await runtime.disposeManagedSession(profileId);
         }
         _notifyActivity(profileId, profile, isActive);
       } on Object catch (error, stackTrace) {
@@ -228,6 +201,13 @@ final class DartProfileLifecycleManager {
         );
       }
     }
+  }
+
+  /// File refreshes can replace the trigger configuration while a profile
+  /// remains active. Rebind subscriptions to the new config.
+  Future<void> _rebindIfChanged(String profileId, Profile profile) async {
+    if (runtime.isBoundTo(profileId, profile)) return;
+    await runtime.replaceManagedSession(profileId, profile);
   }
 
   void _notifyActivity(String profileId, Profile profile, bool active) {
@@ -259,7 +239,6 @@ final class DartProfileLifecycleManager {
     );
   }
 
-  final Map<String, String> _lastBoundProfiles = {};
   final Map<String, bool> _notifiedActive = {};
   final Map<String, String> _notifiedTriggers = {};
 }

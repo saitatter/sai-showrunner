@@ -57,6 +57,8 @@
 - Show whole numbers without a decimal point (`5` instead of `5.0`) in templates and in math, random and conversion results, and let `min` and `max` compare every value.
 - Treat `{{ }}` in values that arrive through a graph connection, such as chat messages, as plain text, so viewers can no longer read variables through an automation.
 - Make `Start or Stop Timer` toggle the right way round and keep the time left when a timer stops.
+- Let automations in active profiles read current variables and states instead of the values from when the profile started.
+- Keep a profile the way `Activate`, `Deactivate` or `Activate or Deactivate Profile` left it until its own activation condition changes, and let a profile deactivate itself.
 
 ### Refactors
 - Use the standalone `material_ui` package, because Flutter 3.50 deprecates the bundled Material library.

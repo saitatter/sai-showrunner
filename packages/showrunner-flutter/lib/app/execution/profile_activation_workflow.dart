@@ -18,14 +18,16 @@ final class ProfileActivationWorkflow {
         ? requestedProfileId.substring(0, requestedProfileId.length - 5)
         : requestedProfileId;
     if (!WorkspaceNavigationSnapshot.isSafeResourceId(profileId)) return false;
-    final repository = dataService.storage.profile('$profileId.yaml');
+    // The runtime knows profiles by file name, like the lifecycle manager.
+    final fileName = '$profileId.yaml';
+    final repository = dataService.storage.profile(fileName);
     final profile = await repository.load();
     if (profile == null) return false;
     final runtime = await this.runtime();
     final nextMode = switch (activation) {
       'true' => 'always',
       'false' => 'manual',
-      'toggle-active' => runtime.isActive(profileId) ? 'manual' : 'always',
+      'toggle-active' => runtime.isActive(fileName) ? 'manual' : 'always',
       _ => 'toggle',
     };
     final updated = Profile(
@@ -45,11 +47,11 @@ final class ProfileActivationWorkflow {
     }
     final desired = runtime.shouldBeActive(updated, context: context);
     await runtime.setManagedActive(
-      profileId,
+      fileName,
       updated,
       active: desired,
       context: context,
     );
-    return runtime.isActive(profileId);
+    return desired;
   }
 }
