@@ -360,7 +360,7 @@ class GraphWorkspaceState extends State<GraphWorkspace>
 
   void _showDiagnostics() {
     final session = adapter.session;
-    final issues = List.of(graph.resolution.diagnostics);
+    final issues = List.of(adapter.issues);
     unawaited(
       showDialog<void>(
         context: context,
@@ -409,72 +409,78 @@ class GraphWorkspaceState extends State<GraphWorkspace>
   }
 
   @override
-  Widget build(BuildContext context) => Column(
-    children: [
-      GraphToolbar(
-        workspace: this,
-        title: widget.title,
-        start: widget.toolbarStart,
-        tools: widget.toolbarTools,
-        end: widget.toolbarEnd,
-      ),
-      if (graph.resolution.diagnostics.isNotEmpty)
-        Material(
-          color: Theme.of(context).colorScheme.errorContainer,
-          child: ListTile(
-            dense: true,
-            leading: const Icon(Icons.warning_amber),
-            title: Text(
-              '${graph.resolution.diagnostics.length} graph issue(s)',
+  Widget build(BuildContext context) {
+    final issues = adapter.issues;
+    return Column(
+      children: [
+        GraphToolbar(
+          workspace: this,
+          title: widget.title,
+          start: widget.toolbarStart,
+          tools: widget.toolbarTools,
+          end: widget.toolbarEnd,
+        ),
+        if (issues.isNotEmpty)
+          Material(
+            color: const Color(0xff2b2519),
+            child: ListTile(
+              dense: true,
+              leading: const Icon(
+                Icons.warning_amber,
+                color: Color(0xffffc46b),
+              ),
+              textColor: const Color(0xffe4e8f2),
+              title: Text(
+                issues.length == 1
+                    ? '1 graph issue'
+                    : '${issues.length} graph issues',
+              ),
+              subtitle: Text(issues.first.message, maxLines: 2),
+              onTap: _showDiagnostics,
             ),
-            subtitle: Text(
-              graph.resolution.diagnostics.first.message,
-              maxLines: 2,
-            ),
-            onTap: _showDiagnostics,
+          ),
+        ?widget.banner,
+        Expanded(
+          child: LayoutBuilder(
+            builder: (context, constraints) {
+              final inspector =
+                  _inspector && constraints.maxWidth >= _inlineInspectorWidth;
+              final palette =
+                  widget.palette != null &&
+                  widget.paletteOpen &&
+                  constraints.maxWidth >= _inlinePaletteWidth;
+              _viewport = GraphSize(
+                constraints.maxWidth -
+                    (inspector ? _inspectorWidth : 0) -
+                    (palette ? _paletteWidth : 0),
+                constraints.maxHeight,
+              );
+              return Row(
+                children: [
+                  // Hiding the palette keeps its search text.
+                  if (widget.palette case final child?)
+                    SizedBox(
+                      width: palette ? _paletteWidth : 0,
+                      child: Offstage(offstage: !palette, child: child),
+                    ),
+                  Expanded(child: _buildCanvas()),
+                  if (inspector)
+                    SizedBox(
+                      width: _inspectorWidth,
+                      child: widget.inspectorBuilder(
+                        this,
+                        () => setState(() => _inspector = false),
+                      ),
+                    ),
+                ],
+              );
+            },
           ),
         ),
-      ?widget.banner,
-      Expanded(
-        child: LayoutBuilder(
-          builder: (context, constraints) {
-            final inspector =
-                _inspector && constraints.maxWidth >= _inlineInspectorWidth;
-            final palette =
-                widget.palette != null &&
-                widget.paletteOpen &&
-                constraints.maxWidth >= _inlinePaletteWidth;
-            _viewport = GraphSize(
-              constraints.maxWidth -
-                  (inspector ? _inspectorWidth : 0) -
-                  (palette ? _paletteWidth : 0),
-              constraints.maxHeight,
-            );
-            return Row(
-              children: [
-                // Hiding the palette keeps its search text.
-                if (widget.palette case final child?)
-                  SizedBox(
-                    width: palette ? _paletteWidth : 0,
-                    child: Offstage(offstage: !palette, child: child),
-                  ),
-                Expanded(child: _buildCanvas()),
-                if (inspector)
-                  SizedBox(
-                    width: _inspectorWidth,
-                    child: widget.inspectorBuilder(
-                      this,
-                      () => setState(() => _inspector = false),
-                    ),
-                  ),
-              ],
-            );
-          },
-        ),
-      ),
-      ?widget.footer,
-    ],
-  );
+        ?widget.footer,
+      ],
+    );
+  }
 
   Widget _buildCanvas() {
     final connected = {
@@ -518,7 +524,11 @@ class GraphWorkspaceState extends State<GraphWorkspace>
           Positioned(
             left: 12,
             bottom: 12,
-            child: _GraphStatus(graph: graph, status: widget.status),
+            child: _GraphStatus(
+              graph: graph,
+              healthy: adapter.issues.isEmpty,
+              status: widget.status,
+            ),
           ),
           if (graph.activeSpace?.nodes.isEmpty ?? false)
             if (widget.emptyHint case final hint?) Center(child: hint),
@@ -534,15 +544,19 @@ class GraphWorkspaceState extends State<GraphWorkspace>
 }
 
 class _GraphStatus extends StatelessWidget {
-  const _GraphStatus({required this.graph, required this.status});
+  const _GraphStatus({
+    required this.graph,
+    required this.healthy,
+    required this.status,
+  });
   final GraphController graph;
+  final bool healthy;
   final String status;
 
   @override
   Widget build(BuildContext context) {
     final nodes = graph.activeSpace?.nodes.length ?? 0;
     final connections = graph.activeSpace?.connections.length ?? 0;
-    final healthy = graph.resolution.diagnostics.isEmpty;
     final color = healthy ? const Color(0xff69c8a3) : const Color(0xffffc46b);
     const muted = TextStyle(color: Color(0xffa7afc2), fontSize: 12);
     return IgnorePointer(

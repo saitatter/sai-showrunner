@@ -78,7 +78,7 @@ class GraphInspector extends StatelessWidget {
         ],
       ),
     };
-    final issues = graph.resolution.diagnostics;
+    final issues = adapter.issues;
     return Material(
       color: ShowRunnerColors.panel,
       shape: const Border(

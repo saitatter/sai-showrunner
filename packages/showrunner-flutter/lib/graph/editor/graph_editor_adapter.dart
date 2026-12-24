@@ -15,6 +15,9 @@ abstract class GraphEditorAdapter {
   /// not change the document that replaced it.
   Object get session;
 
+  /// Problems shown in the status line, the banner and the inspector.
+  List<GraphDiagnostic> get issues => graph.resolution.diagnostics;
+
   /// Every node that can be added now, in the order equal matches are listed.
   List<GraphNodeChoice> nodeChoices();
   List<GraphNodeFilter> get nodeFilters => const [];

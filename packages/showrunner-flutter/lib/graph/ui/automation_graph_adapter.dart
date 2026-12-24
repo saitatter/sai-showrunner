@@ -6,6 +6,7 @@ import '../../plugins/registry/plugin_registry.dart';
 import '../controller/automation_editor_controller.dart';
 import '../definitions/node_catalog.dart';
 import '../domain/automation_document.dart';
+import '../domain/data_cycles.dart';
 import '../editor/graph_editor_adapter.dart';
 import '../editor/graph_node_choice.dart';
 import 'automation_node_style.dart';
@@ -39,6 +40,34 @@ final class AutomationGraphAdapter extends GraphEditorAdapter {
   GraphController get graph => editor.graph;
   @override
   Object get session => editor;
+
+  @override
+  List<GraphDiagnostic> get issues => [
+    ...super.issues,
+    for (final space in graph.document.spaces.values)
+      for (final cycle in emptyDataCycles(space))
+        GraphDiagnostic(
+          code: 'data-cycle',
+          message: _cycleMessage(space, cycle),
+          severity: GraphDiagnosticSeverity.warning,
+          kind: GraphEntityKind.node,
+          entityId: cycle.first,
+          spaceId: space.id,
+        ),
+  ];
+
+  String _cycleMessage(GraphSpace space, List<String> cycle) {
+    final names = [
+      for (final id in cycle)
+        if (space.nodes[id] case final node?) nodeTitle(space, node),
+    ];
+    return cycle.length == 1
+        ? '${names.join()} uses its own result, which is still empty when it '
+              'runs. Remove that connection.'
+        : '${names.join(', ')} wait for each other\'s results, which are '
+              'still empty when they run. Remove one of the connections.';
+  }
+
   @override
   String get nodeSearchHint => 'Search nodes and plugins';
   @override

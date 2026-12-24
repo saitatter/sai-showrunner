@@ -57,7 +57,7 @@ void main() {
         ),
       );
       await tester.pumpWidget(app(first));
-      await tester.tap(find.textContaining('graph issue(s)'));
+      await tester.tap(find.textContaining('graph issue'));
       await tester.pumpAndSettle();
       await tester.pumpWidget(app(second));
       await tester.pump();
