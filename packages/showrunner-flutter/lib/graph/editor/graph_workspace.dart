@@ -12,10 +12,12 @@ import 'package:sai_nodes/sai_nodes.dart'
         GraphSceneBuilder,
         NodeEditor;
 import 'package:sai_nodes_core/sai_nodes_core.dart';
+import '../../components/app_feedback.dart';
 import '../controller/graph_arrange.dart';
 import '../controller/graph_groups.dart';
 import 'graph_editor_adapter.dart';
 import 'graph_editor_style.dart';
+import 'graph_error_message.dart';
 import 'graph_group_frame.dart';
 import 'graph_node_card.dart';
 import 'graph_node_choice.dart';
@@ -143,12 +145,10 @@ class GraphWorkspaceState extends State<GraphWorkspace>
   @override
   void showError(Object error) {
     if (!mounted) return;
-    ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(
-        content: Text(
-          'Graph action could not be completed. Check the configuration and retry.',
-        ),
-      ),
+    showAppFeedback(
+      context,
+      graphErrorMessage(error),
+      severity: FeedbackSeverity.error,
     );
   }
 
