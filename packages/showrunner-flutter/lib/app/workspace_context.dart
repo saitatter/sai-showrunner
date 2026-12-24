@@ -49,7 +49,7 @@ final class RuntimeStatusSources {
     this.variableRuntime,
     this.viewerDataRepository,
   });
-  final ShowRunnerDataService dataService;
+  final DataService dataService;
   final DartActionQueue actionQueue;
   final DartAutomationQueueManager? queueManager;
   final Future<StartupHealthSnapshot> healthFuture;
@@ -83,7 +83,7 @@ final class GraphWorkspacePorts {
   });
   final AutomationEditorController graphEditor;
   final GlobalKey<AutomationGraphWorkspaceState>? graphCanvasKey;
-  final ShowrunnerExecutionVisualAdapter? graphExecution;
+  final ExecutionVisualAdapter? graphExecution;
   final Future<void> Function()? onRunGraph;
   final bool showGraphEditor;
   final Future<void> Function(String schemaNodeId)? onRunNode;

@@ -14,8 +14,8 @@ import '../schema/resource.dart';
 /// The persisted resources that have first-class entries in the reference
 /// ProjectView. The UI consumes this snapshot and never reads the filesystem
 /// directly.
-final class ShowRunnerProjectCatalog {
-  const ShowRunnerProjectCatalog({
+final class ProjectCatalog {
+  const ProjectCatalog({
     required this.automations,
     required this.profiles,
     required this.resources,
@@ -43,11 +43,8 @@ final class ProjectResourceCatalogEntry {
       error == null ? resource.name : '${resource.name} (unreadable)';
 }
 
-final class ShowRunnerProjectCatalogService {
-  const ShowRunnerProjectCatalogService(
-    this.userDirectory, {
-    this.secretSettings,
-  });
+final class ProjectCatalogService {
+  const ProjectCatalogService(this.userDirectory, {this.secretSettings});
   final Directory userDirectory;
   final SecretSettingsStore? secretSettings;
   String get _scope => Platform.isWindows
@@ -55,7 +52,7 @@ final class ShowRunnerProjectCatalogService {
       : p.normalize(userDirectory.absolute.path);
   @override
   bool operator ==(Object other) =>
-      other is ShowRunnerProjectCatalogService &&
+      other is ProjectCatalogService &&
       _scope == other._scope &&
       identical(secretSettings, other.secretSettings);
   @override
@@ -106,7 +103,7 @@ final class ShowRunnerProjectCatalogService {
         );
   }
 
-  Future<ShowRunnerProjectCatalog> load() async {
+  Future<ProjectCatalog> load() async {
     final storage = _storage;
     final issues = <PersistenceIssue>[];
     Future<List<T>> query<T>(
@@ -157,7 +154,7 @@ final class ShowRunnerProjectCatalogService {
       ]..sort((a, b) => a.title.toLowerCase().compareTo(b.title.toLowerCase()));
     }
     issues.sort((a, b) => a.toString().compareTo(b.toString()));
-    return ShowRunnerProjectCatalog(
+    return ProjectCatalog(
       automations: results[0] as List<AutomationCatalogEntry>,
       profiles: results[1] as List<ProfileCatalogEntry>,
       resources: resources,

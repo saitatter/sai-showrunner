@@ -21,7 +21,7 @@ void main() {
       File('${root.path}/automations/first.yaml'),
     ).save(AutomationDocument.empty().withMetadata({'name': 'Alpha'}));
     await ProfileRepository(File('${root.path}/profiles/live.yaml')).save(
-      ShowRunnerProfile(
+      Profile(
         name: 'Live',
         activationMode: 'toggle',
         triggers: [],
@@ -37,7 +37,7 @@ void main() {
       Directory('${root.path}/sound/splitters'),
     ).save(const ResourceData(id: 'splitter', config: {'name': 'Headphones'}));
 
-    final fixtureCatalog = await ShowRunnerProjectCatalogService(root).load();
+    final fixtureCatalog = await ProjectCatalogService(root).load();
     expect(
       fixtureCatalog.automations.map(
         (entry) => entry.automation!.metadata['name'],

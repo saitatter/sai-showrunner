@@ -11,7 +11,7 @@ void main() {
     () async {
       final root = await Directory.systemTemp.createTemp('showrunner-setup-');
       addTearDown(() => root.delete(recursive: true));
-      final repository = ShowRunnerDataService(
+      final repository = DataService(
         root,
       ).storage.resource(const ResourceTypeId('OBSConnection'));
       const persistence = ObsSetupPersistence();

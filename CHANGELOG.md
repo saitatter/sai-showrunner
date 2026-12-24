@@ -61,7 +61,7 @@
 - Split the setup page, Twitch contracts and Twitch workspace into focused files.
 - Remove the legacy TypeScript schema and Twitch packages and unused overlay helpers, shrinking the OBS overlay script from 425 KB to 127 KB.
 - Remove unused Dart barrel files and the unbound queue-history adapter.
-- Drop the redundant `showrunner_` prefix from Dart file names.
+- Drop the redundant ShowRunner prefix from Dart file, class and function names.
 - Split the Windows CI checks across parallel runners and stop restoring the Pub cache twice; every check still runs.
 
 ### Docs

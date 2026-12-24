@@ -8,7 +8,7 @@ String _poolKey(String path) => Platform.isWindows ? path.toLowerCase() : path;
 
 final class _ViewerDatabase {
   _ViewerDatabase(this.path, Future<void> Function(SqliteDatabase) initialize)
-    : db = SqliteDatabase.withFactory(ShowrunnerSqliteOpenFactory(path)) {
+    : db = SqliteDatabase.withFactory(AppSqliteOpenFactory(path)) {
     ready = initialize(db);
   }
   final String path;

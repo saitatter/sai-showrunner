@@ -14,7 +14,7 @@ typedef WyzeAccountLogin =
 final class WyzeAccountAuthService {
   WyzeAccountAuthService({required this.dataService, this.login});
 
-  final ShowRunnerDataService dataService;
+  final DataService dataService;
   final WyzeAccountLogin? login;
 
   Future<ResourceData> signIn({
@@ -67,9 +67,7 @@ final class WyzeAccountAuthService {
       dataService.storage.resource(const ResourceTypeId('WyzeAccount'));
 }
 
-Future<JsonMap> loadWyzeAccountSettings(
-  ShowRunnerDataService dataService,
-) async {
+Future<JsonMap> loadWyzeAccountSettings(DataService dataService) async {
   final settings = await dataService.loadPluginSettings('wyze');
   final repository = _repository(dataService);
   final account = await repository.load('main');
@@ -85,7 +83,7 @@ Future<JsonMap> loadWyzeAccountSettings(
 }
 
 Future<void> saveWyzeAccountTokens(
-  ShowRunnerDataService dataService, {
+  DataService dataService, {
   required String accessToken,
   required String refreshToken,
 }) async {
@@ -112,7 +110,7 @@ Future<void> saveWyzeAccountTokens(
   );
 }
 
-ResourceRepository _repository(ShowRunnerDataService dataService) =>
+ResourceRepository _repository(DataService dataService) =>
     dataService.storage.resource(const ResourceTypeId('WyzeAccount'));
 
 bool _isText(Object? value) => value?.toString().trim().isNotEmpty == true;

@@ -5,7 +5,7 @@ import 'manifest.dart';
 
 Future<void> registerConfiguredDiscord(
   DartPluginRegistry registry, {
-  required ShowRunnerDataService dataService,
+  required DataService dataService,
 }) async {
   final discordWebhookRepository = dataService.storage.resource(
     const ResourceTypeId('DiscordWebhook'),

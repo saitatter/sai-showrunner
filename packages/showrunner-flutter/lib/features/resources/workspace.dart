@@ -40,7 +40,7 @@ class ResourcesWorkspace extends StatefulWidget {
     this.onOpenResource,
   });
 
-  final ShowRunnerDataService dataService;
+  final DataService dataService;
   final DartResourceEditorRegistry editorRegistry;
   final Future<DartPluginRegistry>? registryFuture;
   final DartStreamPlanRuntime? streamPlanRuntime;
@@ -71,10 +71,10 @@ class _ResourcesWorkspaceState extends State<ResourcesWorkspace> {
       await action();
     } on Object {
       if (!mounted || !_isCurrent(owner)) return;
-      showShowRunnerFeedback(
+      showAppFeedback(
         context,
         'Resource operation failed. Check storage and the configuration, then retry.',
-        severity: ShowRunnerFeedbackSeverity.error,
+        severity: FeedbackSeverity.error,
       );
     } finally {
       if (_isCurrent(owner)) setState(() => _busy = false);
@@ -83,7 +83,7 @@ class _ResourcesWorkspaceState extends State<ResourcesWorkspace> {
 
   bool _isCurrent(Object owner) => mounted && identical(owner, _resourceOwner);
 
-  ShowRunnerDataService get dataService => widget.dataService;
+  DataService get dataService => widget.dataService;
   DartResourceEditorRegistry get editorRegistry => widget.editorRegistry;
 
   @override
@@ -698,10 +698,10 @@ class _ResourcesWorkspaceState extends State<ResourcesWorkspace> {
       await action(registry);
     } on Object {
       if (!_isCurrent(owner) || !context.mounted) return;
-      showShowRunnerFeedback(
+      showAppFeedback(
         context,
         'Stream Plan action failed. Check the connection and retry.',
-        severity: ShowRunnerFeedbackSeverity.error,
+        severity: FeedbackSeverity.error,
       );
     }
   }

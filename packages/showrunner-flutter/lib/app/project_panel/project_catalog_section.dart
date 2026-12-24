@@ -9,13 +9,13 @@ class ProjectCatalogSection extends StatelessWidget {
     required this.builder,
   });
 
-  final Future<ShowRunnerProjectCatalog> future;
+  final Future<ProjectCatalog> future;
   final bool compact;
   final String emptyLabel;
-  final List<Widget> Function(ShowRunnerProjectCatalog catalog) builder;
+  final List<Widget> Function(ProjectCatalog catalog) builder;
 
   @override
-  Widget build(BuildContext context) => FutureBuilder<ShowRunnerProjectCatalog>(
+  Widget build(BuildContext context) => FutureBuilder<ProjectCatalog>(
     future: future,
     builder: (context, snapshot) {
       if (snapshot.connectionState == ConnectionState.waiting) {
@@ -71,7 +71,7 @@ class _ResourceCatalogEntries extends StatelessWidget {
     this.filter,
   });
 
-  final Future<ShowRunnerProjectCatalog> future;
+  final Future<ProjectCatalog> future;
   final String resourceType;
   final bool compact;
   final String emptyLabel;

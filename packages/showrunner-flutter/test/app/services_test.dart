@@ -24,7 +24,7 @@ void main() {
       final root = await Directory.systemTemp.createTemp(
         'services-chat-overlay-',
       );
-      final data = ShowRunnerDataService(
+      final data = DataService(
         root,
         secretSettings: SecretSettingsStore(
           directory: Directory('${root.path}/secrets'),
@@ -55,7 +55,7 @@ void main() {
               },
             ),
           );
-      final services = ShowRunnerServices.create(
+      final services = AppServices.create(
         dataService: data,
         onVariableChanged: (_, _) {},
         smokeMode: true,
@@ -113,13 +113,13 @@ void main() {
       final secondRoot = await Directory.systemTemp.createTemp(
         'services-second-',
       );
-      final first = ShowRunnerServices.create(
-        dataService: ShowRunnerDataService(firstRoot),
+      final first = AppServices.create(
+        dataService: DataService(firstRoot),
         onVariableChanged: (_, _) {},
         ownedRegistryFactory: () async => DartPluginRegistry(),
       );
-      final second = ShowRunnerServices.create(
-        dataService: ShowRunnerDataService(secondRoot),
+      final second = AppServices.create(
+        dataService: DataService(secondRoot),
         onVariableChanged: (_, _) {},
         ownedRegistryFactory: () async => DartPluginRegistry(),
       );
@@ -155,8 +155,8 @@ void main() {
             stops++;
           },
         );
-      final services = ShowRunnerServices.create(
-        dataService: ShowRunnerDataService(root),
+      final services = AppServices.create(
+        dataService: DataService(root),
         onVariableChanged: (_, _) {},
         ownedRegistryFactory: () async => registry,
       );
@@ -199,8 +199,8 @@ void main() {
           onStart: () async => throw failure,
           onStop: () async => failureStops++,
         );
-      final services = ShowRunnerServices.create(
-        dataService: ShowRunnerDataService(root),
+      final services = AppServices.create(
+        dataService: DataService(root),
         onVariableChanged: (_, _) {},
         ownedRegistryFactory: () async => registry,
       );
@@ -224,11 +224,11 @@ void main() {
       final root = await Directory.systemTemp.createTemp(
         'showrunner-command-graph-',
       );
-      final data = ShowRunnerDataService(root);
+      final data = DataService(root);
       await data.savePluginSettings('showrunner-flutter', {
         'disabledPlugins': ['obs', 'aitum', 'advss', 'input'],
       });
-      final services = ShowRunnerServices.create(
+      final services = AppServices.create(
         dataService: data,
         onVariableChanged: (_, _) {},
         smokeMode: true,
@@ -401,11 +401,11 @@ void main() {
       );
       final endpointPort = endpointProbe.port;
       await endpointProbe.close();
-      final dataService = ShowRunnerDataService(root);
+      final dataService = DataService(root);
       await dataService.savePluginSettings('ShowRunner', {
         'port': endpointPort,
       });
-      final services = ShowRunnerServices.create(
+      final services = AppServices.create(
         dataService: dataService,
         onVariableChanged: (_, _) {},
       );

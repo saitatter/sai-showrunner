@@ -483,7 +483,7 @@ final class DartPluginRegistry extends ChangeNotifier {
     Object error,
   ) async {
     final id = module.manifest.id;
-    ShowRunnerLogger.instance.error(
+    StructuredLogger.instance.error(
       'plugins',
       'Integration ${id.value} could not start',
       error: error,
@@ -492,7 +492,7 @@ final class DartPluginRegistry extends ChangeNotifier {
     try {
       await module.stop();
     } catch (cleanupError) {
-      ShowRunnerLogger.instance.error(
+      StructuredLogger.instance.error(
         'plugins',
         'Integration ${id.value} cleanup failed',
         error: cleanupError,

@@ -23,7 +23,7 @@ void main() {
         });
         var completed = false;
         final closing =
-            closeShowRunnerWindow(
+            closeAppWindow(
               requestExit: (type) {
                 expect(type, AppExitType.required);
                 entered.complete();
@@ -59,7 +59,7 @@ void main() {
         final file = File('${directory.path}/window.json');
         await file.writeAsString(
           jsonEncode(
-            const ShowRunnerWindowState(
+            const WindowState(
               size: Size(1440, 900),
               position: Offset(10, 20),
               maximized: false,
@@ -87,17 +87,16 @@ void main() {
               .setMockMethodCallHandler(channel, null),
         );
         var completed = false;
-        final configured = configureShowRunnerWindow(stateFile: file)
-            .then<Object?>(
-              (_) {
-                completed = true;
-                return null;
-              },
-              onError: (Object error) {
-                completed = true;
-                return error;
-              },
-            );
+        final configured = configureAppWindow(stateFile: file).then<Object?>(
+          (_) {
+            completed = true;
+            return null;
+          },
+          onError: (Object error) {
+            completed = true;
+            return error;
+          },
+        );
         await entered.future;
         await Future<void>.delayed(Duration.zero);
         expect(completed, isFalse);
@@ -111,13 +110,13 @@ void main() {
     );
   }
   test('round-trips a valid window snapshot', () {
-    const state = ShowRunnerWindowState(
+    const state = WindowState(
       size: Size(1440, 900),
       position: Offset(20, 30),
       maximized: true,
     );
 
-    final restored = ShowRunnerWindowState.fromJson(state.toJson());
+    final restored = WindowState.fromJson(state.toJson());
 
     expect(restored.size, state.size);
     expect(restored.position, state.position);
@@ -132,15 +131,15 @@ void main() {
     final file = File('${directory.path}/window.json');
     await file.writeAsString(
       jsonEncode({
-        'width': showRunnerMinimumWindowSize.width - 1,
-        'height': showRunnerMinimumWindowSize.height,
+        'width': minimumWindowSize.width - 1,
+        'height': minimumWindowSize.height,
         'x': 0,
         'y': 0,
         'maximized': false,
       }),
     );
 
-    expect(await loadShowRunnerWindowState(file), isNull);
+    expect(await loadWindowState(file), isNull);
   });
 
   test('returns null when the window snapshot does not exist', () async {
@@ -150,7 +149,7 @@ void main() {
     addTearDown(() => directory.delete(recursive: true));
 
     expect(
-      await loadShowRunnerWindowState(File('${directory.path}/missing.json')),
+      await loadWindowState(File('${directory.path}/missing.json')),
       isNull,
     );
   });

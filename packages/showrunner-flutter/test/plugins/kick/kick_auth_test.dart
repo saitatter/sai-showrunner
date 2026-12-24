@@ -11,14 +11,14 @@ import 'package:showrunner_flutter/services/data_service.dart';
 
 void main() {
   late Directory root;
-  late ShowRunnerDataService data;
+  late DataService data;
   late HttpServer api;
   late List<({String path, Map<String, String> form})> calls;
   Future<void> Function()? beforeRefresh;
 
   setUp(() async {
     root = await Directory.systemTemp.createTemp('kick-auth-fixture-');
-    data = ShowRunnerDataService(
+    data = DataService(
       root,
       secretSettings: SecretSettingsStore(
         directory: Directory('${root.path}/secrets'),

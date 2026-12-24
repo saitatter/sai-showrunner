@@ -4,8 +4,8 @@ import '../../schema/identifiers.dart';
 ///
 /// The underlying cause remains available for diagnostics, while callers can
 /// use [userMessage] without parsing provider-specific exception strings.
-sealed class ShowRunnerError implements Exception {
-  const ShowRunnerError({
+sealed class AppError implements Exception {
+  const AppError({
     required this.code,
     required this.technicalMessage,
     required this.userMessage,
@@ -39,7 +39,7 @@ sealed class ShowRunnerError implements Exception {
   String toString() => technicalMessage;
 }
 
-final class PluginConnectionError extends ShowRunnerError {
+final class PluginConnectionError extends AppError {
   const PluginConnectionError({
     required super.technicalMessage,
     required super.userMessage,
@@ -51,7 +51,7 @@ final class PluginConnectionError extends ShowRunnerError {
   }) : super(code: 'plugin.connection');
 }
 
-final class PluginAuthenticationError extends ShowRunnerError {
+final class PluginAuthenticationError extends AppError {
   const PluginAuthenticationError({
     required super.technicalMessage,
     required super.userMessage,
@@ -63,7 +63,7 @@ final class PluginAuthenticationError extends ShowRunnerError {
   }) : super(code: 'plugin.authentication');
 }
 
-final class PluginConfigurationError extends ShowRunnerError {
+final class PluginConfigurationError extends AppError {
   const PluginConfigurationError({
     required super.technicalMessage,
     required super.userMessage,
@@ -75,7 +75,7 @@ final class PluginConfigurationError extends ShowRunnerError {
   }) : super(code: 'plugin.configuration');
 }
 
-final class ActionExecutionError extends ShowRunnerError {
+final class ActionExecutionError extends AppError {
   const ActionExecutionError({
     required super.technicalMessage,
     required super.userMessage,
@@ -87,7 +87,7 @@ final class ActionExecutionError extends ShowRunnerError {
   }) : super(code: 'action.execution');
 }
 
-final class TriggerSubscriptionError extends ShowRunnerError {
+final class TriggerSubscriptionError extends AppError {
   const TriggerSubscriptionError({
     required super.technicalMessage,
     required super.userMessage,
@@ -99,7 +99,7 @@ final class TriggerSubscriptionError extends ShowRunnerError {
   }) : super(code: 'trigger.subscription');
 }
 
-final class ResourceNotFoundError extends ShowRunnerError {
+final class ResourceNotFoundError extends AppError {
   const ResourceNotFoundError({
     required super.technicalMessage,
     required super.userMessage,
@@ -111,7 +111,7 @@ final class ResourceNotFoundError extends ShowRunnerError {
   }) : super(code: 'resource.not_found');
 }
 
-final class ValidationError extends ShowRunnerError {
+final class ValidationError extends AppError {
   const ValidationError({
     required super.technicalMessage,
     required super.userMessage,
@@ -123,7 +123,7 @@ final class ValidationError extends ShowRunnerError {
   }) : super(code: 'validation');
 }
 
-final class PersistenceError extends ShowRunnerError {
+final class PersistenceError extends AppError {
   const PersistenceError({
     required super.technicalMessage,
     required super.userMessage,

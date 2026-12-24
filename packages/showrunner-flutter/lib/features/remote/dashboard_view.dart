@@ -17,7 +17,7 @@ class RemoteDashboardView extends StatelessWidget {
   });
 
   final RemoteSatelliteConnection connection;
-  final ShowRunnerDataService dataService;
+  final DataService dataService;
   final VoidCallback onDisconnect;
 
   @override
@@ -101,7 +101,7 @@ class _RemoteDashboardContent extends StatefulWidget {
   });
 
   final RemoteSatelliteConnection connection;
-  final ShowRunnerDataService dataService;
+  final DataService dataService;
   final VoidCallback onDisconnect;
   final RemoteDashboardConfig dashboard;
 
@@ -642,7 +642,7 @@ class _RemoteSlotsPanel extends StatelessWidget {
   });
 
   final RemoteSatelliteConnection connection;
-  final ShowRunnerDataService dataService;
+  final DataService dataService;
 
   @override
   Widget build(BuildContext context) => Card(
@@ -683,7 +683,7 @@ class _RemoteSlotEditor extends StatefulWidget {
   });
 
   final RemoteSatelliteConnection connection;
-  final ShowRunnerDataService dataService;
+  final DataService dataService;
   final RemoteResourceSlot slot;
 
   @override

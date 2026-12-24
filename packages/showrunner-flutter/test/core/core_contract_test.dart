@@ -87,7 +87,7 @@ void main() {
   test('loads and saves plugin YAML settings with a health snapshot', () async {
     final directory = await Directory.systemTemp.createTemp('showrunner-data-');
     addTearDown(() => directory.delete(recursive: true));
-    final service = ShowRunnerDataService(directory);
+    final service = DataService(directory);
 
     await service.savePluginSettings('sample', {
       'enabled': true,
@@ -127,7 +127,7 @@ void main() {
       'showrunner-resources-',
     );
     addTearDown(() => directory.delete(recursive: true));
-    final service = ShowRunnerDataService(directory);
+    final service = DataService(directory);
 
     await service.storage
         .automation('welcome.yaml')
@@ -207,7 +207,7 @@ void main() {
     final directory = await Directory.systemTemp.createTemp(
       'showrunner-catalog-',
     );
-    final service = ShowRunnerDataService(directory);
+    final service = DataService(directory);
     await Directory('${directory.path}/profiles').create(recursive: true);
     await File(
       '${directory.path}/profiles/zeta.yaml',
@@ -251,7 +251,7 @@ void main() {
       final file = File('${directory.path}/profile.yaml');
       await file.writeAsString(
         encodeYaml(
-          ShowRunnerProfile(
+          Profile(
             name: 'Main',
             activationMode: 'toggle',
             triggers: [],
@@ -316,7 +316,7 @@ void main() {
   });
 
   test('captures structured logs and notifies listeners', () async {
-    final logger = ShowRunnerLogger.instance;
+    final logger = StructuredLogger.instance;
     logger.clear();
     final logs = <LogEntry>[];
     final subscription = logger.stream.listen(logs.add);

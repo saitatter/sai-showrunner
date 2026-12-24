@@ -54,7 +54,7 @@ import 'plugin_host_context.dart';
 import 'plugin_registry.dart';
 
 Future<DartPluginRegistry> createConfiguredPluginRegistry(
-  ShowRunnerDataService dataService, {
+  DataService dataService, {
   DartPluginEventHub? eventHub,
   Future<ChatCommandManager>? chatCommands,
   TtsSpeechService? ttsService,
@@ -234,7 +234,7 @@ Future<DartPluginRegistry> createConfiguredPluginRegistry(
     try {
       await registry.close();
     } catch (cleanupError, cleanupStack) {
-      ShowRunnerLogger.instance.error(
+      StructuredLogger.instance.error(
         'lifecycle',
         'Registry construction/startup cleanup failed',
         error: cleanupError,

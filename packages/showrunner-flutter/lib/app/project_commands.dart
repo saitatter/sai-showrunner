@@ -1,6 +1,6 @@
 part of 'page.dart';
 
-extension _ShowrunnerProjectCommands on _ShowRunnerPageState {
+extension _ProjectCommands on _AppPageState {
   Future<void> _openAutomation(
     AutomationDocument automation,
     String fileName,
@@ -14,10 +14,10 @@ extension _ShowrunnerProjectCommands on _ShowRunnerPageState {
       _workspaceDocuments.open(WorkspaceIds.graph);
       _workspaceDocuments.select(WorkspaceIds.graph);
     });
-    showShowRunnerFeedback(
+    showAppFeedback(
       context,
       'Loaded $fileName into the graph editor',
-      severity: ShowRunnerFeedbackSeverity.info,
+      severity: FeedbackSeverity.info,
     );
   }
 
@@ -80,15 +80,15 @@ extension _ShowrunnerProjectCommands on _ShowRunnerPageState {
       _workspaceDocuments.select(WorkspaceIds.graph);
       _projectCatalogRevision++;
     });
-    showShowRunnerFeedback(
+    showAppFeedback(
       context,
       'Created ${selection.name}',
-      severity: ShowRunnerFeedbackSeverity.success,
+      severity: FeedbackSeverity.success,
     );
   }
 
   Future<void> _createProfile() async {
-    final name = await showShowRunnerNameDialog(
+    final name = await showNameDialog(
       context,
       title: 'New profile',
       initialName: 'New Profile',
@@ -98,7 +98,7 @@ extension _ShowrunnerProjectCommands on _ShowRunnerPageState {
     final timestamp = DateTime.now().millisecondsSinceEpoch;
     final fileName = 'profile_$timestamp.yaml';
     final emptyAutomation = AutomationDocument.empty();
-    final profile = ShowRunnerProfile(
+    final profile = Profile(
       name: name,
       activationMode: 'toggle',
       triggers: [],
@@ -116,17 +116,17 @@ extension _ShowrunnerProjectCommands on _ShowRunnerPageState {
     if (!mounted) return;
     _onProjectCatalogChanged();
     _openDestination(WorkspaceIds.profiles);
-    showShowRunnerFeedback(
+    showAppFeedback(
       context,
       'Created $name',
-      severity: ShowRunnerFeedbackSeverity.success,
+      severity: FeedbackSeverity.success,
     );
   }
 
   Future<void> _createResource(String resourceType) async {
     final definition = createDefaultResourceEditorRegistry().find(resourceType);
     if (definition == null) return;
-    final name = await showShowRunnerNameDialog(
+    final name = await showNameDialog(
       context,
       title: 'New ${definition.displayName}',
       initialName: definition.displayName,
@@ -143,10 +143,10 @@ extension _ShowrunnerProjectCommands on _ShowRunnerPageState {
     if (!mounted) return;
     _onProjectCatalogChanged();
     _openResource(resource, resourceType);
-    showShowRunnerFeedback(
+    showAppFeedback(
       context,
       'Created $name',
-      severity: ShowRunnerFeedbackSeverity.success,
+      severity: FeedbackSeverity.success,
     );
   }
 
@@ -169,7 +169,7 @@ extension _ShowrunnerProjectCommands on _ShowRunnerPageState {
     final profile = await repository.load();
     if (profile == null) return;
     await repository.save(
-      ShowRunnerProfile(
+      Profile(
         name: name,
         activationMode: profile.activationMode,
         triggers: profile.triggers,

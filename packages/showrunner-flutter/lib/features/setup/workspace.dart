@@ -24,7 +24,7 @@ class SetupWorkspace extends StatefulWidget {
     this.onCompleted,
   });
 
-  final ShowRunnerDataService dataService;
+  final DataService dataService;
   final ValueChanged<String> onOpenPlugin;
   final VoidCallback? onCompleted;
 

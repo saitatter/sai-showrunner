@@ -25,7 +25,7 @@ class AutomationGraphWorkspace extends StatefulWidget {
   });
   final AutomationEditorController editor;
   final Future<void> Function(AutomationDocument document)? onRun;
-  final ShowrunnerExecutionVisualAdapter? execution;
+  final ExecutionVisualAdapter? execution;
   final ResourceOptionsLoader? resourceOptionsLoader;
   final Future<void> Function(String nodeId)? onRunNode;
   @override

@@ -12,13 +12,13 @@ import '../../support/provider_http_fixture.dart';
 
 void main() {
   late Directory root;
-  late ShowRunnerDataService data;
+  late DataService data;
   late HttpServer server;
   late List<({String path, String? token})> calls;
   Future<void> Function()? onRefresh;
   setUp(() async {
     root = await Directory.systemTemp.createTemp('oauth-session-fixture-');
-    data = ShowRunnerDataService(
+    data = DataService(
       root,
       secretSettings: SecretSettingsStore(
         directory: Directory('${root.path}/secrets'),

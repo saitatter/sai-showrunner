@@ -22,7 +22,7 @@ class VariablesWorkspace extends StatefulWidget {
     this.variableRuntime,
     this.initialSection = VariablesWorkspaceSection.variables,
   });
-  final ShowRunnerDataService dataService;
+  final DataService dataService;
   final ViewerDataRepository? viewerDataRepository;
   final DartPluginEventHub? eventHub;
   final DartVariableRuntime? variableRuntime;
@@ -51,7 +51,7 @@ class _VariablesWorkspaceState extends State<VariablesWorkspace> {
     if (_ownsRepository && repository is SqliteViewerDataRepository) {
       unawaited(
         repository.close().catchError((Object _) {
-          ShowRunnerLogger.instance.warning(
+          StructuredLogger.instance.warning(
             'persistence',
             'Viewer database close failed.',
           );

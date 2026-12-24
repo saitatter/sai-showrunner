@@ -9,7 +9,7 @@ void main() {
   test('does not report stopped workers as running', () async {
     final hub = DartPluginEventHub();
     final providerEvents = ProviderEventRuntime(
-      dataService: ShowRunnerDataService(
+      dataService: DataService(
         Directory('${Directory.systemTemp.path}/provider-worker-status-data'),
       ),
       eventHub: hub,
@@ -36,7 +36,7 @@ void main() {
   test('keeps the trigger set for all active profiles', () async {
     final hub = DartPluginEventHub();
     final providerEvents = ProviderEventRuntime(
-      dataService: ShowRunnerDataService(
+      dataService: DataService(
         Directory('${Directory.systemTemp.path}/provider-profile-data'),
       ),
       eventHub: hub,

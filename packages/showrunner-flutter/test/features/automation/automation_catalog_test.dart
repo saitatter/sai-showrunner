@@ -21,7 +21,7 @@ void main() {
         MaterialApp(
           home: Scaffold(
             body: AutomationCatalogWorkspace(
-              dataService: ShowRunnerDataService(Directory.current),
+              dataService: DataService(Directory.current),
               entriesLoader: () async => [
                 AutomationCatalogEntry(
                   fileName: 'stale.yaml',

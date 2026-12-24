@@ -8,7 +8,7 @@ import '../runtime/provider_operation_policy.dart';
 import 'account_runtime.dart';
 
 PluginOAuthSession createTwitchOAuthSession(
-  ShowRunnerDataService data,
+  DataService data,
   ProviderOperationScope scope,
 ) => PluginOAuthSession(
   pluginId: 'twitch',

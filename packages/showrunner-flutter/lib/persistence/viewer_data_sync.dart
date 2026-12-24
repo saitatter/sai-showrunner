@@ -109,7 +109,7 @@ final class ViewerDataSynchronizer {
     try {
       await syncEvent(eventId, event);
     } catch (error, stack) {
-      ShowRunnerLogger.instance.error(
+      StructuredLogger.instance.error(
         'viewer-data',
         'Provider identity synchronization failed',
         error: error,

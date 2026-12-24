@@ -25,7 +25,7 @@ void main() {
         events,
       ) = (await tester.runAsync(() async {
         final root = await Directory.systemTemp.createTemp('chat-delivery-ui-');
-        final data = ShowRunnerDataService(root);
+        final data = DataService(root);
         final hub = DartPluginEventHub();
         final registry = DartPluginRegistry();
         for (final platform in ['twitch', 'youtube']) {

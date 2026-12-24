@@ -7,7 +7,7 @@ import 'manifest.dart';
 
 Future<void> registerConfiguredWyze(
   DartPluginRegistry registry, {
-  required ShowRunnerDataService dataService,
+  required DataService dataService,
 }) async {
   final wyzeSettings = await loadWyzeAccountSettings(dataService);
   final wyzeTransport = WyzeHttpTransport(

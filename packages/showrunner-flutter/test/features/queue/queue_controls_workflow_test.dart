@@ -42,7 +42,7 @@ void main() {
         MaterialApp(
           home: Scaffold(
             body: QueueWorkspace(
-              dataService: ShowRunnerDataService(root),
+              dataService: DataService(root),
               queue: defaultQueue,
               queueManager: manager,
             ),

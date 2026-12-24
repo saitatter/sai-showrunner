@@ -1,6 +1,6 @@
 part of '../page.dart';
 
-extension _ShowRunnerPageWindow on _ShowRunnerPageState {
+extension _PageWindow on _AppPageState {
   Future<void> _showWindow() async {
     final tray = _tray;
     if (tray != null) {
@@ -18,7 +18,7 @@ extension _ShowRunnerPageWindow on _ShowRunnerPageState {
       await tray.hideWindow();
       return true;
     } catch (error, stackTrace) {
-      ShowRunnerLogger.instance.error(
+      StructuredLogger.instance.error(
         'tray',
         'ShowRunner could not hide to tray',
         error: error,
@@ -66,17 +66,17 @@ extension _ShowRunnerPageWindow on _ShowRunnerPageState {
         forceClose: forceClose || _tray == null,
       );
     } catch (error, stack) {
-      ShowRunnerLogger.instance.error(
+      StructuredLogger.instance.error(
         'lifecycle',
         'Window close failed',
         error: error,
         stackTrace: stack,
       );
       if (mounted) {
-        showShowRunnerFeedback(
+        showAppFeedback(
           context,
           'Unable to close ShowRunner: $error',
-          severity: ShowRunnerFeedbackSeverity.error,
+          severity: FeedbackSeverity.error,
         );
       }
       return false;

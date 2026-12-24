@@ -22,7 +22,7 @@ class IntegrationSection extends StatefulWidget {
   final String? selectedPluginId;
   final String? selectedResourceType;
   final String? selectedResourceId;
-  final Future<ShowRunnerProjectCatalog>? catalogFuture;
+  final Future<ProjectCatalog>? catalogFuture;
   final ValueChanged<String> onSelected;
   final Future<void> Function(String pluginId, bool enabled) onToggle;
   final ValueChanged<String> onResourceTypeSelected;
@@ -322,7 +322,7 @@ class _IntegrationShortcutGroupView extends StatelessWidget {
   final _IntegrationShortcutGroup group;
   final bool expanded;
   final bool compact;
-  final Future<ShowRunnerProjectCatalog>? catalogFuture;
+  final Future<ProjectCatalog>? catalogFuture;
   final String? selectedResourceType;
   final String? selectedResourceId;
   final VoidCallback onToggle;

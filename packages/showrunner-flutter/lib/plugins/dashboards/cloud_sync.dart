@@ -14,7 +14,7 @@ import '../twitch/account_runtime.dart';
 final class DashboardCloudSyncService {
   const DashboardCloudSyncService({required this.dataService});
 
-  final ShowRunnerDataService dataService;
+  final DataService dataService;
 
   Future<ResourceData> synchronize(ResourceData resource) async {
     final config = resource.config;

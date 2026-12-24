@@ -334,12 +334,12 @@ void main() {
   );
 }
 
-ShowRunnerProfile profileFixture({
+Profile profileFixture({
   AutomationDocument? activation,
   AutomationDocument? deactivation,
   List<AutomationDocument> events = const [],
   RuntimeMap condition = const {},
-}) => ShowRunnerProfile(
+}) => Profile(
   name: 'Test',
   activationMode: condition.isEmpty ? 'always' : 'conditional',
   triggers: [

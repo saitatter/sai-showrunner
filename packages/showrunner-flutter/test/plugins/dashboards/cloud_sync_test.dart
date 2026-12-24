@@ -30,7 +30,7 @@ void main() {
     });
     addTearDown(subscription.cancel);
 
-    final dataService = ShowRunnerDataService(root);
+    final dataService = DataService(root);
     await dataService.savePluginSettings('twitch', {
       'accessToken': 'twitch-token',
     });
@@ -69,7 +69,7 @@ void main() {
     });
     addTearDown(subscription.cancel);
 
-    final dataService = ShowRunnerDataService(root);
+    final dataService = DataService(root);
     await dataService.savePluginSettings('twitch', {
       'accessToken': 'twitch-token',
     });

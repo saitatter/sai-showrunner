@@ -19,7 +19,7 @@ void main() {
     final registry = DartPluginRegistry();
     final outputs = await registerConfiguredSound(
       registry,
-      dataService: ShowRunnerDataService(root),
+      dataService: DataService(root),
       ttsService: null,
       soundOutputs: null,
     );

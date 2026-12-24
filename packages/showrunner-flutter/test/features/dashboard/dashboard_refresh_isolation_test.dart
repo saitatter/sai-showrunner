@@ -21,7 +21,7 @@ void main() {
       final root = (await tester.runAsync(
         () => Directory.systemTemp.createTemp('dashboard-view-'),
       ))!;
-      final data = ShowRunnerDataService(root), hub = DartPluginEventHub();
+      final data = DataService(root), hub = DartPluginEventHub();
       final events = ProviderEventRuntime(dataService: data, eventHub: hub);
       final registry = DartPluginRegistry()
         ..register(

@@ -27,7 +27,7 @@ class TwitchWorkspace extends StatefulWidget {
 
   final ProviderEventRuntime providerEvents;
   final Future<DartPluginRegistry> registryFuture;
-  final ShowRunnerDataService dataService;
+  final DataService dataService;
 
   @override
   State<TwitchWorkspace> createState() => _TwitchWorkspaceState();

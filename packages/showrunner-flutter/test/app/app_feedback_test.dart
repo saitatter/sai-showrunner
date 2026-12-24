@@ -11,17 +11,17 @@ void main() {
 
     await tester.pumpWidget(
       MaterialApp(
-        builder: showRunnerAppFrame,
+        builder: appFrame,
         home: Scaffold(
           body: Builder(
             builder: (context) => Column(
               children: [
                 SizedBox(key: contentKey, height: 120, width: 240),
                 ElevatedButton(
-                  onPressed: () => showShowRunnerFeedback(
+                  onPressed: () => showAppFeedback(
                     context,
                     'Created Overlay',
-                    severity: ShowRunnerFeedbackSeverity.success,
+                    severity: FeedbackSeverity.success,
                   ),
                   child: const Text('Create'),
                 ),
@@ -55,14 +55,14 @@ void main() {
   ) async {
     await tester.pumpWidget(
       MaterialApp(
-        builder: showRunnerAppFrame,
+        builder: appFrame,
         home: Builder(
           builder: (context) => Scaffold(
             body: TextButton(
-              onPressed: () => showShowRunnerFeedback(
+              onPressed: () => showAppFeedback(
                 context,
                 'Saved project',
-                severity: ShowRunnerFeedbackSeverity.success,
+                severity: FeedbackSeverity.success,
               ),
               child: const Text('Save'),
             ),

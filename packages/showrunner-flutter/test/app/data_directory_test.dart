@@ -7,7 +7,7 @@ import 'package:showrunner_flutter/app/data_directory.dart';
 void main() {
   test('uses macOS Application Support and Linux XDG locations', () {
     expect(
-      showRunnerUserDirectory(
+      appUserDirectory(
         environment: {'HOME': '/home/test'},
         release: true,
         platform: TargetPlatform.macOS,
@@ -15,7 +15,7 @@ void main() {
       '/home/test/Library/Application Support/ShowRunner/user',
     );
     expect(
-      showRunnerUserDirectory(
+      appUserDirectory(
         environment: {'HOME': '/home/test'},
         release: true,
         platform: TargetPlatform.linux,
@@ -23,7 +23,7 @@ void main() {
       '/home/test/.local/share/ShowRunner/user',
     );
     expect(
-      showRunnerUserDirectory(
+      appUserDirectory(
         environment: {'HOME': '/home/test', 'XDG_DATA_HOME': '/data'},
         release: true,
         platform: TargetPlatform.linux,
@@ -31,7 +31,7 @@ void main() {
       '/data/ShowRunner/user',
     );
     expect(
-      showRunnerUserDirectory(
+      appUserDirectory(
         environment: {'HOME': '/home/test', 'XDG_DATA_HOME': 'relative'},
         release: true,
         platform: TargetPlatform.linux,
@@ -40,7 +40,7 @@ void main() {
     );
   });
   test('honors the explicit data directory override', () {
-    final directory = showRunnerUserDirectory(
+    final directory = appUserDirectory(
       environment: {'SHOWRUNNER_USER_DIR': r'C:\smoke-user'},
       release: true,
     );
@@ -49,16 +49,13 @@ void main() {
   });
 
   test('keeps the repository-relative data directory in debug', () {
-    final directory = showRunnerUserDirectory(
-      environment: const {},
-      release: false,
-    );
+    final directory = appUserDirectory(environment: const {}, release: false);
 
     expect(directory.path, '../../user');
   });
 
   test('uses the executable directory for portable release mode', () {
-    final directory = showRunnerUserDirectory(
+    final directory = appUserDirectory(
       environment: {'PORTABLE_EXECUTABLE_DIR': r'C:\ShowRunner'},
       release: true,
       portable: true,
@@ -71,7 +68,7 @@ void main() {
   });
 
   test('uses the Windows app data directory for packaged release mode', () {
-    final directory = showRunnerUserDirectory(
+    final directory = appUserDirectory(
       environment: {'APPDATA': r'C:\Users\saita\AppData\Roaming'},
       release: true,
     );

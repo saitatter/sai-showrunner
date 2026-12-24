@@ -115,7 +115,7 @@ final class SecretSettingsStore {
   /// Prepared bytes can participate in a resource/settings redo transaction.
   /// They are ciphertext only; the journal never receives decoded values.
   Future<List<int>> sealValues(JsonMap values, {required String owner}) async {
-    ShowRunnerLogger.instance.registerSecrets(values);
+    StructuredLogger.instance.registerSecrets(values);
     try {
       final plaintext = utf8.encode(encodeYaml(values));
       return List.unmodifiable(
@@ -153,7 +153,7 @@ final class SecretSettingsStore {
         throw const FormatException('Secrets must contain a map.');
       }
       final values = decodeYamlValue(parsed) as JsonMap;
-      ShowRunnerLogger.instance.registerSecrets(values);
+      StructuredLogger.instance.registerSecrets(values);
       return values;
     } catch (_) {
       throw SecretStorageException(

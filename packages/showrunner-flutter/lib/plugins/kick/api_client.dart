@@ -24,7 +24,7 @@ abstract interface class KickEventApi {
 final class KickApiClient implements KickEventApi {
   KickApiClient({required this.dataService});
 
-  final ShowRunnerDataService dataService;
+  final DataService dataService;
   final scope = ProviderOperationScope();
   RuntimeMap? _grant;
   OAuthTokenManager? _manager;

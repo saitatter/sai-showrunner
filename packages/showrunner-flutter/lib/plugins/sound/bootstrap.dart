@@ -10,7 +10,7 @@ import 'windows_audio.dart';
 
 Future<SoundOutputRegistry> registerConfiguredSound(
   DartPluginRegistry registry, {
-  required ShowRunnerDataService dataService,
+  required DataService dataService,
   required TtsSpeechService? ttsService,
   required SoundOutputRegistry? soundOutputs,
 }) async {

@@ -10,8 +10,8 @@ import '../persistence/filesystem/atomic_file.dart';
 import '../schema/json.dart';
 import 'foundations.dart';
 
-final class ShowRunnerWindowState {
-  const ShowRunnerWindowState({
+final class WindowState {
+  const WindowState({
     required this.size,
     required this.position,
     required this.maximized,
@@ -21,7 +21,7 @@ final class ShowRunnerWindowState {
   final Offset position;
   final bool maximized;
 
-  factory ShowRunnerWindowState.fromJson(Object? value) {
+  factory WindowState.fromJson(Object? value) {
     if (value is! Map) {
       throw const FormatException('Window state must be an object.');
     }
@@ -34,13 +34,13 @@ final class ShowRunnerWindowState {
         height == null ||
         x == null ||
         y == null ||
-        width < showRunnerMinimumWindowSize.width ||
-        height < showRunnerMinimumWindowSize.height ||
+        width < minimumWindowSize.width ||
+        height < minimumWindowSize.height ||
         width > 10000 ||
         height > 10000) {
       throw const FormatException('Window state contains invalid bounds.');
     }
-    return ShowRunnerWindowState(
+    return WindowState(
       size: Size(width, height),
       position: Offset(x, y),
       maximized: json['maximized'] == true,
@@ -56,21 +56,19 @@ final class ShowRunnerWindowState {
   };
 }
 
-Future<ShowRunnerWindowState?> loadShowRunnerWindowState(File file) async {
+Future<WindowState?> loadWindowState(File file) async {
   if (!await file.exists()) return null;
   try {
-    return ShowRunnerWindowState.fromJson(
-      jsonDecode(await file.readAsString()),
-    );
+    return WindowState.fromJson(jsonDecode(await file.readAsString()));
   } on Object {
     return null;
   }
 }
 
-Future<void> saveShowRunnerWindowState(File file) async {
+Future<void> saveWindowState(File file) async {
   if (!(Platform.isWindows || Platform.isMacOS || Platform.isLinux)) return;
   try {
-    final state = ShowRunnerWindowState(
+    final state = WindowState(
       size: await windowManager.getSize(),
       position: await windowManager.getPosition(),
       maximized: await windowManager.isMaximized(),
@@ -81,16 +79,14 @@ Future<void> saveShowRunnerWindowState(File file) async {
   }
 }
 
-Future<void> configureShowRunnerWindow({File? stateFile}) async {
+Future<void> configureAppWindow({File? stateFile}) async {
   if (!(Platform.isWindows || Platform.isMacOS || Platform.isLinux)) return;
 
   await windowManager.ensureInitialized();
-  final saved = stateFile == null
-      ? null
-      : await loadShowRunnerWindowState(stateFile);
+  final saved = stateFile == null ? null : await loadWindowState(stateFile);
   final options = WindowOptions(
-    size: showRunnerWindowSize,
-    minimumSize: showRunnerMinimumWindowSize,
+    size: defaultWindowSize,
+    minimumSize: minimumWindowSize,
     center: false,
     title: 'ShowRunner',
     titleBarStyle: Platform.isWindows
@@ -113,7 +109,7 @@ Future<void> configureShowRunnerWindow({File? stateFile}) async {
 }
 
 /// Called only after document confirmation and owned runtime shutdown.
-Future<void> closeShowRunnerWindow({
+Future<void> closeAppWindow({
   Future<AppExitResponse> Function(AppExitType)? requestExit,
 }) async {
   if (defaultTargetPlatform == TargetPlatform.linux) {

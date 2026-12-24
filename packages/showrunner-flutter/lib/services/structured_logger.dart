@@ -27,7 +27,7 @@ class LogEntry {
   final String message;
   final Map<String, dynamic>? details;
   final Object? error;
-  final ShowRunnerError? typedError;
+  final AppError? typedError;
 
   Map<String, dynamic> toJson() => <String, dynamic>{
     'timestamp': timestamp.toIso8601String(),
@@ -43,10 +43,10 @@ class LogEntry {
   };
 }
 
-class ShowRunnerLogger {
-  ShowRunnerLogger._();
+class StructuredLogger {
+  StructuredLogger._();
 
-  static final ShowRunnerLogger instance = ShowRunnerLogger._();
+  static final StructuredLogger instance = StructuredLogger._();
 
   final List<LogEntry> _logs = <LogEntry>[];
   final _controller = StreamController<LogEntry>.broadcast();
@@ -155,7 +155,7 @@ class ShowRunnerLogger {
     String message, {
     Map<String, dynamic>? details,
     Object? error,
-    ShowRunnerError? typedError,
+    AppError? typedError,
     StackTrace? stackTrace,
   }) {
     final entry = LogEntry(

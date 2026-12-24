@@ -23,7 +23,7 @@ final class ResourceBackedPluginWorkspace extends StatelessWidget {
   final PluginId pluginId;
   final ResourceTypeId? resourceType;
   final Set<ResourceTypeId>? resourceTypes;
-  final ShowRunnerDataService dataService;
+  final DataService dataService;
   final Future<DartPluginRegistry> registryFuture;
   final ProviderEventRuntime providerEvents;
 

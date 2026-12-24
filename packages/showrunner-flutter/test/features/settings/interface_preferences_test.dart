@@ -13,7 +13,7 @@ void main() {
         'preferences-lifetime-',
       );
       final preferences = FlutterInterfacePreferences(
-        dataService: ShowRunnerDataService(directory),
+        dataService: DataService(directory),
       );
       var notices = 0;
       preferences.addListener(() => notices++);
@@ -32,7 +32,7 @@ void main() {
         'showrunner-interface-preferences-',
       );
       addTearDown(() => directory.delete(recursive: true));
-      final dataService = ShowRunnerDataService(directory);
+      final dataService = DataService(directory);
       await dataService.savePluginSettings('showrunner-flutter', {
         'disabledPlugins': ['obs'],
         'hideDisabledIntegrations': true,
@@ -68,7 +68,7 @@ void main() {
         'showrunner-interface-reset-',
       );
       addTearDown(() => directory.delete(recursive: true));
-      final dataService = ShowRunnerDataService(directory);
+      final dataService = DataService(directory);
       await dataService.savePluginSettings('showrunner-flutter', {
         'disabledPlugins': ['twitch'],
         'compactProjectSidebar': true,
@@ -104,7 +104,7 @@ void main() {
         'showrunner-enable-all-',
       );
       addTearDown(() => directory.delete(recursive: true));
-      final dataService = ShowRunnerDataService(directory);
+      final dataService = DataService(directory);
       await dataService.savePluginSettings('showrunner-flutter', {
         'disabledPlugins': ['sample'],
         'showPluginSwitches': false,

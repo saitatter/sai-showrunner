@@ -17,7 +17,7 @@ void main() {
     () async {
       final root = await Directory.systemTemp.createTemp('showrunner-ui-host-');
       addTearDown(() => root.delete(recursive: true));
-      final dataService = ShowRunnerDataService(root);
+      final dataService = DataService(root);
       final registry = DartPluginRegistry()
         ..registerModule(
           ManifestDartPluginModule(

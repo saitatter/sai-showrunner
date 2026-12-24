@@ -16,7 +16,7 @@ class YouTubeWorkspace extends StatefulWidget {
     required this.registryFuture,
   });
 
-  final ShowRunnerDataService dataService;
+  final DataService dataService;
   final ProviderEventRuntime providerEvents;
   final Future<DartPluginRegistry> registryFuture;
 

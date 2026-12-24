@@ -18,7 +18,7 @@ void main() {
   testWidgets('renders the deterministic empty application surface', (
     tester,
   ) async {
-    final directory = await createShowRunnerFixtureDirectory();
+    final directory = await createFixtureDirectory();
     addTearDown(() => directory.delete(recursive: true));
     final view = tester.view;
     view.physicalSize = const ui.Size(1440, 900);
@@ -28,8 +28,8 @@ void main() {
     await tester.pumpWidget(
       RepaintBoundary(
         key: const ValueKey('showrunner-visual-surface'),
-        child: buildShowRunnerTestApp(
-          dataService: ShowRunnerDataService(directory),
+        child: buildTestApp(
+          dataService: DataService(directory),
           showGraphEditor: false,
         ),
       ),
@@ -49,7 +49,7 @@ void main() {
   });
 
   testWidgets('renders the deterministic loaded graph surface', (tester) async {
-    final directory = await createShowRunnerFixtureDirectory();
+    final directory = await createFixtureDirectory();
     addTearDown(() => directory.delete(recursive: true));
     await AutomationRepository(
       File('${directory.path}/automations/visual-automation.yaml'),
@@ -76,9 +76,7 @@ void main() {
     await tester.pumpWidget(
       RepaintBoundary(
         key: const ValueKey('showrunner-visual-graph'),
-        child: buildShowRunnerTestApp(
-          dataService: ShowRunnerDataService(directory),
-        ),
+        child: buildTestApp(dataService: DataService(directory)),
       ),
     );
     await tester.pump(const Duration(milliseconds: 250));

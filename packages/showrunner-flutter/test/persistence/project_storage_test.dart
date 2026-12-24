@@ -35,7 +35,7 @@ void main() {
       final marker = File('${outside.path}/scene.json');
       const source = '{"id":"scene","config":{"name":"Outside"}}';
       await marker.writeAsString(source);
-      final repository = ShowRunnerDataService(
+      final repository = DataService(
         Directory('${root.path}/app'),
       ).storage.resource(const ResourceTypeId('Overlay'));
       await expectLater(repository.load('scene'), throwsArgumentError);
@@ -59,7 +59,7 @@ void main() {
         final outside = await redirect(segment);
         final marker = File('${outside.path}/obs.yaml');
         await marker.writeAsString('outside-marker');
-        final service = ShowRunnerDataService(Directory('${root.path}/app'));
+        final service = DataService(Directory('${root.path}/app'));
         await expectLater(
           service.loadPluginSettings('obs'),
           throwsArgumentError,
@@ -81,9 +81,7 @@ void main() {
       await File(
         '${outside.path}/profile.yaml',
       ).writeAsString('outside-marker');
-      final storage = ShowRunnerDataService(
-        Directory('${root.path}/app'),
-      ).storage;
+      final storage = DataService(Directory('${root.path}/app')).storage;
       await expectLater(
         storage.profile('profile.yaml').load(),
         throwsArgumentError,
@@ -101,12 +99,12 @@ void main() {
   test(
     'one unreadable resource scope does not discard the healthy catalog',
     () async {
-      final storage = ShowRunnerDataService(root).storage;
+      final storage = DataService(root).storage;
       await storage
           .automation('healthy.yaml')
           .save(AutomationDocument.empty().withMetadata({'name': 'Healthy'}));
       await File('${root.path}/overlays').writeAsString('directory-collision');
-      final catalog = await ShowRunnerProjectCatalogService(root).load();
+      final catalog = await ProjectCatalogService(root).load();
       expect(
         catalog.automations.single.automation!.metadata['name'],
         'Healthy',

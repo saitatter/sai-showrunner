@@ -5,7 +5,7 @@ import 'manifest.dart';
 
 void registerConfiguredIot(
   DartPluginRegistry registry, {
-  required ShowRunnerDataService dataService,
+  required DataService dataService,
 }) {
   registry.register(
     createIotPlugin(

@@ -12,7 +12,7 @@ void main() {
   late DartPluginRegistry registry;
   late DartProfileRuntime runtime;
   late Future<Object?> Function(RuntimeMap, EvaluationContext) action;
-  late ShowRunnerProfile profile;
+  late Profile profile;
   setUp(() {
     events = StreamController<RuntimeMap>.broadcast();
     action = (_, _) async => null;
@@ -208,16 +208,14 @@ void main() {
   );
 }
 
-ShowRunnerProfile _profile(
-  AutomationDocument event, {
-  AutomationDocument? activation,
-}) => ShowRunnerProfile(
-  name: 'Lifecycle',
-  activationMode: 'manual',
-  activationCondition: const {},
-  triggers: [
-    {'id': 'event', 'automation': event.toJson()},
-  ],
-  activationAutomation: activation ?? AutomationDocument.empty(),
-  deactivationAutomation: AutomationDocument.empty(),
-);
+Profile _profile(AutomationDocument event, {AutomationDocument? activation}) =>
+    Profile(
+      name: 'Lifecycle',
+      activationMode: 'manual',
+      activationCondition: const {},
+      triggers: [
+        {'id': 'event', 'automation': event.toJson()},
+      ],
+      activationAutomation: activation ?? AutomationDocument.empty(),
+      deactivationAutomation: AutomationDocument.empty(),
+    );

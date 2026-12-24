@@ -11,12 +11,12 @@ import 'package:showrunner_flutter/services/plugin_event_hub.dart';
 import 'package:showrunner_flutter/services/data_service.dart';
 
 void main() {
-  late ShowRunnerDataService data;
+  late DataService data;
   late DartPluginEventHub hub;
   setUp(() async {
     final root = await Directory.systemTemp.createTemp('provider-runtime-');
     addTearDown(() => root.delete(recursive: true));
-    data = ShowRunnerDataService(
+    data = DataService(
       root,
       secretSettings: SecretSettingsStore(
         directory: Directory('${root.path}/secrets'),

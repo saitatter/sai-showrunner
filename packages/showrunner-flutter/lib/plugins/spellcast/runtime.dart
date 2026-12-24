@@ -65,7 +65,7 @@ final class SpellcastRemoteSpell {
 final class SpellcastService {
   SpellcastService({required this.dataService, this.request});
 
-  final ShowRunnerDataService dataService;
+  final DataService dataService;
   final SpellcastRequest? request;
 
   Future<List<SpellcastRemoteSpell>> listSpells() async {

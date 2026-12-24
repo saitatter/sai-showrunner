@@ -11,7 +11,7 @@ void main() {
       'showrunner-remote-',
     );
     addTearDown(() => directory.delete(recursive: true));
-    final dataService = ShowRunnerDataService(directory);
+    final dataService = DataService(directory);
     await dataService.savePluginSettings('twitch', {
       'accessToken': 'twitch-token',
     });
@@ -45,7 +45,7 @@ void main() {
     addTearDown(() => directory.delete(recursive: true));
 
     final service = RemoteDashboardService(
-      dataService: ShowRunnerDataService(directory),
+      dataService: DataService(directory),
       fetcher: (_) async => const [],
     );
 
@@ -79,7 +79,7 @@ void main() {
       });
       addTearDown(subscription.cancel);
 
-      final dataService = ShowRunnerDataService(directory);
+      final dataService = DataService(directory);
       await dataService.savePluginSettings('twitch', {
         'accessToken': 'twitch-token',
       });

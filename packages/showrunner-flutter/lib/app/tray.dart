@@ -9,8 +9,8 @@ import '../design_system/tokens/colors.dart';
 import 'workspace_registry.dart';
 
 /// Owns the Windows tray icon and keeps tray actions outside the page widget.
-final class ShowRunnerTrayController with TrayListener {
-  ShowRunnerTrayController({
+final class TrayController with TrayListener {
+  TrayController({
     required this.onShowRequested,
     required this.onExitRequested,
     this.onHideRequested,

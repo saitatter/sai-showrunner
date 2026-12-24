@@ -6,7 +6,7 @@ import 'manifest.dart';
 
 Future<void> registerConfiguredBluesky(
   DartPluginRegistry registry, {
-  required ShowRunnerDataService dataService,
+  required DataService dataService,
 }) async {
   final blueskySettings = await dataService.loadPluginSettings('bluesky');
   final blueskyIdentifier = blueskySettings['identifier']?.toString().trim();

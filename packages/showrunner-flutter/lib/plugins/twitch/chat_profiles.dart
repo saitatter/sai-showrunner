@@ -66,7 +66,7 @@ final class TwitchChatMetadata {
 /// payloads even when the authenticated user granted user:read:email.
 final class TwitchChatMetadataSource {
   TwitchChatMetadataSource({required this.dataService, this.request});
-  final ShowRunnerDataService dataService;
+  final DataService dataService;
   final TwitchRequest? request;
   final _scope = ProviderOperationScope();
 

@@ -9,7 +9,7 @@ import 'manifest.dart';
 
 void registerConfiguredShowRunner(
   DartPluginRegistry registry, {
-  required ShowRunnerDataService dataService,
+  required DataService dataService,
   required DartAutomationQueueManager? queueManager,
   required ShowRunnerAutomationRunner? runAutomation,
   required ShowRunnerProfileActivation? activateProfile,
@@ -51,7 +51,7 @@ void registerDefaultShowRunner(
 }
 
 Future<AutomationDocument?> _loadAutomationResource(
-  ShowRunnerDataService dataService,
+  DataService dataService,
   String automationId,
 ) async {
   final normalized = automationId.trim();

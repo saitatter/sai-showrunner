@@ -10,7 +10,7 @@ import 'actions.dart';
 
 Future<void> registerConfiguredYouTube(
   DartPluginRegistry registry, {
-  required ShowRunnerDataService dataService,
+  required DataService dataService,
   required DartPluginEventHub? eventHub,
 }) async {
   final scope = ProviderOperationScope();
@@ -52,7 +52,7 @@ Future<RuntimeMap> _unconfiguredYouTube(
 );
 
 YouTubeRequest createAuthenticatedYouTubeRequest(
-  ShowRunnerDataService data,
+  DataService data,
   ProviderOperationScope scope,
 ) {
   final session = PluginOAuthSession(

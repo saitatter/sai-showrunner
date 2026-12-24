@@ -22,7 +22,7 @@ final class DartPluginUiHostContext {
     this.onOpenWorkspace,
   });
 
-  final ShowRunnerDataService dataService;
+  final DataService dataService;
   final ProviderEventRuntime providerEvents;
   final Future<DartPluginRegistry> registryFuture;
   final AppCommandRegistry? commands;

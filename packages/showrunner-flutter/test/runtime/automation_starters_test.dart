@@ -45,11 +45,11 @@ void main() {
     addTearDown(queue.dispose);
     final registry = createDefaultPluginRegistry(queueManager: queue);
     addTearDown(registry.close);
-    final provider = ShowrunnerNodeDefinitionProvider(registry);
+    final provider = NodeDefinitionProvider(registry);
     addTearDown(provider.dispose);
     final resolver = GraphResolver(
       definitions: provider.definitions,
-      types: createShowrunnerGraphTypes(),
+      types: createGraphTypes(),
     );
     final issues = <String>[];
     for (final starter in starters) {

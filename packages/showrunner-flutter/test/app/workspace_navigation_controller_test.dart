@@ -29,7 +29,7 @@ void main() {
 
   test('early navigation applies after restoration in request order', () async {
     final root = await Directory.systemTemp.createTemp('navigation-order-');
-    final data = ShowRunnerDataService(root);
+    final data = DataService(root);
     await data.savePluginSettings('showrunner-flutter', {
       'openWorkspaceTabs': ['workspace.home', 'workspace.graph'],
       'selectedWorkspace': 'workspace.graph',
@@ -67,7 +67,7 @@ void main() {
     'coalesced navigation writes retain other settings owners and drain on close',
     () async {
       final root = await Directory.systemTemp.createTemp('navigation-writes-');
-      final data = ShowRunnerDataService(root);
+      final data = DataService(root);
       final controller = WorkspaceNavigationController(
         dataService: data,
         automationSettings: () => {
@@ -103,7 +103,7 @@ void main() {
 
   test('a failed write does not poison later navigation writes', () async {
     final root = await Directory.systemTemp.createTemp('navigation-retry-');
-    final data = ShowRunnerDataService(root);
+    final data = DataService(root);
     final controller = WorkspaceNavigationController(
       dataService: data,
       automationSettings: () => {},

@@ -9,8 +9,8 @@ import 'dart:io';
 import '../persistence/secret_settings_store.dart';
 import '../schema/json.dart';
 
-final class ShowRunnerHealth {
-  const ShowRunnerHealth({
+final class DataServiceHealth {
+  const DataServiceHealth({
     required this.userDirectoryExists,
     required this.settingsDirectoryExists,
     required this.stateDirectoryExists,
@@ -26,8 +26,8 @@ final class ShowRunnerHealth {
       userDirectoryExists && settingsDirectoryExists && stateDirectoryExists;
 }
 
-final class ShowRunnerDataService {
-  const ShowRunnerDataService(this.userDirectory, {this.secretSettings});
+final class DataService {
+  const DataService(this.userDirectory, {this.secretSettings});
 
   final Directory userDirectory;
   final SecretSettingsStore? secretSettings;
@@ -43,7 +43,7 @@ final class ShowRunnerDataService {
       Directory('${userDirectory.path}/settings');
   Directory get stateDirectory => Directory('${userDirectory.path}/state');
 
-  Future<ShowRunnerHealth> health() async {
+  Future<DataServiceHealth> health() async {
     final settingsRoot = await PersistenceDirectory(userDirectory, [
       'settings',
     ]).resolve();
@@ -59,7 +59,7 @@ final class ShowRunnerDataService {
               )
               .length
         : 0;
-    return ShowRunnerHealth(
+    return DataServiceHealth(
       userDirectoryExists: await userDirectory.exists(),
       settingsDirectoryExists: settingsExists,
       stateDirectoryExists: await stateRoot.exists(),

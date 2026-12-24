@@ -24,7 +24,7 @@ void main() {
       MaterialApp(
         home: Scaffold(
           body: QueueWorkspace(
-            dataService: ShowRunnerDataService(directory),
+            dataService: DataService(directory),
             queue: queue,
           ),
         ),
@@ -61,7 +61,7 @@ void main() {
       MaterialApp(
         home: Scaffold(
           body: QueueWorkspace(
-            dataService: ShowRunnerDataService(directory),
+            dataService: DataService(directory),
             queue: queue,
           ),
         ),

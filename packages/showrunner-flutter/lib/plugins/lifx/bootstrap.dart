@@ -8,7 +8,7 @@ import 'manifest.dart';
 
 Future<void> registerConfiguredLifx(
   DartPluginRegistry registry, {
-  required ShowRunnerDataService dataService,
+  required DataService dataService,
 }) async {
   final scope = ProviderOperationScope();
   final lifxSettings = await dataService.loadPluginSettings('lifx');

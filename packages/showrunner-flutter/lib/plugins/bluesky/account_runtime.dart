@@ -14,7 +14,7 @@ typedef BlueskyAccountLogin =
 final class BlueskyAccountAuthService {
   BlueskyAccountAuthService({required this.dataService, this.login});
 
-  final ShowRunnerDataService dataService;
+  final DataService dataService;
   final BlueskyAccountLogin? login;
 
   Future<ResourceData> signIn({

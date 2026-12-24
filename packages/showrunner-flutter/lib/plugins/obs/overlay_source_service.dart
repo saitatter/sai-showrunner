@@ -97,7 +97,7 @@ final class OverlayObsSourceService implements OverlayObsSourceActions {
     this.localAddressLoader,
   }) : _router = router ?? ObsConnectionRouter(dataService: dataService);
 
-  final ShowRunnerDataService dataService;
+  final DataService dataService;
   final Future<String?> Function()? defaultConnectionLoader;
   final Future<String> Function()? localAddressLoader;
   final ObsConnectionRouter _router;

@@ -6,7 +6,7 @@ import '../../runtime/execution_trace.dart';
 /// Listens to runtime traces without rebuilding authoring controls.
 class AutomationExecutionBar extends StatefulWidget {
   const AutomationExecutionBar({super.key, required this.execution});
-  final ShowrunnerExecutionVisualAdapter execution;
+  final ExecutionVisualAdapter execution;
   @override
   State<AutomationExecutionBar> createState() => _AutomationExecutionBarState();
 }

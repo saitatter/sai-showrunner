@@ -147,7 +147,7 @@ final class KickEventWorker {
         await subscribe(kickChannelEventTypes);
       } catch (error) {
         _requireOpen();
-        ShowRunnerLogger.instance.warning(
+        StructuredLogger.instance.warning(
           'kick',
           'Kick channel events are unavailable; chat remains connected.',
           details: {'errorType': error.runtimeType.toString()},

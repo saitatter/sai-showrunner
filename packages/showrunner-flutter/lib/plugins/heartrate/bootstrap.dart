@@ -10,7 +10,7 @@ import 'ui/plugin_ui.dart';
 
 HeartRateService registerHeartRatePlugin(
   DartPluginRegistry registry, {
-  ShowRunnerDataService? dataService,
+  DataService? dataService,
   DartPluginEventHub? eventHub,
 }) {
   final service = createHeartRateService(

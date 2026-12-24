@@ -45,7 +45,7 @@ final class ObsSceneCatalog {
 final class ObsCatalogService {
   ObsCatalogService({required this.dataService, this.call});
 
-  final ShowRunnerDataService dataService;
+  final DataService dataService;
   final ObsCatalogCall? call;
 
   Future<ObsSceneCatalog> load() async {

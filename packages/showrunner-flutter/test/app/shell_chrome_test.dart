@@ -13,16 +13,14 @@ import 'package:showrunner_flutter/services/data_service.dart';
 void main() {
   testWidgets('renders the reference system bar chrome', (tester) async {
     await tester.pumpWidget(
-      MaterialApp(
-        home: ShowRunnerSystemBar(commands: AppCommandRegistry(const [])),
-      ),
+      MaterialApp(home: SystemBar(commands: AppCommandRegistry(const []))),
     );
 
     expect(find.text('File'), findsOneWidget);
     expect(find.text('Help'), findsOneWidget);
     expect(find.text('Edit'), findsNothing);
     expect(find.text('View'), findsNothing);
-    expect(find.byType(ShowRunnerBrandMark), findsOneWidget);
+    expect(find.byType(BrandMark), findsOneWidget);
     expect(find.byIcon(Icons.keyboard_arrow_down), findsNWidgets(2));
   });
 
@@ -30,7 +28,7 @@ void main() {
     tester,
   ) async {
     final preferences = FlutterInterfacePreferences(
-      dataService: ShowRunnerDataService(Directory.systemTemp),
+      dataService: DataService(Directory.systemTemp),
       initialValues: {
         'hideNativeIntegrationShortcuts': false,
         'collapseIntegrationCategoriesByDefault': false,
@@ -55,7 +53,7 @@ void main() {
         home: SizedBox(
           width: 300,
           height: 1200,
-          child: ShowRunnerProjectPanel(
+          child: ProjectPanel(
             selectedWorkspace: WorkspaceIds.graph,
             pluginRegistryFuture: Future.value(registry),
             preferences: preferences,
@@ -129,7 +127,7 @@ void main() {
     tester,
   ) async {
     final preferences = FlutterInterfacePreferences(
-      dataService: ShowRunnerDataService(Directory.systemTemp),
+      dataService: DataService(Directory.systemTemp),
       initialValues: {'collapseIntegrationCategoriesByDefault': false},
     );
     addTearDown(preferences.dispose);
@@ -142,7 +140,7 @@ void main() {
         home: SizedBox(
           width: 300,
           height: 900,
-          child: ShowRunnerProjectPanel(
+          child: ProjectPanel(
             selectedWorkspace: WorkspaceIds.graph,
             pluginRegistryFuture: Future.value(registry),
             preferences: preferences,
@@ -168,7 +166,7 @@ void main() {
 
   testWidgets('search opens the matching integration group', (tester) async {
     final preferences = FlutterInterfacePreferences(
-      dataService: ShowRunnerDataService(Directory.systemTemp),
+      dataService: DataService(Directory.systemTemp),
       initialValues: {'collapseIntegrationCategoriesByDefault': true},
     );
     addTearDown(preferences.dispose);
@@ -183,7 +181,7 @@ void main() {
         home: SizedBox(
           width: 300,
           height: 900,
-          child: ShowRunnerProjectPanel(
+          child: ProjectPanel(
             selectedWorkspace: WorkspaceIds.graph,
             pluginRegistryFuture: Future.value(registry),
             preferences: preferences,

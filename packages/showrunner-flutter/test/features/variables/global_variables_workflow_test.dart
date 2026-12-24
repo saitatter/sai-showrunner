@@ -44,7 +44,7 @@ void main() {
         home: Scaffold(
           body: VariablesWorkspace(
             viewerDataRepository: InMemoryViewerDataRepository(),
-            dataService: ShowRunnerDataService(root),
+            dataService: DataService(root),
             variableRuntime: runtime,
           ),
         ),

@@ -26,7 +26,7 @@ class _AutomationParameterDialogState extends State<AutomationParameterDialog> {
   @override
   Widget build(BuildContext context) {
     final duplicate = widget.existingNames.contains(name);
-    final types = createShowrunnerGraphTypes().types;
+    final types = createGraphTypes().types;
     return AlertDialog(
       title: Text(widget.original == null ? 'Add parameter' : 'Edit parameter'),
       content: SizedBox(

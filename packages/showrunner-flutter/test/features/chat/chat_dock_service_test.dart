@@ -13,7 +13,7 @@ import 'package:showrunner_flutter/services/data_service.dart';
 
 void main() {
   late Directory root;
-  late ShowRunnerDataService data;
+  late DataService data;
   late DartPluginEventHub hub;
   late UnifiedChatRuntime runtime;
   late ChatDockService dock;
@@ -21,7 +21,7 @@ void main() {
   late Uri url;
   setUp(() async {
     root = await Directory.systemTemp.createTemp('showrunner-chat-dock-');
-    data = ShowRunnerDataService(
+    data = DataService(
       root,
       secretSettings: SecretSettingsStore(
         directory: Directory('${root.path}/secrets'),

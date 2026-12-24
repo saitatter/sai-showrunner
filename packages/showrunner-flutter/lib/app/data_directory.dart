@@ -2,7 +2,7 @@ import 'dart:io';
 
 import 'package:flutter/foundation.dart';
 
-Directory showRunnerUserDirectory({
+Directory appUserDirectory({
   Map<String, String>? environment,
   bool? release,
   bool portable = false,

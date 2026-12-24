@@ -41,7 +41,7 @@ String safePluginConfigPreview(
       ];
     }
     if (value is String) {
-      var text = ShowRunnerLogger.instance.redactText(value);
+      var text = StructuredLogger.instance.redactText(value);
       text = text.replaceAll(RegExp(r'://[^/@\s]+@'), '://[redacted]@');
       final uri = Uri.tryParse(text);
       if (uri != null &&

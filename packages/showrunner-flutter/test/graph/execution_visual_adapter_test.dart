@@ -11,7 +11,7 @@ void main() {
       final service = ExecutionTraceService();
       final frames = <void Function()>[];
       const source = ExecutionTraceSource(type: 'automation', id: 'frames');
-      final adapter = ShowrunnerExecutionVisualAdapter(
+      final adapter = ExecutionVisualAdapter(
         service: service,
         source: source,
         scheduleUpdate: frames.add,
@@ -45,10 +45,7 @@ void main() {
     () async {
       final service = ExecutionTraceService(maxEventsPerRun: 2);
       const source = ExecutionTraceSource(type: 'automation', id: 'd');
-      final adapter = ShowrunnerExecutionVisualAdapter(
-        service: service,
-        source: source,
-      );
+      final adapter = ExecutionVisualAdapter(service: service, source: source);
       addTearDown(() async {
         adapter.dispose();
         await service.dispose();
@@ -111,10 +108,7 @@ void main() {
     () async {
       final service = ExecutionTraceService(maxEventsPerRun: 1);
       const source = ExecutionTraceSource(type: 'automation', id: 'd');
-      final adapter = ShowrunnerExecutionVisualAdapter(
-        service: service,
-        source: source,
-      );
+      final adapter = ExecutionVisualAdapter(service: service, source: source);
       addTearDown(() async {
         adapter.dispose();
         await service.dispose();

@@ -39,13 +39,13 @@ final class ApplicationController {
   }
 
   factory ApplicationController.create({
-    required ShowRunnerDataService dataService,
+    required DataService dataService,
     bool loadSampleGraph = true,
     bool showGraphEditor = true,
     bool smokeMode = false,
   }) {
     ApplicationController? owner;
-    final services = ShowRunnerServices.create(
+    final services = AppServices.create(
       dataService: dataService,
       onVariableChanged: (id, value) =>
           owner?._registry?.updateDynamicState('variables', id, value),
@@ -76,7 +76,7 @@ final class ApplicationController {
     );
   }
 
-  final ShowRunnerServices services;
+  final AppServices services;
   final DocumentSessionCoordinator documents;
   final WorkspaceNavigationController navigation;
   final FlutterInterfacePreferences preferences;
@@ -123,7 +123,7 @@ final class ApplicationController {
       try {
         await _shutdown.shutdown();
       } catch (cleanupError, cleanupStack) {
-        ShowRunnerLogger.instance.error(
+        StructuredLogger.instance.error(
           'lifecycle',
           'Application startup cleanup failed',
           error: cleanupError,

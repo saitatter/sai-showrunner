@@ -5,7 +5,7 @@ import 'manifest.dart';
 
 Future<void> registerConfiguredMinecraft(
   DartPluginRegistry registry, {
-  required ShowRunnerDataService dataService,
+  required DataService dataService,
 }) async {
   final rconConnectionRepository = dataService.storage.resource(
     const ResourceTypeId('RCONConnection'),

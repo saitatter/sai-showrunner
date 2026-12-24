@@ -50,7 +50,7 @@ void main() {
       final root = (await tester.runAsync(
         () => Directory.systemTemp.createTemp('dashboard-plan-'),
       ))!;
-      final dataService = ShowRunnerDataService(root);
+      final dataService = DataService(root);
       final hub = DartPluginEventHub();
       final events = ProviderEventRuntime(
         dataService: dataService,
@@ -110,7 +110,7 @@ void main() {
     final root = (await tester.runAsync(
       () => Directory.systemTemp.createTemp('dashboard-landing-'),
     ))!;
-    final dataService = ShowRunnerDataService(root);
+    final dataService = DataService(root);
     final queue = DartActionQueue();
     final hub = DartPluginEventHub();
     final events = ProviderEventRuntime(

@@ -276,7 +276,7 @@ scrolls a height-limited toolbar. It is not a docking system or a saved layout f
 
 Native Save All assertions wait for the requested document to become the active
 editor before modifying it, verify that menu commands are enabled and dismissed,
-and await the application's owned document writes through `flushShowRunnerTestApp`
+and await the application's owned document writes through `flushTestApp`
 until both tabs are clean before checking persisted graphs.
 A frame-count loop is not a disk completion signal on hosted Windows runners.
 An injected writer probe blocks each sequential save independently and verifies

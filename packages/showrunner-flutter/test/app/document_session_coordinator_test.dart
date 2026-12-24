@@ -18,7 +18,7 @@ void main() {
         'document-prompt-shutdown-',
       );
       final documents = DocumentSessionCoordinator(
-        dataService: ShowRunnerDataService(root),
+        dataService: DataService(root),
         scratchDocument: AutomationDocument.empty(),
         streamPlans: DartStreamPlanRuntime(),
       );
@@ -42,10 +42,10 @@ void main() {
     },
   );
   late Directory root;
-  late ShowRunnerDataService data;
+  late DataService data;
   setUp(() async {
     root = await Directory.systemTemp.createTemp('document-coordinator-');
-    data = ShowRunnerDataService(root);
+    data = DataService(root);
   });
   tearDown(() => root.delete(recursive: true));
 

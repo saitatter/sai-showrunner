@@ -20,14 +20,14 @@ import 'package:showrunner_flutter/services/data_service.dart';
 
 void main() {
   testWidgets(
-    'ShowRunnerShell switches workspaces directly from the sidebar without a top tab bar',
+    'AppShell switches workspaces directly from the sidebar without a top tab bar',
     (tester) async {
       tester.view.physicalSize = const Size(1280, 800);
       tester.view.devicePixelRatio = 1.0;
       addTearDown(tester.view.resetPhysicalSize);
       addTearDown(tester.view.resetDevicePixelRatio);
 
-      final dataService = ShowRunnerDataService(Directory.systemTemp);
+      final dataService = DataService(Directory.systemTemp);
       final manager = WorkspaceDocumentManager(initial: [WorkspaceIds.home]);
       final prefs = FlutterInterfacePreferences(dataService: dataService);
       addTearDown(prefs.dispose);
@@ -58,7 +58,7 @@ void main() {
         MaterialApp(
           theme: ThemeData.dark(),
           home: StatefulBuilder(
-            builder: (context, setState) => ShowRunnerShell(
+            builder: (context, setState) => AppShell(
               runtime: RuntimeStatusSources(
                 dataService: dataService,
                 actionQueue: actionQueue,

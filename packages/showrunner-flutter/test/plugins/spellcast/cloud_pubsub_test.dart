@@ -11,12 +11,12 @@ import 'package:showrunner_flutter/services/data_service.dart';
 
 void main() {
   late Directory directory;
-  late ShowRunnerDataService dataService;
+  late DataService dataService;
   late DartPluginEventHub eventHub;
 
   setUp(() async {
     directory = await Directory.systemTemp.createTemp('showrunner-cloud-');
-    dataService = ShowRunnerDataService(directory);
+    dataService = DataService(directory);
     await dataService.savePluginSettings('twitch', {'accessToken': 'token'});
     eventHub = DartPluginEventHub();
   });
@@ -137,7 +137,7 @@ void main() {
     );
     addTearDown(() => emptyDirectory.delete(recursive: true));
     final controller = SpellcastCloudPubSubController(
-      dataService: ShowRunnerDataService(emptyDirectory),
+      dataService: DataService(emptyDirectory),
       eventHub: eventHub,
       negotiator: (_) async => 'wss://unused.example.test',
       socketFactory: (_) async => _FakeCloudPubSubSocket(),

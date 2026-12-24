@@ -8,11 +8,11 @@ void validateAutomationContracts(
   AutomationDocument automation,
   DartPluginRegistry registry,
 ) {
-  final definitions = ShowrunnerNodeDefinitionProvider(registry);
+  final definitions = NodeDefinitionProvider(registry);
   try {
     final resolution = GraphResolver(
       definitions: definitions.definitions,
-      types: createShowrunnerGraphTypes(),
+      types: createGraphTypes(),
     ).resolve(automation.graph);
     final errors = resolution.diagnostics.where(
       (issue) => issue.severity == GraphDiagnosticSeverity.error,

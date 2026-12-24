@@ -20,9 +20,9 @@ void main() {
   testWidgets(
     'malformed resources remain visible and unchanged after app restart',
     (tester) async {
-      final root = await createShowRunnerFixtureDirectory();
+      final root = await createFixtureDirectory();
       addTearDown(() => root.delete(recursive: true));
-      final dataService = ShowRunnerDataService(root);
+      final dataService = DataService(root);
       final directory = await Directory(
         '${root.path}/overlays',
       ).create(recursive: true);
@@ -39,9 +39,7 @@ void main() {
         ),
       );
       for (var launch = 0; launch < 2; launch++) {
-        await tester.pumpWidget(
-          buildShowRunnerTestApp(dataService: dataService),
-        );
+        await tester.pumpWidget(buildTestApp(dataService: dataService));
         await _pumpApplication(tester);
         await _waitForWidget(tester, find.text('Overlays'));
         final section = tester.widget<ResourceSection>(
@@ -65,7 +63,7 @@ void main() {
         expect(find.text('Healthy overlay'), findsOneWidget);
         expect(find.byType(OverlayEditorPage), findsNothing);
         expect(await malformed.readAsString(), original);
-        await closeShowRunnerTestApp(tester);
+        await closeTestApp(tester);
         expect(await malformed.readAsString(), original);
       }
     },
@@ -78,7 +76,7 @@ void main() {
       'showrunner-resource-workspace-',
     );
     addTearDown(() => root.delete(recursive: true));
-    final dataService = ShowRunnerDataService(root);
+    final dataService = DataService(root);
     ResourceData? opened;
 
     await tester.pumpWidget(
@@ -137,9 +135,9 @@ void main() {
     addTearDown(tester.view.resetPhysicalSize);
     addTearDown(tester.view.resetDevicePixelRatio);
 
-    final root = await createShowRunnerFixtureDirectory();
+    final root = await createFixtureDirectory();
     addTearDown(() => root.delete(recursive: true));
-    final dataService = ShowRunnerDataService(root);
+    final dataService = DataService(root);
     final repository = ResourceRepository(
       Directory('${root.path}/overlays'),
       resourceType: 'Overlay',
@@ -178,7 +176,7 @@ void main() {
       ),
     );
 
-    await tester.pumpWidget(buildShowRunnerTestApp(dataService: dataService));
+    await tester.pumpWidget(buildTestApp(dataService: dataService));
     await _pumpApplication(tester);
     await tester.tap(find.text('Overlays').first);
     await _pumpApplication(tester);
@@ -239,8 +237,8 @@ void main() {
       'center',
     );
 
-    await closeShowRunnerTestApp(tester);
-    await tester.pumpWidget(buildShowRunnerTestApp(dataService: dataService));
+    await closeTestApp(tester);
+    await tester.pumpWidget(buildTestApp(dataService: dataService));
     await _pumpApplication(tester);
 
     await _waitForWidget(tester, find.byType(OverlayEditorPage));
@@ -259,9 +257,9 @@ void main() {
   testWidgets('restores an open Stream Plan document after app restart', (
     tester,
   ) async {
-    final root = await createShowRunnerFixtureDirectory();
+    final root = await createFixtureDirectory();
     addTearDown(() => root.delete(recursive: true));
-    final dataService = ShowRunnerDataService(root);
+    final dataService = DataService(root);
     await ResourceRepository(
       Directory('${root.path}/stream-plans'),
       resourceType: 'StreamPlan',
@@ -273,13 +271,13 @@ void main() {
     );
 
     await tester.pumpWidget(
-      buildShowRunnerTestApp(dataService: dataService, showGraphEditor: false),
+      buildTestApp(dataService: dataService, showGraphEditor: false),
     );
     await _pumpApplication(tester);
     await _openStreamPlan(tester);
     expect(find.widgetWithText(FilledButton, 'Save'), findsOneWidget);
 
-    await flushShowRunnerTestApp(tester);
+    await flushTestApp(tester);
     final savedSettings = await dataService.loadPluginSettings(
       'showrunner-flutter',
     );
@@ -288,9 +286,9 @@ void main() {
       contains('workspace.streamPlan.session-plan'),
     );
 
-    await closeShowRunnerTestApp(tester);
+    await closeTestApp(tester);
     await tester.pumpWidget(
-      buildShowRunnerTestApp(dataService: dataService, showGraphEditor: false),
+      buildTestApp(dataService: dataService, showGraphEditor: false),
     );
     await _pumpApplication(tester);
 

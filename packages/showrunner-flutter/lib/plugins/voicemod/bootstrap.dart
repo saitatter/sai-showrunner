@@ -7,7 +7,7 @@ import 'manifest.dart';
 
 Future<void> registerConfiguredVoiceMod(
   DartPluginRegistry registry, {
-  required ShowRunnerDataService dataService,
+  required DataService dataService,
 }) async {
   final voiceModSettings = await dataService.loadPluginSettings('voicemod');
   final voiceModHost = voiceModSettings['host']?.toString().trim();

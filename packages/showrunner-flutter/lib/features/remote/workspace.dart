@@ -20,7 +20,7 @@ class RemoteWorkspace extends StatefulWidget {
   });
 
   final Future<List<RemoteDashboardInfo>> Function()? discoverDashboards;
-  final ShowRunnerDataService dataService;
+  final DataService dataService;
   final RemoteSatelliteConnectionManager? connectionManager;
   final Future<DartPluginRegistry>? registryFuture;
 

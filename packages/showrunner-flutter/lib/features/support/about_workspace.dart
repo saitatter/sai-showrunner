@@ -67,7 +67,7 @@ class AboutWorkspace extends StatelessWidget {
                                 ),
                               ),
                               child: Text(
-                                'v$showRunnerFlutterVersion',
+                                'v$appVersion',
                                 style: const TextStyle(
                                   color: Color(0xffc9c2ff),
                                   fontSize: 12,

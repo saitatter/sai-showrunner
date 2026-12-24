@@ -62,9 +62,7 @@ void main() {
       final folder = await Directory(
         '.tmp/obs-full-${DateTime.now().millisecondsSinceEpoch}',
       ).create(recursive: true);
-      final dataService = ShowRunnerDataService(
-        Directory('${folder.path}/app-profile'),
-      );
+      final dataService = DataService(Directory('${folder.path}/app-profile'));
       final router = ObsConnectionRouter(
         dataService: dataService,
         settingsLoader: () async => {'obsDefault': 'qa'},

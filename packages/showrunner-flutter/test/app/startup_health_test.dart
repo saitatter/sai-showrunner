@@ -13,9 +13,7 @@ void main() {
     await Directory('${readyDirectory.path}/settings').create();
     await Directory('${readyDirectory.path}/state').create();
 
-    final ready = await StartupHealthLoader(
-      ShowRunnerDataService(readyDirectory),
-    ).load();
+    final ready = await StartupHealthLoader(DataService(readyDirectory)).load();
     expect(ready.state, StartupHealthState.ready);
 
     final offlineDirectory = await Directory.systemTemp.createTemp(
@@ -23,7 +21,7 @@ void main() {
     );
     addTearDown(() => offlineDirectory.delete(recursive: true));
     final offline = await StartupHealthLoader(
-      ShowRunnerDataService(offlineDirectory),
+      DataService(offlineDirectory),
     ).load();
     expect(offline.state, StartupHealthState.offline);
   });

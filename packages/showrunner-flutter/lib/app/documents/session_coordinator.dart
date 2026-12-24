@@ -33,7 +33,7 @@ final class DocumentSessionCoordinator {
     this.canEditResource,
   }) : scratch = AutomationEditorController(document: scratchDocument);
 
-  final ShowRunnerDataService dataService;
+  final DataService dataService;
   final DartStreamPlanRuntime streamPlans;
   final Future<void> Function(String fileName, AutomationDocument document)?
   automationWriter;
@@ -75,7 +75,7 @@ final class DocumentSessionCoordinator {
           final document = await automationRepository(file).load();
           if (document != null && !_disposed) automations.open(document, file);
         } catch (error, stack) {
-          ShowRunnerLogger.instance.error(
+          StructuredLogger.instance.error(
             'navigation',
             'Could not restore automation $file',
             error: error,
@@ -98,7 +98,7 @@ final class DocumentSessionCoordinator {
           (overlay != null ? overlays : plans).open(resource);
         }
       } catch (error, stack) {
-        ShowRunnerLogger.instance.error(
+        StructuredLogger.instance.error(
           'navigation',
           'Could not restore resource $id',
           error: error,

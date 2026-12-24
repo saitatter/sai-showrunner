@@ -41,7 +41,7 @@ final class OverlayAccessTokens {
     return difference == 0;
   }
 
-  static Future<OverlayAccessTokens> load(ShowRunnerDataService data) async {
+  static Future<OverlayAccessTokens> load(DataService data) async {
     OverlayAccessTokens decode(Object? value) {
       if (value is! String) {
         throw const FormatException('Invalid overlay access secret.');

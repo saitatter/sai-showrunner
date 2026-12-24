@@ -378,7 +378,7 @@ final class RemoteSatelliteConnectionManager extends ChangeNotifier {
     _signalingSubscription = this.signaling.messages.listen(_handleSignal);
   }
 
-  final ShowRunnerDataService dataService;
+  final DataService dataService;
   final SatelliteSignalingController signaling;
   final SatellitePeerConnectionFactory peerFactory;
   final SatelliteResourceRpcHandler? resourceRpc;

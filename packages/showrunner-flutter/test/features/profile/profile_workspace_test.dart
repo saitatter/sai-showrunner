@@ -29,7 +29,7 @@ void main() {
       final directory = await Directory.systemTemp.createTemp('profile-ui-');
       addTearDown(() => directory.delete(recursive: true));
       final profileFile = File('${directory.path}/profiles/main.yaml');
-      final profile = ShowRunnerProfile(
+      final profile = Profile(
         name: 'Main',
         activationMode: 'toggle',
         triggers: [

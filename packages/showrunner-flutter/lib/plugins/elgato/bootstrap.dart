@@ -8,7 +8,7 @@ import 'manifest.dart';
 
 Future<void> registerConfiguredElgato(
   DartPluginRegistry registry, {
-  required ShowRunnerDataService dataService,
+  required DataService dataService,
 }) async {
   final scope = ProviderOperationScope();
   final elgatoSettings = await dataService.loadPluginSettings('elgato');

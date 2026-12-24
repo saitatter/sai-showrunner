@@ -7,7 +7,7 @@ import 'manifest.dart';
 
 Future<void> registerConfiguredDonorDrive(
   DartPluginRegistry registry, {
-  required ShowRunnerDataService dataService,
+  required DataService dataService,
   required DartPluginEventHub? eventHub,
 }) async {
   final donorDriveSettings = await dataService.loadPluginSettings('donordrive');

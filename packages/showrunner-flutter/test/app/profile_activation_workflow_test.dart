@@ -19,9 +19,9 @@ void main() {
         'profile-activation-cas-',
       );
       addTearDown(() => root.delete(recursive: true));
-      final data = ShowRunnerDataService(root);
+      final data = DataService(root);
       final repository = data.storage.profile('one.yaml');
-      ShowRunnerProfile profile(String name) => ShowRunnerProfile(
+      Profile profile(String name) => Profile(
         name: name,
         activationMode: 'manual',
         triggers: [],

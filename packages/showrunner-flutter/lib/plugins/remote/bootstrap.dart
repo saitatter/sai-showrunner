@@ -10,7 +10,7 @@ import 'manifest.dart';
 import 'satellite.dart';
 
 RemoteDashboardHost? createPluginDashboardHost({
-  required ShowRunnerDataService dataService,
+  required DataService dataService,
   required DartPluginRegistry registry,
   required DartPluginEventHub? eventHub,
 }) => eventHub == null
@@ -24,7 +24,7 @@ RemoteDashboardHost? createPluginDashboardHost({
 
 Future<void> registerConfiguredRemote(
   DartPluginRegistry registry, {
-  required ShowRunnerDataService dataService,
+  required DataService dataService,
   required DartPluginEventHub? eventHub,
 }) async {
   final remoteSettings = await dataService.loadPluginSettings('remote');
@@ -62,9 +62,7 @@ void registerDefaultRemote(
   );
 }
 
-Future<List<String>> _loadRemoteButtonNames(
-  ShowRunnerDataService dataService,
-) async {
+Future<List<String>> _loadRemoteButtonNames(DataService dataService) async {
   final names = <String>{};
   for (final fileName in await dataService.listUserFiles('profiles')) {
     try {

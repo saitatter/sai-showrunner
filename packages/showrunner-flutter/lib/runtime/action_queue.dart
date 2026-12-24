@@ -236,7 +236,7 @@ final class DartActionQueue {
       } else {
         item.status = 'failed';
         item.error = error.toString();
-        if (error is ShowRunnerError) {
+        if (error is AppError) {
           item.errorCode = error.code;
           item.errorUserMessage = error.userMessage;
           item.errorPluginId = error.pluginId?.value;

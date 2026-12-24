@@ -43,9 +43,7 @@ void main() {
         '.tmp/twitch-proof-${DateTime.now().millisecondsSinceEpoch}',
       ).create(recursive: true);
       final report = <String, Object?>{};
-      final service = ShowRunnerDataService(
-        Directory('${directory.path}/profile'),
-      );
+      final service = DataService(Directory('${directory.path}/profile'));
       await service.savePluginSettings('twitch', settings);
       final transport = JsonHttpTransport(
         baseUrl: 'https://api.twitch.tv',

@@ -8,7 +8,7 @@ void main() {
     'persistent diagnostics redact secrets, retain stack traces and rotate',
     () async {
       final root = await Directory.systemTemp.createTemp('showrunner-logs-');
-      final logger = ShowRunnerLogger.instance;
+      final logger = StructuredLogger.instance;
       await logger.initialize(root);
       try {
         logger.registerSecrets({'token': 'fixture-private-token'});

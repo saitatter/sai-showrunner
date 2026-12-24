@@ -21,10 +21,7 @@ void main() {
         encrypt: cipher,
         decrypt: cipher,
       );
-      final dataService = ShowRunnerDataService(
-        root,
-        secretSettings: secretSettings,
-      );
+      final dataService = DataService(root, secretSettings: secretSettings);
       await dataService.savePluginSettings('bluesky', {
         'serviceUrl': 'https://bsky.social',
       });

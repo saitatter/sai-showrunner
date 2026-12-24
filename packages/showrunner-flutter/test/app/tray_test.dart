@@ -27,7 +27,7 @@ void main() {
         () => TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
             .setMockMethodCallHandler(channel, null),
       );
-      final tray = ShowRunnerTrayController(
+      final tray = TrayController(
         onShowRequested: () async {},
         onExitRequested: () async {},
       );
@@ -80,7 +80,7 @@ void main() {
       var exited = 0;
       var logsOpened = 0;
       final opened = <String>[];
-      final tray = ShowRunnerTrayController(
+      final tray = TrayController(
         onShowRequested: () async => shown++,
         onExitRequested: () async => exited++,
         onOpenWorkspace: (workspace) => opened.add(workspace.value),
@@ -131,7 +131,7 @@ void main() {
         () => TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
             .setMockMethodCallHandler(trayChannel, null),
       );
-      final tray = ShowRunnerTrayController(
+      final tray = TrayController(
         onShowRequested: () async {},
         onExitRequested: () async {},
       );

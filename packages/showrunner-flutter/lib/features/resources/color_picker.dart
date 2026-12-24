@@ -23,8 +23,8 @@ String cssColorHex(Color color) {
   return '#$rgb${alpha == 255 ? '' : alpha.toRadixString(16).padLeft(2, '0')}';
 }
 
-class ShowRunnerColorPicker extends StatefulWidget {
-  const ShowRunnerColorPicker({
+class ColorPicker extends StatefulWidget {
+  const ColorPicker({
     super.key,
     required this.initialValue,
     required this.onChanged,
@@ -36,10 +36,10 @@ class ShowRunnerColorPicker extends StatefulWidget {
   final ValueChanged<String> onPaletteSelected;
 
   @override
-  State<ShowRunnerColorPicker> createState() => _ShowRunnerColorPickerState();
+  State<ColorPicker> createState() => _ColorPickerState();
 }
 
-class _ShowRunnerColorPickerState extends State<ShowRunnerColorPicker> {
+class _ColorPickerState extends State<ColorPicker> {
   late HSVColor _hsv;
   late final TextEditingController _hex;
 

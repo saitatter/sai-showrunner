@@ -7,9 +7,8 @@ import '../domain/automation_document.dart';
 
 /// Projects trace state onto original document IDs. It never owns authoring
 /// state or invokes actions, and can display retained runs after execution ends.
-final class ShowrunnerExecutionVisualAdapter
-    implements GraphExecutionVisualSource {
-  ShowrunnerExecutionVisualAdapter({
+final class ExecutionVisualAdapter implements GraphExecutionVisualSource {
+  ExecutionVisualAdapter({
     required this.service,
     required this._source,
     this.documentId,

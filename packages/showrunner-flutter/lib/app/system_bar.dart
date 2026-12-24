@@ -12,8 +12,8 @@ import 'commands/app_command.dart';
 /// Keeping this outside the shell makes the title bar independent from the
 /// workspace contents and gives menus, shortcuts and window controls one
 /// stable place to evolve.
-class ShowRunnerSystemBar extends StatelessWidget {
-  const ShowRunnerSystemBar({super.key, required this.commands});
+class SystemBar extends StatelessWidget {
+  const SystemBar({super.key, required this.commands});
 
   final AppCommandRegistry commands;
 
@@ -38,7 +38,7 @@ class ShowRunnerSystemBar extends StatelessWidget {
           children: [
             const Padding(
               padding: EdgeInsets.only(left: 12, right: 10),
-              child: ShowRunnerBrandMark(),
+              child: BrandMark(),
             ),
             _SystemMenuButton(
               label: 'File',
@@ -55,12 +55,12 @@ class ShowRunnerSystemBar extends StatelessWidget {
                   commandContext,
                   commands,
                 ),
-                _showRunnerMenuDivider,
+                _menuDivider,
                 _commandMenuItem('file.save', commandContext, commands),
                 _commandMenuItem('file.saveAll', commandContext, commands),
-                _showRunnerMenuDivider,
+                _menuDivider,
                 _commandMenuItem('file.settings', commandContext, commands),
-                _showRunnerMenuDivider,
+                _menuDivider,
                 _commandMenuItem('file.exit', commandContext, commands),
               ],
             ),
@@ -79,7 +79,7 @@ class ShowRunnerSystemBar extends StatelessWidget {
               ],
             ),
             Expanded(child: DragToMoveArea(child: const SizedBox.expand())),
-            if (Platform.isWindows) const ShowRunnerWindowControls(),
+            if (Platform.isWindows) const WindowControls(),
             const SizedBox(width: 6),
           ],
         ),
@@ -187,7 +187,7 @@ PopupMenuItem<String> _commandMenuItem(
   );
 }
 
-const _showRunnerMenuDivider = PopupMenuDivider(
+const _menuDivider = PopupMenuDivider(
   height: 12,
   thickness: 1.5,
   color: Color(0xff606060),
@@ -195,19 +195,19 @@ const _showRunnerMenuDivider = PopupMenuDivider(
   endIndent: 8,
 );
 
-class ShowRunnerBrandMark extends StatelessWidget {
-  const ShowRunnerBrandMark({super.key});
+class BrandMark extends StatelessWidget {
+  const BrandMark({super.key});
 
   @override
   Widget build(BuildContext context) => const SizedBox(
     width: 28,
     height: 28,
-    child: CustomPaint(painter: _ShowRunnerBrandPainter()),
+    child: CustomPaint(painter: _BrandPainter()),
   );
 }
 
-class _ShowRunnerBrandPainter extends CustomPainter {
-  const _ShowRunnerBrandPainter();
+class _BrandPainter extends CustomPainter {
+  const _BrandPainter();
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -289,16 +289,14 @@ class _ShowRunnerBrandPainter extends CustomPainter {
   bool shouldRepaint(covariant CustomPainter oldDelegate) => false;
 }
 
-class ShowRunnerWindowControls extends StatefulWidget {
-  const ShowRunnerWindowControls({super.key});
+class WindowControls extends StatefulWidget {
+  const WindowControls({super.key});
 
   @override
-  State<ShowRunnerWindowControls> createState() =>
-      _ShowRunnerWindowControlsState();
+  State<WindowControls> createState() => _WindowControlsState();
 }
 
-class _ShowRunnerWindowControlsState extends State<ShowRunnerWindowControls>
-    with WindowListener {
+class _WindowControlsState extends State<WindowControls> with WindowListener {
   bool _maximized = false;
 
   @override
