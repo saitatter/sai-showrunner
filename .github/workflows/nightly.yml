@@ -38,6 +38,8 @@ jobs:
             if ($LASTEXITCODE -ne 0) { throw 'Editor benchmark failed.' }
             flutter test tool/graph_execution_benchmark_test.dart --reporter expanded | Tee-Object ../../.tmp/benchmarks/execution.log -Append
             if ($LASTEXITCODE -ne 0) { throw 'Execution benchmark failed.' }
+            flutter test tool/runtime_benchmark_test.dart --concurrency=1 --reporter expanded | Tee-Object ../../.tmp/benchmarks/hot-paths.log -Append
+            if ($LASTEXITCODE -ne 0) { throw 'Hot path benchmark failed.' }
           }
           Pop-Location
           node tools/benchmarks/summarize.mjs .tmp/benchmarks

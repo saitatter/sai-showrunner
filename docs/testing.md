@@ -469,11 +469,50 @@ quality validation.
 
 ## Benchmarks
 
-Nightly runs tool/graph_benchmark_test.dart and tool/graph_execution_benchmark_test.dart
-five times and summarizes median/p95 values with tools/benchmarks/summarize.mjs.
+Nightly runs tool/graph_benchmark_test.dart, tool/graph_execution_benchmark_test.dart
+and tool/runtime_benchmark_test.dart five times and summarizes median/p95 values with tools/benchmarks/summarize.mjs.
 They verify history/serialization, compiler caching, loops and subgraphs as well as
 timings. JIT wall-clock results are not GPU frame rates. Large immutable edits can
 exceed one frame; do not claim 60 FPS from these measurements.
+
+### Hot paths
+
+`tool/runtime_benchmark_test.dart` measures what happens while a stream is live:
+state changes with many profiles, triggers, queued snapshots, traces of a long run,
+overlay state broadcasts, chat rows, dock polling, resource catalogs and variable
+actions. Each scenario takes 24 samples after three warmups. Nightly runs it five
+times. `tools/benchmarks/chat-dock.mjs` loads the built dock in Chromium against a
+fixture chat of 500 messages and reports the renderer time of ten polls.
+
+```powershell
+Push-Location packages/showrunner-flutter; flutter test --no-pub --concurrency=1 tool/runtime_benchmark_test.dart; Pop-Location
+yarn overlay:build; node tools/benchmarks/chat-dock.mjs
+```
+
+Reference comparison on one Windows machine (JIT, the same script on both sides,
+nothing else running), before/after the hot-path changes:
+
+| Scenario | Before p50/p95 (microseconds) | After p50/p95 (microseconds) |
+| --- | --- | --- |
+| State change, 20 idle profiles | 8,813 / 9,634 | 377 / 498 |
+| Trigger event, 30-node automation | 3,225 / 3,535 | 3,345 / 3,654 |
+| Any State Changed, 10 triggers | 26,732 / 31,479 | 23,403 / 26,441 |
+| Queued invocation, 100 list variables | 3,001 / 7,589 | 2,254 / 2,940 |
+| 100-node run, another graph open | 88,805 / 93,663 | 3,632 / 8,208 |
+| 100-node run, same graph open | 97,948 / 110,633 | 9,529 / 11,136 |
+| Unrelated state change, 4 overlays with 16 states | 412 / 522 | 19 / 40 |
+| 20 visible chat rows, 3,000 emotes | 4,198 / 4,953 | 158 / 231 |
+| Dock poll after a new message, 500 messages | 160,080 / 166,478 | 24,897 / 30,140 |
+| Dock poll, quiet chat | 148,233 / 157,039 | 778 / 857 |
+| List 50 resources | 151,954 / 168,470 | 55,763 / 61,194 |
+| Add to Variable, 50 variables | 169,365 / 178,025 | 3,806 / 4,172 |
+
+The queue history of 20 runs retained 24,840 collections before and 1,261 after;
+this counts distinct maps and lists, not bytes. 100 cancelled one-hour waits left
+100 timers before and none after. In Chromium a poll with one new message took
+140.4 ms of renderer time before and 15.3 ms after, and a quiet poll 5.5 ms and
+0.4 ms. The trigger event scenario did not improve, and differences below about a
+fifth are within the variation between runs.
 
 ### Graph runtime measurement contract
 

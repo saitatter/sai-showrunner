@@ -2,7 +2,7 @@ import { readFileSync, writeFileSync, mkdirSync } from 'node:fs';
 import { resolve, join } from 'node:path';
 const directory = resolve(process.argv[2] ?? '.tmp/benchmarks');
 const report = {};
-for (const [file, prefix] of [['editor.log', 'SHOWRUNNER_GRAPH_BENCHMARK'], ['execution.log', 'SHOWRUNNER_GRAPH_EXECUTION_BENCHMARK']]) {
+for (const [file, prefix] of [['editor.log', 'SHOWRUNNER_GRAPH_BENCHMARK'], ['execution.log', 'SHOWRUNNER_GRAPH_EXECUTION_BENCHMARK'], ['hot-paths.log', 'SHOWRUNNER_HOT_PATH_BENCHMARK']]) {
   const raw = readFileSync(join(directory, file));
   const content = raw.toString(raw[0] === 0xff && raw[1] === 0xfe ? 'utf16le' : 'utf8');
   const samples = content.split(/\r?\n/)
@@ -11,7 +11,7 @@ for (const [file, prefix] of [['editor.log', 'SHOWRUNNER_GRAPH_BENCHMARK'], ['ex
   if (!samples.length) throw new Error(`No measurements in ${file}`);
   const groups = {};
   for (const sample of samples) {
-    const count = `${sample.scenario ?? 'editor'}:${sample.requestedNodes ?? sample.nodes ?? sample.iterations ?? sample.subgraphs}`;
+    const count = `${sample.scenario ?? 'editor'}:${sample.requestedNodes ?? sample.nodes ?? sample.iterations ?? sample.subgraphs ?? 'all'}`;
     (groups[count] ??= []).push(sample);
   }
   report[file] = Object.fromEntries(Object.entries(groups).map(([count, values]) => {
